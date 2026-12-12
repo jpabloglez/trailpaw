@@ -107,6 +107,21 @@ func test_the_data_is_valid_and_the_meadow_has_all_four_moments() -> void:
 	assert_object(lone.stream_for(&"night")).is_equal(_day)  # a missing moment plays the day's
 
 
+func test_every_biome_has_its_own_theme_with_all_four_moments() -> void:
+	var seen: Array[AudioStream] = []
+	for biome in TERRAIN.biomes.biomes:
+		var theme := MUSIC.theme_for(biome.id)
+		assert_object(theme).override_failure_message("no theme for %s" % biome.id).is_not_null()
+		if theme == null:
+			continue
+		for moment: StringName in [&"day", &"dawn", &"dusk", &"night"]:
+			var stream := theme.stream_for(moment)
+			assert_object(stream).is_not_null()
+			assert_float(stream.get_length()).is_between(120.0, 300.0)
+			assert_bool(seen.has(stream)).is_false()  # no file shared by two themes or moments
+			seen.append(stream)
+
+
 func test_the_moments_follow_the_hours() -> void:
 	assert_str(String(MUSIC.moment_of(4.9))).is_equal("night")
 	assert_str(String(MUSIC.moment_of(5.0))).is_equal("dawn")
