@@ -30,6 +30,8 @@ const MAX_OCTAVES: int = 8
 @export var hamlets: HamletSettings
 ## Island treasures (Phase 19); none when null.
 @export var islands: IslandSettings
+## Landmarks (Phase 21, ADR-013); none when null.
+@export var landmarks: LandmarkSettings
 
 @export_group("Water")
 ## Absolute height of the water surface. Chunks with ground below it get a water plane

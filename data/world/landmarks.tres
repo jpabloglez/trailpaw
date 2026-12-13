@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LandmarkSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_settings.gd" id="1_lm"]
+[ext_resource type="Script" path="res://scripts/world/landmark_kind.gd" id="10_kind"]
+[ext_resource type="Resource" path="res://data/landmarks/standing_stones.tres" id="2_standing_stones"]
+[ext_resource type="Resource" path="res://data/landmarks/great_pine.tres" id="3_great_pine"]
+[ext_resource type="Resource" path="res://data/landmarks/fallen_giant.tres" id="4_fallen_giant"]
+[ext_resource type="Resource" path="res://data/landmarks/heron_rookery.tres" id="5_heron_rookery"]
+[ext_resource type="Resource" path="res://data/landmarks/granite_tor.tres" id="6_granite_tor"]
+[ext_resource type="Resource" path="res://data/landmarks/hot_spring.tres" id="7_hot_spring"]
+[ext_resource type="Resource" path="res://data/landmarks/stone_arch.tres" id="8_stone_arch"]
+[ext_resource type="Resource" path="res://data/landmarks/great_acacia.tres" id="9_great_acacia"]
+
+[resource]
+script = ExtResource("1_lm")
+cell_size = 1400.0
+chance = 0.8
+tries = 16
+above_water = 1.5
+max_rise = 3.0
+hamlet_gap = 120.0
+kinds = Array[ExtResource("10_kind")]([ExtResource("2_standing_stones"), ExtResource("3_great_pine"), ExtResource("4_fallen_giant"), ExtResource("5_heron_rookery"), ExtResource("6_granite_tor"), ExtResource("7_hot_spring"), ExtResource("8_stone_arch"), ExtResource("9_great_acacia")])
+build_radius = 600.0
+free_radius = 700.0

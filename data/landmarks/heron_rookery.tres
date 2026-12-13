@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LandmarkKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"heron_rookery"
+display_name = "A heron rookery"
+biomes = Array[StringName]([&"wetland"])
+shape = 3
+size = 11.0
+footprint = 7.0
+shallows = true
+discover_radius = 14.0
+shade_radius = 0.0
+cosy_radius = 0.0
+color = Color(0.6, 0.62, 0.66, 1)
+blurb = "Bare trunks with nests on top. The herons come back to them every spring."

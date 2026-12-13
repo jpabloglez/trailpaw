@@ -7,7 +7,8 @@ extends Node
 ## It also records the biomes entered ([code]EventBus.biome_entered[/code]); a first visit
 ## fires [code]EventBus.biome_discovered[/code] (not for the biome where the journal starts).
 ## Island treasures reached ([code]EventBus.island_reached[/code], Phase 19) are recorded too;
-## the first time, [code]EventBus.island_discovered[/code] fires.
+## the first time, [code]EventBus.island_discovered[/code] fires. So are landmarks
+## ([code]EventBus.landmark_reached[/code] / [code]landmark_discovered[/code], Phase 21).
 ## [br][br]
 ## Budget: [member JournalSettings.check_hz] checks per second; each looks only at entries not
 ## yet seen, with a distance test (and a frustum test when close) per animal of their system —
@@ -42,6 +43,7 @@ func _ready() -> void:
 	_in_sight.resize(settings.entries.size())
 	EventBus.biome_entered.connect(_on_biome_entered)
 	EventBus.island_reached.connect(_on_island_reached)
+	EventBus.landmark_reached.connect(_on_landmark_reached)
 
 
 func _process(delta: float) -> void:
@@ -88,6 +90,12 @@ func _on_biome_entered(id: StringName, _display_name: String) -> void:
 func _on_island_reached(key: String, kind: int, at: Vector3) -> void:
 	if can_process() and journal.find_island(key, kind, GameState.game_minutes, at):
 		EventBus.island_discovered.emit(kind)
+
+
+# Records a landmark reached; not while disabled (the main menu's world).
+func _on_landmark_reached(key: String, kind_id: StringName, at: Vector3) -> void:
+	if can_process() and journal.find_landmark(key, kind_id, GameState.game_minutes, at):
+		EventBus.landmark_discovered.emit(kind_id)
 
 
 # Whether an animal of [param entry] is close to [param at] and on screen now.
