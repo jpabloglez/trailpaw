@@ -7,8 +7,9 @@ extends CanvasLayer
 ## (arrows, D-pad, left stick) scroll the cards. Portraits are rendered by a
 ## [PortraitStudio] one at a time on the first opening and kept for the session. Built in code.
 ## [br][br]
-## Two tabs: Animals (the cards above) and Biomes (a [BiomeAtlasPage], Phase 16b), switched by
-## their buttons, Q / E, the left and right arrows (D-pad, left stick) or LB / RB.
+## Three tabs: Animals (the cards above), Biomes (a [BiomeAtlasPage], Phase 16b) and Travel (a
+## [TravelPage], Phase 21), switched by their buttons, Q / E, the left and right arrows (D-pad,
+## left stick) or LB / RB.
 ## [br][br]
 ## Budget: nothing while closed; on the first opening one portrait render per frame.
 
@@ -24,7 +25,7 @@ const SILHOUETTE: Color = Color(0.0, 0.0, 0.0, 0.75)
 ## Pixels the cards scroll per up / down press.
 const SCROLL_STEP: int = 160
 ## The tabs, in order.
-const TABS: PackedStringArray = ["Animals", "Biomes"]
+const TABS: PackedStringArray = ["Animals", "Biomes", "Travel"]
 
 ## Whether J opens the journal (off while in the main menu).
 var enabled: bool = false
@@ -36,6 +37,7 @@ var _tab: int = 0
 var _tab_buttons: Array[Button] = []
 var _animals: VBoxContainer
 var _atlas: BiomeAtlasPage
+var _travel: TravelPage
 var _counter: Label
 var _scroll: ScrollContainer
 var _cards: Dictionary[StringName, Dictionary] = {}  # id → {portrait, name, biomes, blurb}
@@ -65,6 +67,8 @@ func _ready() -> void:
 	_animals.add_child(_scroll)
 	_atlas = BiomeAtlasPage.new()
 	box.add_child(_atlas)
+	_travel = TravelPage.new()
+	box.add_child(_travel)
 	show_tab(0)
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
@@ -150,18 +154,26 @@ func refresh() -> void:
 	if world != null and world.exploration != null:
 		explored = world.exploration.explored
 	_atlas.refresh(_biome_table(), met, SETTINGS, explored)
+	var table := _biome_table()
+	var trip: TravelLog = null
+	if world != null and world.travel != null:
+		trip = world.travel.trip
+	_travel.refresh(
+		trip, met, SETTINGS, table.biomes.size() if table != null else 0, GameState.game_minutes
+	)
 
 
-## Shows tab [param index] (0 Animals, 1 Biomes).
+## Shows tab [param index] (0 Animals, 1 Biomes, 2 Travel).
 func show_tab(index: int) -> void:
 	_tab = index
 	_animals.visible = index == 0
 	_atlas.visible = index == 1
+	_travel.visible = index == 2
 	for i in _tab_buttons.size():
 		_tab_buttons[i].set_pressed_no_signal(i == index)
 
 
-## The tab shown (0 Animals, 1 Biomes).
+## The tab shown (0 Animals, 1 Biomes, 2 Travel).
 func current_tab() -> int:
 	return _tab
 
@@ -169,6 +181,11 @@ func current_tab() -> int:
 ## The Biomes tab.
 func atlas() -> BiomeAtlasPage:
 	return _atlas
+
+
+## The Travel tab.
+func travel_page() -> TravelPage:
+	return _travel
 
 
 ## The counter's text.

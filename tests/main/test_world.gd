@@ -6,6 +6,7 @@ const WORLD_SCENE: String = "res://scenes/main/world.tscn"
 const TEST_DIR: String = "user://test_world_saves"
 const MAX_FRAMES: int = 1500
 const EXPLORATION: ExplorationSettings = preload("res://data/world/exploration.tres")
+const TRAVEL: TravelSettings = preload("res://data/journal/travel.tres")
 
 var _saved_dir: String
 var _saved_minutes: float
@@ -71,6 +72,9 @@ func test_a_saved_game_continues_exactly_where_it_was() -> void:
 	var met := AnimalJournal.new()
 	met.discover(&"heron", 900.0, &"wetland")
 	save.journal = met.to_dict()
+	var trip := TravelLog.new(TRAVEL)
+	trip.from_dict({"metres": {"walk": 2400.0, "swim": 150.0}, "farthest": 5900.0})
+	save.travel = trip.to_dict()
 	var world := _world(save)
 	assert_int(GameState.world_seed).is_equal(777)
 	assert_float(GameState.game_minutes).is_equal(save.game_minutes)
@@ -98,6 +102,12 @@ func test_a_saved_game_continues_exactly_where_it_was() -> void:
 	journal.from_dict(world.collect_save().journal)
 	assert_str(String(journal.first_biome(&"heron"))).is_equal("wetland")
 	assert_int(journal.seen_count()).is_greater_equal(1)
+	# The trip goes on from where it was.
+	var back_trip := TravelLog.new(TRAVEL)
+	back_trip.from_dict(world.collect_save().travel)
+	assert_float(back_trip.metres(TravelLog.Mode.WALK)).is_greater_equal(2400.0)
+	assert_float(back_trip.metres(TravelLog.Mode.SWIM)).is_equal(150.0)
+	assert_float(back_trip.farthest_metres()).is_greater_equal(5900.0)
 
 
 func test_positions_are_saved_absolute_across_a_rebase() -> void:
@@ -150,6 +160,7 @@ func test_the_attract_world_explores_nothing() -> void:
 	await get_tree().process_frame
 	assert_int(world.exploration.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	assert_int(world.encounters.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # meets no one
+	assert_int(world.travel.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # travels nowhere
 	assert_int(world.encounters.flitters.size()).is_equal(2)  # butterflies and dragonflies
 
 

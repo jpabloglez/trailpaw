@@ -140,7 +140,8 @@ func test_q_e_and_the_arrows_switch_tabs() -> void:
 	var flow := await _playing()
 	var journal := flow.journal_screen()
 	journal.open()
-	for step: Array in [[KEY_E, 1], [KEY_E, 0], [KEY_Q, 1], [KEY_Q, 0]]:  # it wraps round
+	var steps := [[KEY_E, 1], [KEY_E, 2], [KEY_E, 0], [KEY_Q, 2], [KEY_Q, 1], [KEY_Q, 0]]
+	for step: Array in steps:  # it wraps round both ways
 		var key := InputEventKey.new()
 		key.physical_keycode = step[0]
 		key.pressed = true

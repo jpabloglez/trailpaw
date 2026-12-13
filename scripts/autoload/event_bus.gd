@@ -86,3 +86,9 @@ signal island_reached(key: String, kind: int, at: Vector3)
 ## An island treasure was found for the first time ([param kind]: [enum IslandPlan.Treasure]).
 @warning_ignore("unused_signal")
 signal island_discovered(kind: int)
+
+## A travel milestone was passed (Phase 21): [param kind] is [constant TravelLog.TRAVELLED]
+## (distance travelled) or [constant TravelLog.FARTHEST] (distance from home), [param km] the
+## milestone. Sent once per milestone.
+@warning_ignore("unused_signal")
+signal travel_milestone(kind: StringName, km: float)

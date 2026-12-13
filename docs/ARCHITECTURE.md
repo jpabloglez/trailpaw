@@ -1127,13 +1127,38 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
     times) until the image has something in it.
   - Opening it emits `EventBus.journal_opened`. The last onboarding hint, "J to open your
     journal", shows once the first animal is met.
-  - **Tabs (Phase 16b):** Animals (the above) and Biomes, switched by their buttons, Q / E or
-    the left and right arrows.
+  - **Tabs (Phase 16b):** Animals (the above), Biomes and Travel (Phase 21, §7.u), switched
+    by their buttons, Q / E, the left and right arrows or LB / RB; they wrap round.
   - **`BiomeAtlasPage`** (the Biomes tab) shows "N / 5 biomes", "Explored: X km²"
     (`ExploredMap.area()`, the cells' area) and a card per biome of the table.
     - **Visited:** a swatch of its two ground colours, its name, "First visited: day N" and
       "Animals met here: m / n" (the entries whose `biome_ids()` include it).
     - **Not visited:** a grey swatch and "???".
+
+### 7.u Travel log (Phase 21)
+- **`TravelLog`** (RefCounted, pure): metres travelled per `Mode` (walk, run, swim), the
+  farthest point from home (the new-game spawn, x/z) and how many milestones of each kind
+  have had their card. Only horizontal moves count.
+  - A sample more than `max_step` (30 m) from the last is a jump (loading, respawn): skipped,
+    and a new leg starts there. One closer than `min_step` (0.1 m) waits, so idle sway never
+    adds up but slow creeping does. `break_leg()` forgets the last sample.
+  - **Milestones:** `travelled_km` (1, 2, 5, 10, 20, 50, then every 50) and `farthest_km`
+    (1, 2, 4, 8, 16, then every 8), from `data/journal/travel.tres` (`TravelSettings`).
+    `milestone_reached(kind, km)` fires once per milestone; several passed at once (an old
+    save resumed far away) fire one, the highest.
+  - JSON: `{metres: {walk, run, swim}, farthest, home: [x, z], milestones: {travelled,
+    farthest}}`; missing or bad values start at zero.
+- **`TravelTracker`** (Node in `world.tscn`): every `interval` (0.25 s) gives the animal's
+  absolute position to the log, with the mode: swimming in the Swim state, running when the
+  player asks to sprint and may (`MovementComponent.sprint_allowed`), else walking. Relays
+  milestones to `EventBus.travel_milestone(kind, km)`. Disabled in the attract world.
+  Budget: one position read per interval.
+- **`TravelPage`** (the journal's Travel tab): distance travelled and per mode, the farthest
+  from home, the next milestones, the day on the trail, biomes visited, animals met and island
+  treasures found. Distances read "850 m" below a kilometre, else "12.4 km". No HUD counter:
+  the trip shows in the journal and the cards only.
+- **`DiscoveryCard`** shows a milestone with a trail-coloured swatch: "Milestone!" /
+  "5.0 km travelled" or "Farther than ever!" / "4.0 km from home", "Added to your travel log".
 
 ### 7.v Rural hamlets (Phase 16, ADR-007)
 - **`HamletPlan`** (pure and thread-safe; `data/hamlets/hamlets.tres`, `HamletSettings`, hung
@@ -1364,6 +1389,9 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   `EncounterTracker.journal` in `SaveData.journal` and restores it; `SaveMigrations.v3_to_v4`
   adds an empty journal (fixture `tests/fixtures/save_v3.json`). The journal dict has its own
   version (2 adds the biomes visited, Phase 16b), so `SaveData` stays v4.
+- **Travel log (Phase 21, SaveData v5):** see §7.u. `WorldController` saves
+  `TravelTracker.trip` in `SaveData.travel` and restores it; `SaveMigrations.v4_to_v5` adds an
+  empty trip, counted from then on (fixture `tests/fixtures/save_v4.json`).
 - **Map screen (Phase 10b):** `MapScreen` (built in code by `GameFlow`, layer 55, values in
   `data/ui/map.tres`) opens with the `map` action (M, remappable) or the pause menu's Map
   button, and pauses the world.

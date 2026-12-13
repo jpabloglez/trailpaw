@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 const FIXTURE_V1: String = "res://tests/fixtures/save_v1.json"
 const FIXTURE_V2: String = "res://tests/fixtures/save_v2.json"
 const FIXTURE_V3: String = "res://tests/fixtures/save_v3.json"
+const FIXTURE_V4: String = "res://tests/fixtures/save_v4.json"
+const TRAVEL: TravelSettings = preload("res://data/journal/travel.tres")
 const EXPLORATION: ExplorationSettings = preload("res://data/world/exploration.tres")
 const TEST_DIR: String = "user://test_saves"
 
@@ -117,6 +119,38 @@ func test_migrates_the_v3_fixture() -> void:
 	var journal := AnimalJournal.new()
 	journal.from_dict(save.journal)
 	assert_int(journal.seen_count()).is_equal(0)
+
+
+func test_migrates_the_v4_fixture() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE_V4))
+	assert_int(int(data["version"])).is_equal(4)
+	var migrated := SaveMigrations.migrate(data)
+	assert_int(int(migrated["version"])).is_equal(SaveData.VERSION)
+	var save := SaveData.from_dict(migrated)
+	assert_vector(save.player_position).is_equal(Vector3(2810.0, -5.5, 40.25))
+	var journal := AnimalJournal.new()
+	journal.from_dict(save.journal)
+	assert_bool(journal.is_seen(&"heron")).is_true()  # the journal survives
+	assert_dict(save.travel).is_empty()  # added by v4 → v5: the trip counts from now on
+	var trip := TravelLog.new(TRAVEL)
+	trip.from_dict(save.travel)
+	assert_float(trip.total_metres()).is_equal(0.0)
+
+
+func test_the_trip_round_trips_through_json() -> void:
+	var trip := TravelLog.new(TRAVEL, Vector2(32, 32))
+	trip.from_dict({"metres": {"walk": 1200.5, "run": 300.0, "swim": 45.25}, "farthest": 900.0})
+	var save := SaveData.new()
+	save.travel = trip.to_dict()
+	var text := JSON.stringify(save.to_dict())
+	var back := SaveData.from_dict(SaveMigrations.migrate(JSON.parse_string(text)))
+	var restored := TravelLog.new(TRAVEL)
+	restored.from_dict(back.travel)
+	assert_float(restored.metres(TravelLog.Mode.WALK)).is_equal(1200.5)
+	assert_float(restored.metres(TravelLog.Mode.RUN)).is_equal(300.0)
+	assert_float(restored.metres(TravelLog.Mode.SWIM)).is_equal(45.25)
+	assert_float(restored.farthest_metres()).is_equal(900.0)
+	assert_vector(restored.home).is_equal(Vector2(32, 32))
 
 
 func test_migration_does_not_touch_its_input() -> void:
