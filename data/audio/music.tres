@@ -6,6 +6,38 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/music_meadow_dawn.ogg" id="4_dawn"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/music_meadow_dusk.ogg" id="5_dusk"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/music_meadow_night.ogg" id="6_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_forest_day.ogg" id="7_forest_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_forest_dawn.ogg" id="8_forest_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_forest_dusk.ogg" id="9_forest_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_forest_night.ogg" id="10_forest_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_river_valley_day.ogg" id="11_river_valley_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_river_valley_dawn.ogg" id="12_river_valley_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_river_valley_dusk.ogg" id="13_river_valley_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_river_valley_night.ogg" id="14_river_valley_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_wetland_day.ogg" id="15_wetland_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_wetland_dawn.ogg" id="16_wetland_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_wetland_dusk.ogg" id="17_wetland_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_wetland_night.ogg" id="18_wetland_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_hills_day.ogg" id="19_hills_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_hills_dawn.ogg" id="20_hills_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_hills_dusk.ogg" id="21_hills_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_hills_night.ogg" id="22_hills_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_lakes_day.ogg" id="23_lakes_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_lakes_dawn.ogg" id="24_lakes_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_lakes_dusk.ogg" id="25_lakes_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_lakes_night.ogg" id="26_lakes_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_mountains_day.ogg" id="27_mountains_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_mountains_dawn.ogg" id="28_mountains_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_mountains_dusk.ogg" id="29_mountains_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_mountains_night.ogg" id="30_mountains_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_desert_day.ogg" id="31_desert_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_desert_dawn.ogg" id="32_desert_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_desert_dusk.ogg" id="33_desert_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_desert_night.ogg" id="34_desert_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_savanna_day.ogg" id="35_savanna_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_savanna_dawn.ogg" id="36_savanna_dawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_savanna_dusk.ogg" id="37_savanna_dusk"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_savanna_night.ogg" id="38_savanna_night"]
 
 [sub_resource type="Resource" id="Resource_meadow"]
 script = ExtResource("2_mt")
@@ -15,6 +47,70 @@ dawn = ExtResource("4_dawn")
 dusk = ExtResource("5_dusk")
 night = ExtResource("6_night")
 
+[sub_resource type="Resource" id="Resource_forest"]
+script = ExtResource("2_mt")
+biome = &"forest"
+day = ExtResource("7_forest_day")
+dawn = ExtResource("8_forest_dawn")
+dusk = ExtResource("9_forest_dusk")
+night = ExtResource("10_forest_night")
+
+[sub_resource type="Resource" id="Resource_river_valley"]
+script = ExtResource("2_mt")
+biome = &"river_valley"
+day = ExtResource("11_river_valley_day")
+dawn = ExtResource("12_river_valley_dawn")
+dusk = ExtResource("13_river_valley_dusk")
+night = ExtResource("14_river_valley_night")
+
+[sub_resource type="Resource" id="Resource_wetland"]
+script = ExtResource("2_mt")
+biome = &"wetland"
+day = ExtResource("15_wetland_day")
+dawn = ExtResource("16_wetland_dawn")
+dusk = ExtResource("17_wetland_dusk")
+night = ExtResource("18_wetland_night")
+
+[sub_resource type="Resource" id="Resource_hills"]
+script = ExtResource("2_mt")
+biome = &"hills"
+day = ExtResource("19_hills_day")
+dawn = ExtResource("20_hills_dawn")
+dusk = ExtResource("21_hills_dusk")
+night = ExtResource("22_hills_night")
+
+[sub_resource type="Resource" id="Resource_lakes"]
+script = ExtResource("2_mt")
+biome = &"lakes"
+day = ExtResource("23_lakes_day")
+dawn = ExtResource("24_lakes_dawn")
+dusk = ExtResource("25_lakes_dusk")
+night = ExtResource("26_lakes_night")
+
+[sub_resource type="Resource" id="Resource_mountains"]
+script = ExtResource("2_mt")
+biome = &"mountains"
+day = ExtResource("27_mountains_day")
+dawn = ExtResource("28_mountains_dawn")
+dusk = ExtResource("29_mountains_dusk")
+night = ExtResource("30_mountains_night")
+
+[sub_resource type="Resource" id="Resource_desert"]
+script = ExtResource("2_mt")
+biome = &"desert"
+day = ExtResource("31_desert_day")
+dawn = ExtResource("32_desert_dawn")
+dusk = ExtResource("33_desert_dusk")
+night = ExtResource("34_desert_night")
+
+[sub_resource type="Resource" id="Resource_savanna"]
+script = ExtResource("2_mt")
+biome = &"savanna"
+day = ExtResource("35_savanna_day")
+dawn = ExtResource("36_savanna_dawn")
+dusk = ExtResource("37_savanna_dusk")
+night = ExtResource("38_savanna_night")
+
 [resource]
 script = ExtResource("1_ms")
-themes = Array[ExtResource("2_mt")]([SubResource("Resource_meadow")])
+themes = Array[ExtResource("2_mt")]([SubResource("Resource_meadow"), SubResource("Resource_forest"), SubResource("Resource_river_valley"), SubResource("Resource_wetland"), SubResource("Resource_hills"), SubResource("Resource_lakes"), SubResource("Resource_mountains"), SubResource("Resource_desert"), SubResource("Resource_savanna")])

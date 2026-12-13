@@ -1304,7 +1304,7 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   −19 LUFS (night −22.5).
   - **Themes:** one per biome, each with its day, dawn, dusk and night streams; a missing
     moment plays the day's. The moments by hour are dawn 5–8, day 8–18, dusk 18–21 and
-    night 21–5. Only the meadow has one so far.
+    night 21–5. All nine biomes have one (a test checks every biome of the terrain).
   - **Spells:** a whole theme, then 120–300 s of silence (×0.4 with `Settings.music_frequency`
     "often"; "never" is silent). The first theme of a game comes within 20–60 s, with a 4 s
     fade-in.
