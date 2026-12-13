@@ -36,6 +36,8 @@
 [ext_resource type="Resource" path="res://data/world/exploration.tres" id="59_explset"]
 [ext_resource type="Script" path="res://scripts/journal/travel_tracker.gd" id="90_travel"]
 [ext_resource type="Script" path="res://scripts/world/landmark_director.gd" id="92_landmarks"]
+[ext_resource type="Script" path="res://scripts/world/landmark_hinter.gd" id="93_hinter"]
+[ext_resource type="Resource" path="res://data/world/landmark_hints.tres" id="94_hintset"]
 [ext_resource type="Resource" path="res://data/journal/travel.tres" id="91_travelset"]
 [ext_resource type="Script" path="res://scripts/ui/hint_director.gd" id="60_hints"]
 [ext_resource type="Resource" path="res://data/ui/hints.tres" id="61_hintset"]
@@ -330,6 +332,15 @@ player = NodePath("../Animal")
 [node name="LandmarkDirector" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("92_landmarks")
 terrain = ExtResource("3_u18in")
+player = NodePath("../Animal")
+
+[node name="LandmarkHinter" type="Node" parent="." node_paths=PackedStringArray("director", "hamlets", "sniffer", "encounters", "player")]
+script = ExtResource("93_hinter")
+settings = ExtResource("94_hintset")
+director = NodePath("../LandmarkDirector")
+hamlets = NodePath("../HamletDirector")
+sniffer = NodePath("../Animal/Sniffer")
+encounters = NodePath("../EncounterTracker")
 player = NodePath("../Animal")
 
 [node name="FarmLife" type="Node" parent="." node_paths=PackedStringArray("director", "player")]

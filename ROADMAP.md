@@ -428,7 +428,7 @@ in this order.
       visible from afar, a card and a journal entry when reached (needs an ADR).
   - [x] Placement, eight kinds built from the nature kit, journal, card and map (ADR-013).
   - [x] Seen from afar: hazy silhouettes past the fog, 1.1–1.6 km, a steam column for hot springs.
-- [ ] Hints on the map: undiscovered landmarks as soft "?" circles from far sight, hamlets and
+- [x] Hints on the map: undiscovered landmarks as soft "?" circles from far sight, hamlets and
       sniffing; the circle shrinks as you approach.
 - [ ] Lookouts: resting on a high point clears the map fog around it and hints at landmarks.
 - [ ] Finds: collectibles by biome, some rare (dawn, after rain, near water), and a Finds page.

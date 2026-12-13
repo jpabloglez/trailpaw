@@ -12,15 +12,20 @@ extends CanvasLayer
 ## and "Island treasure!". And a travel milestone ([code]EventBus.travel_milestone[/code],
 ## Phase 21): a trail-coloured swatch, "Milestone!" or "Farther than ever!", and the distance.
 ## A landmark found ([code]EventBus.landmark_discovered[/code], Phase 21): its colour, its name
-## and "Landmark!".
+## and "Landmark!". A landmark hinted at ([code]EventBus.landmark_hinted[/code]): how it was
+## hinted ("Seen far away", "Heard in a hamlet", "A strange scent"), its name and where.
 
 ## What a queued card shows.
-enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK }
+enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT }
 
 ## Swatch of an island treasure's card.
 const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
 ## Swatch of a travel milestone's card.
 const TRAVEL_SWATCH: Color = Color(0.72, 0.55, 0.36)
+## How a hint came, by source.
+const HINT_HEADERS: Dictionary = {
+	&"sight": "Seen far away", &"hamlet": "Heard in a hamlet", &"sniff": "A strange scent"
+}
 
 ## Timings and look.
 @export var settings: DiscoveryCardSettings
@@ -39,6 +44,7 @@ var showing_island: bool = false
 var _queue: Array[StringName] = []
 var _cards: Array[Card] = []  # per queued id: what its card shows
 var _travel_headers: Array[String] = []  # per queued travel card, in order
+var _hint_texts: Array[PackedStringArray] = []  # per queued hint card: header, line
 var _new: Label
 var _hint: Label
 var _figure: Control
@@ -60,6 +66,7 @@ func _ready() -> void:
 	EventBus.island_discovered.connect(enqueue_island)
 	EventBus.travel_milestone.connect(enqueue_milestone)
 	EventBus.landmark_discovered.connect(enqueue_landmark)
+	EventBus.landmark_hinted.connect(enqueue_hint)
 
 
 func _process(_delta: float) -> void:
@@ -124,6 +131,20 @@ func enqueue_landmark(kind_id: StringName) -> void:
 		_next()
 
 
+## Shows the card of a hint at a landmark of kind [param kind_id] ([param source]: sight,
+## hamlet or sniff; [param direction] a compass point) now, or after the cards waiting.
+func enqueue_hint(kind_id: StringName, source: StringName, direction: String) -> void:
+	if _landmark_kind(kind_id) == null or not HINT_HEADERS.has(source):
+		return
+	_queue.append(kind_id)
+	_cards.append(Card.HINT)
+	_hint_texts.append(
+		PackedStringArray([HINT_HEADERS[source], "To the %s · circled on your map" % direction])
+	)
+	if showing == &"":
+		_next()
+
+
 ## Entries waiting for their card.
 func waiting() -> int:
 	return _queue.size()
@@ -147,15 +168,24 @@ func _next() -> void:
 	showing_island = card == Card.ISLAND
 	_figure.visible = card == Card.ANIMAL
 	_swatch.visible = card != Card.ANIMAL
-	_new.text = ["New!", "New biome!", "Island treasure!", "", "Landmark!"][card]
+	_new.text = ["New!", "New biome!", "Island treasure!", "", "Landmark!", ""][card]
 	_hint.text = [
 		"Added to your journal",
 		"Added to your atlas",
 		"Marked on your map",
 		"Added to your travel log",
 		"Marked on your map",
+		"",
 	][card]
-	if card == Card.LANDMARK:
+	if card == Card.HINT:
+		var texts: PackedStringArray = _hint_texts.pop_front()
+		_new.text = texts[0]
+		_hint.text = texts[1]
+		var hinted := _landmark_kind(showing)
+		_name.text = hinted.display_name
+		_swatch.color = hinted.color.darkened(0.35)
+		_studio.show_entry(null)
+	elif card == Card.LANDMARK:
 		var kind := _landmark_kind(showing)
 		_name.text = kind.display_name
 		_swatch.color = kind.color

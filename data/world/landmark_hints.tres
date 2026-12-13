@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LandmarkHintSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_hint_settings.gd" id="1_hints"]
+
+[resource]
+script = ExtResource("1_hints")
+interval = 1.0
+min_radius = 40.0
+sight_min_alpha = 0.3
+sight_fraction = 0.25
+sight_max_radius = 350.0
+hamlet_visit_radius = 60.0
+hamlet_reach = 2500.0
+hamlet_tells = 2
+hamlet_radius = 300.0
+sniff_reach = 900.0
+sniff_radius = 200.0
