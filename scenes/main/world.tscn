@@ -34,6 +34,8 @@
 [ext_resource type="Resource" path="res://data/save/autosave.tres" id="57_auto"]
 [ext_resource type="Script" path="res://scripts/world/exploration_tracker.gd" id="58_expl"]
 [ext_resource type="Resource" path="res://data/world/exploration.tres" id="59_explset"]
+[ext_resource type="Script" path="res://scripts/journal/travel_tracker.gd" id="90_travel"]
+[ext_resource type="Resource" path="res://data/journal/travel.tres" id="91_travelset"]
 [ext_resource type="Script" path="res://scripts/ui/hint_director.gd" id="60_hints"]
 [ext_resource type="Resource" path="res://data/ui/hints.tres" id="61_hintset"]
 [ext_resource type="Script" path="res://scripts/critters/critter_system.gd" id="70_crit"]
@@ -107,7 +109,7 @@ fog_depth_curve = 1.6
 fog_depth_begin = 90.0
 fog_depth_end = 200.0
 
-[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "animal", "spawner", "biome_tracker", "exploration", "encounters", "hamlets", "music")]
+[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "animal", "spawner", "biome_tracker", "exploration", "encounters", "travel", "hamlets", "music")]
 script = ExtResource("56_world")
 autosave = ExtResource("57_auto")
 streamer = NodePath("WorldStreamer")
@@ -116,6 +118,7 @@ spawner = NodePath("AnimalSpawner")
 biome_tracker = NodePath("BiomeTracker")
 exploration = NodePath("ExplorationTracker")
 encounters = NodePath("EncounterTracker")
+travel = NodePath("TravelTracker")
 hamlets = NodePath("HamletDirector")
 music = NodePath("MusicDirector")
 
@@ -211,6 +214,11 @@ script = ExtResource("58_expl")
 settings = ExtResource("59_explset")
 target = NodePath("../Animal")
 sniffer = NodePath("../Animal/Sniffer")
+
+[node name="TravelTracker" type="Node" parent="." node_paths=PackedStringArray("animal")]
+script = ExtResource("90_travel")
+settings = ExtResource("91_travelset")
+animal = NodePath("../Animal")
 
 [node name="HintDirector" type="CanvasLayer" parent="." node_paths=PackedStringArray("body", "movement", "needs", "sniffer", "state_machine", "spawner")]
 script = ExtResource("60_hints")

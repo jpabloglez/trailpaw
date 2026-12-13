@@ -422,7 +422,7 @@ from afar, hints on the map, lookouts, finds and a den. Details, data and tests 
 are in [docs/notes/next-features.md](docs/notes/next-features.md) (group A); one PR per task,
 in this order.
 
-- [ ] Travel log: a Travel tab in the journal (distance by walking/running/swimming, farthest
+- [x] Travel log: a Travel tab in the journal (distance by walking/running/swimming, farthest
       from the start, days, biomes, animals, treasures) and milestone cards (SaveData v5).
 - [ ] Landmarks: a deterministic `LandmarkPlan` per world cell, one or two kinds per biome,
       visible from afar, a card and a journal entry when reached (needs an ADR).

@@ -10,6 +10,7 @@ extends RefCounted
 ##   time, chunk deltas, biome, species, save time.
 ## [br]- [b]v3[/b] (Phase 10b): [code]explored[/code] — the explored area and scented water.
 ## [br]- [b]v4[/b] (Phase 15): [code]journal[/code] — the animals met.
+## [br]- [b]v5[/b] (Phase 21): [code]travel[/code] — the trip so far.
 
 
 ## [param data] upgraded to the current version, or an empty dictionary when it cannot be
@@ -34,6 +35,8 @@ static func migrate(data: Dictionary, error: Array[String] = []) -> Dictionary:
 				current = v2_to_v3(current)
 			3:
 				current = v3_to_v4(current)
+			4:
+				current = v4_to_v5(current)
 		var next := int(current.get("version", version))
 		if next <= version:
 			error.append("no migration from save version %d" % version)
@@ -72,4 +75,12 @@ static func v3_to_v4(data: Dictionary) -> Dictionary:
 	var current := data.duplicate(true)
 	current["version"] = 4
 	current["journal"] = {}
+	return current
+
+
+## v4 → v5: adds an empty travel log (the trip is counted from now on).
+static func v4_to_v5(data: Dictionary) -> Dictionary:
+	var current := data.duplicate(true)
+	current["version"] = 5
+	current["travel"] = {}
 	return current

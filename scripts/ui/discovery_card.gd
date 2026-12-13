@@ -9,13 +9,16 @@ extends CanvasLayer
 ## A first visit to a biome ([code]EventBus.biome_discovered[/code], Phase 16b) gets the same
 ## card with a swatch of its ground colours instead of a figure, and "New biome!". So does an
 ## island treasure found ([code]EventBus.island_discovered[/code], Phase 19): a golden swatch
-## and "Island treasure!".
+## and "Island treasure!". And a travel milestone ([code]EventBus.travel_milestone[/code],
+## Phase 21): a trail-coloured swatch, "Milestone!" or "Farther than ever!", and the distance.
 
 ## What a queued card shows.
-enum Card { ANIMAL, BIOME, ISLAND }
+enum Card { ANIMAL, BIOME, ISLAND, TRAVEL }
 
 ## Swatch of an island treasure's card.
 const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
+## Swatch of a travel milestone's card.
+const TRAVEL_SWATCH: Color = Color(0.72, 0.55, 0.36)
 
 ## Timings and look.
 @export var settings: DiscoveryCardSettings
@@ -33,6 +36,7 @@ var showing_island: bool = false
 
 var _queue: Array[StringName] = []
 var _cards: Array[Card] = []  # per queued id: what its card shows
+var _travel_headers: Array[String] = []  # per queued travel card, in order
 var _new: Label
 var _hint: Label
 var _figure: Control
@@ -52,6 +56,7 @@ func _ready() -> void:
 	EventBus.animal_discovered.connect(enqueue)
 	EventBus.biome_discovered.connect(enqueue_biome)
 	EventBus.island_discovered.connect(enqueue_island)
+	EventBus.travel_milestone.connect(enqueue_milestone)
 
 
 func _process(_delta: float) -> void:
@@ -89,6 +94,23 @@ func enqueue_island(kind: int) -> void:
 		_next()
 
 
+## Shows the card of a travel milestone ([param kind]: [constant TravelLog.TRAVELLED] or
+## [constant TravelLog.FARTHEST], [param km] its distance) now, or after the cards waiting.
+func enqueue_milestone(kind: StringName, km: float) -> void:
+	var distance := TravelPage.distance_text(km * 1000.0)
+	if kind == TravelLog.TRAVELLED:
+		_queue.append(StringName("%s travelled" % distance))
+		_travel_headers.append("Milestone!")
+	elif kind == TravelLog.FARTHEST:
+		_queue.append(StringName("%s from home" % distance))
+		_travel_headers.append("Farther than ever!")
+	else:
+		return
+	_cards.append(Card.TRAVEL)
+	if showing == &"":
+		_next()
+
+
 ## Entries waiting for their card.
 func waiting() -> int:
 	return _queue.size()
@@ -112,9 +134,19 @@ func _next() -> void:
 	showing_island = card == Card.ISLAND
 	_figure.visible = card == Card.ANIMAL
 	_swatch.visible = card != Card.ANIMAL
-	_new.text = ["New!", "New biome!", "Island treasure!"][card]
-	_hint.text = ["Added to your journal", "Added to your atlas", "Marked on your map"][card]
-	if showing_island:
+	_new.text = ["New!", "New biome!", "Island treasure!", ""][card]
+	_hint.text = [
+		"Added to your journal",
+		"Added to your atlas",
+		"Marked on your map",
+		"Added to your travel log",
+	][card]
+	if card == Card.TRAVEL:
+		_new.text = _travel_headers.pop_front()
+		_name.text = String(showing)
+		_swatch.color = TRAVEL_SWATCH
+		_studio.show_entry(null)
+	elif showing_island:
 		_name.text = IslandPlan.NAMES[int(String(showing))]
 		_swatch.color = ISLAND_SWATCH
 		_studio.show_entry(null)
