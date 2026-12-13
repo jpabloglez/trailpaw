@@ -6,8 +6,8 @@ A cozy open-world nature game where you roam as a small animal through a landsca
 changes the farther you wander. Forage, drink, cool off, rest and meet other animals.
 Made with Godot 4.
 
-> **Status:** v0.13.0 — a growing world with gamepad support and needs that matter. See
-> [ROADMAP.md](ROADMAP.md).
+> **Status:** v0.14.0 — original music for all nine biomes, gamepad support and needs that
+> matter. See [ROADMAP.md](ROADMAP.md).
 
 ## Play
 
