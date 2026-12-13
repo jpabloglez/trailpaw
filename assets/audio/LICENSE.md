@@ -1,8 +1,11 @@
 # Audio licences
 
 Every sound under `assets/audio/` is **CC0 1.0 Universal** (public domain dedication),
-https://creativecommons.org/publicdomain/zero/1.0/ — each file, its author and source page are
-listed in `assets/CREDITS.md`.
+https://creativecommons.org/publicdomain/zero/1.0/ — **except the music** in `music/`. Each file,
+its author and source page are listed in `assets/CREDITS.md`.
+
+- Music (`music/music_*.ogg`): © Juan Pablo G. González, **all rights reserved**, composed for
+  Trailpaw; it is not CC0 and not MIT. See `music/LICENSE.md`.
 
 - Ambience: OpenGameArt.org uploads marked CC0 by their authors (Thimras, isaiah658, Wolfgang_,
   Kresiek The Furry). The *Park ambiences* recordings (48 kHz stereo, 4–9 minutes) were cut to
