@@ -12,6 +12,7 @@ shape = 1
 vegetation = ExtResource("2_veg")
 size = 20.0
 footprint = 6.0
+far_radius = 1600.0
 discover_radius = 12.0
 shade_radius = 9.0
 cosy_radius = 0.0

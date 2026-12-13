@@ -24,6 +24,8 @@ enum Shape { STANDING_STONES, GREAT_TREE, FALLEN_GIANT, ROOKERY, TOR, HOT_SPRING
 @export_range(2.0, 40.0, 0.5, "suffix:m") var footprint: float = 10.0
 ## It may stand in shallow water, down to [member LandmarkSettings.shallow_depth] (a rookery).
 @export var shallows: bool = false
+## Its silhouette shows through the distance fog up to here (0: never; too low to see) (m).
+@export_range(0.0, 3000.0, 10.0, "suffix:m") var far_radius: float = 0.0
 ## The fox finds it within this distance of its centre (m).
 @export_range(2.0, 60.0, 0.5, "suffix:m") var discover_radius: float = 14.0
 ## Shade within this distance of its centre (0: none), like a tree's (m).
