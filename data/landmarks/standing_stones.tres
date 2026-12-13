@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LandmarkKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_kind.gd" id="1_kind"]
+[ext_resource type="Resource" path="res://data/vegetation/rock_largeA.tres" id="2_veg"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"standing_stones"
+display_name = "A ring of standing stones"
+biomes = Array[StringName]([&"meadow"])
+shape = 0
+vegetation = ExtResource("2_veg")
+size = 7.0
+footprint = 11.0
+discover_radius = 14.0
+shade_radius = 0.0
+cosy_radius = 0.0
+color = Color(0.72, 0.72, 0.68, 1)
+blurb = "Old stones in a ring, older than any path. The wind hums between them."

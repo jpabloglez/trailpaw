@@ -92,3 +92,13 @@ signal island_discovered(kind: int)
 ## milestone. Sent once per milestone.
 @warning_ignore("unused_signal")
 signal travel_milestone(kind: StringName, km: float)
+
+## The fox reached a landmark (Phase 21): [param key] identifies it ([method Landmark.key]),
+## [param kind_id] is its [member LandmarkKind.id], [param at] its absolute centre. Sent every
+## second while close; the journal records the first.
+@warning_ignore("unused_signal")
+signal landmark_reached(key: String, kind_id: StringName, at: Vector3)
+
+## A landmark was found for the first time ([param kind_id]: its [member LandmarkKind.id]).
+@warning_ignore("unused_signal")
+signal landmark_discovered(kind_id: StringName)

@@ -2,8 +2,8 @@ class_name TravelPage
 extends VBoxContainer
 ## The journal's Travel tab (Phase 21): the distance travelled, split into walking, running and
 ## swimming, the farthest point reached from home, the next milestone, the days on the trail,
-## and the biomes, animals and island treasures found so far. Built in code; [method refresh]
-## fills it.
+## and the biomes, animals, island treasures and landmarks found so far. Built in code;
+## [method refresh] fills it.
 
 var _rows: Dictionary[StringName, Label] = {}
 
@@ -19,6 +19,7 @@ func _init() -> void:
 	_row(&"biomes", 20)
 	_row(&"animals", 20)
 	_row(&"islands", 20)
+	_row(&"landmarks", 20)
 
 
 ## Fills the page from [param trip] (may be null), [param journal] (may be null),
@@ -59,9 +60,12 @@ func refresh(
 	_rows[&"animals"].text = "Animals met: %d / %d" % [met, entries.entries.size()]
 	var found := journal.island_count() if journal != null else 0
 	_rows[&"islands"].text = "Island treasures found: %d" % found
+	var marks := journal.landmark_count() if journal != null else 0
+	_rows[&"landmarks"].text = "Landmarks found: %d" % marks
 
 
-## Text of row [param id] (travelled, modes, farthest, next, days, biomes, animals, islands).
+## Text of row [param id] (travelled, modes, farthest, next, days, biomes, animals, islands,
+## landmarks).
 func row_text(id: StringName) -> String:
 	return _rows[id].text
 

@@ -222,6 +222,9 @@ func _draw_markers() -> void:
 		_house(_shown.pixel_of(centre.x, centre.z) * scale, r)
 	for centre in island_marks():
 		_star(_shown.pixel_of(centre.x, centre.z) * scale, r)
+	for mark in landmark_marks():
+		var centre: Vector3 = mark.at
+		_diamond(_shown.pixel_of(centre.x, centre.z) * scale, r, mark.color)
 	var tip := _shown.pixel_of(at.x, at.z) * scale
 	var forward := player_direction()
 	var side := Vector2(-forward.y, forward.x)
@@ -254,6 +257,36 @@ func island_marks() -> PackedVector3Array:
 	if world == null or world.encounters == null:
 		return PackedVector3Array()
 	return world.encounters.journal.island_positions()
+
+
+## Landmarks found (Phase 21), from the journal: [code]{at: Vector3, color: Color}[/code] each
+## (absolute position, the kind's colour).
+func landmark_marks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if world == null or world.encounters == null:
+		return out
+	var kinds := world.streamer.terrain.landmarks if world.streamer != null else null
+	for found in world.encounters.journal.landmarks_found():
+		var kind := kinds.find_kind(found.kind) if kinds != null else null
+		out.append({"at": found.at, "color": kind.color if kind != null else Color.WHITE})
+	return out
+
+
+# A diamond in [param color].
+func _diamond(at: Vector2, r: float, color: Color) -> void:
+	var inside := Rect2(Vector2.ZERO, _overlay.size).grow(-r)
+	if not inside.has_point(at):
+		return
+	var shape := PackedVector2Array(
+		[
+			at + Vector2(0, -r),
+			at + Vector2(r * 0.7, 0),
+			at + Vector2(0, r),
+			at + Vector2(-r * 0.7, 0)
+		]
+	)
+	_overlay.draw_colored_polygon(shape, color)
+	_overlay.draw_polyline(shape + PackedVector2Array([shape[0]]), Color.BLACK, 2.0, true)
 
 
 # A five-pointed star.

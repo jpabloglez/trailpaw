@@ -35,6 +35,9 @@ var hamlets: HamletSettings
 ## Island treasures (Phase 19): no tall plant grows near one ([method IslandPlan.circles_in]).
 ## Optional; set by the [WorldStreamer].
 var islands: IslandSettings
+## Landmarks (Phase 21): no tall plant grows within one's footprint
+## ([method LandmarkPlan.circles_in]). Optional; set by the [WorldStreamer].
+var landmarks: LandmarkSettings
 
 var _type_ids: Array[StringName] = []
 var _scale_min := PackedFloat32Array()
@@ -136,6 +139,17 @@ func scatter(
 		cleared.append_array(
 			IslandPlan.circles_in(
 				Rect2(origin, Vector2(size, size)), islands, sampler, world_seed, water_level
+			)
+		)
+	if landmarks != null:
+		cleared.append_array(
+			LandmarkPlan.circles_in(
+				Rect2(origin, Vector2(size, size)),
+				landmarks,
+				sampler,
+				world_seed,
+				water_level,
+				hamlets
 			)
 		)
 	for t in _type_ids.size():

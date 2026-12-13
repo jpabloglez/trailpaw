@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LandmarkKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_kind.gd" id="1_kind"]
+[ext_resource type="Resource" path="res://data/vegetation/rock_largeC.tres" id="2_veg"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"hot_spring"
+display_name = "A hot spring"
+biomes = Array[StringName]([&"mountains"])
+shape = 5
+vegetation = ExtResource("2_veg")
+size = 3.5
+footprint = 7.0
+discover_radius = 10.0
+shade_radius = 0.0
+cosy_radius = 6.0
+color = Color(0.4, 0.8, 0.82, 1)
+blurb = "Warm water steaming in the cold air. A cosy spot for a nap."

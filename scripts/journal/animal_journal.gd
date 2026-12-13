@@ -2,16 +2,17 @@ class_name AnimalJournal
 extends RefCounted
 ## The animals the player has met: for each, when (game minutes) and where (biome) it was first
 ## seen; the biomes visited (the atlas, Phase 16b): when and where (absolute X, Z) each was
-## first entered; and the island treasures found (Phase 19): when, what and where. Saved
-## through [method to_dict] / [method from_dict].
+## first entered; the island treasures found (Phase 19) and the landmarks found (Phase 21):
+## when, what and where. Saved through [method to_dict] / [method from_dict].
 
-## Format version of [method to_dict] (2 adds the biomes, 3 the islands; older ones load without
-## them).
-const VERSION: int = 3
+## Format version of [method to_dict] (2 adds the biomes, 3 the islands, 4 the landmarks; older
+## ones load without them).
+const VERSION: int = 4
 
 var _seen: Dictionary[StringName, Dictionary] = {}
 var _biomes: Dictionary[StringName, Dictionary] = {}
 var _islands: Dictionary[String, Dictionary] = {}
+var _landmarks: Dictionary[String, Dictionary] = {}
 
 
 ## Records [param id] as seen at [param game_minutes] in [param biome]. True only the first
@@ -92,11 +93,59 @@ func island_positions() -> PackedVector3Array:
 	return out
 
 
+## Records the landmark [param key] ([method Landmark.key]) of kind [param kind_id] at
+## [param absolute] as found at [param game_minutes]. True only the first time.
+func find_landmark(
+	key: String, kind_id: StringName, game_minutes: float, absolute: Vector3
+) -> bool:
+	if _landmarks.has(key):
+		return false
+	_landmarks[key] = {
+		"minutes": game_minutes,
+		"kind": String(kind_id),
+		"x": absolute.x,
+		"y": absolute.y,
+		"z": absolute.z,
+	}
+	return true
+
+
+## Whether the landmark [param key] has been found.
+func has_landmark(key: String) -> bool:
+	return _landmarks.has(key)
+
+
+## How many landmarks have been found.
+func landmark_count() -> int:
+	return _landmarks.size()
+
+
+## The landmarks found, in the order they were found (game minutes):
+## [code]{kind: StringName, at: Vector3, minutes: float}[/code] (absolute positions).
+func landmarks_found() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for key: String in _landmarks:
+		var record := _landmarks[key]
+		(
+			out
+			. append(
+				{
+					"kind": StringName(record.kind),
+					"at": Vector3(record.x, record.y, record.z),
+					"minutes": float(record.minutes),
+				}
+			)
+		)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.minutes < b.minutes)
+	return out
+
+
 ## Forgets everything.
 func clear() -> void:
 	_seen.clear()
 	_biomes.clear()
 	_islands.clear()
+	_landmarks.clear()
 
 
 ## Plain, JSON-friendly copy.
@@ -110,7 +159,16 @@ func to_dict() -> Dictionary:
 	var islands := {}
 	for key: String in _islands:
 		islands[key] = _islands[key].duplicate()
-	return {"version": VERSION, "seen": seen, "biomes": biomes, "islands": islands}
+	var landmarks := {}
+	for key: String in _landmarks:
+		landmarks[key] = _landmarks[key].duplicate()
+	return {
+		"version": VERSION,
+		"seen": seen,
+		"biomes": biomes,
+		"islands": islands,
+		"landmarks": landmarks,
+	}
 
 
 ## Replaces the contents with [param data] (from [method to_dict]; empty is an empty journal).
@@ -139,4 +197,14 @@ func from_dict(data: Dictionary) -> void:
 			"x": float(found.get("x", 0.0)),
 			"y": float(found.get("y", 0.0)),
 			"z": float(found.get("z", 0.0)),
+		}
+	var landmarks: Dictionary = data.get("landmarks", {})  # absent before version 4
+	for key: String in landmarks:
+		var mark: Dictionary = landmarks[key] if landmarks[key] is Dictionary else {}
+		_landmarks[key] = {
+			"minutes": float(mark.get("minutes", 0.0)),
+			"kind": str(mark.get("kind", "")),
+			"x": float(mark.get("x", 0.0)),
+			"y": float(mark.get("y", 0.0)),
+			"z": float(mark.get("z", 0.0)),
 		}

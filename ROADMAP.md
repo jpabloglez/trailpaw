@@ -426,6 +426,8 @@ in this order.
       from the start, days, biomes, animals, treasures) and milestone cards (SaveData v5).
 - [ ] Landmarks: a deterministic `LandmarkPlan` per world cell, one or two kinds per biome,
       visible from afar, a card and a journal entry when reached (needs an ADR).
+  - [x] Placement, eight kinds built from the nature kit, journal, card and map (ADR-013).
+  - [ ] Seen from afar: far silhouettes within ~1.5 km.
 - [ ] Hints on the map: undiscovered landmarks as soft "?" circles from far sight, hamlets and
       sniffing; the circle shrinks as you approach.
 - [ ] Lookouts: resting on a high point clears the map fog around it and hints at landmarks.

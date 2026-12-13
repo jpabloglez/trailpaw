@@ -94,6 +94,7 @@ func _ready() -> void:
 		_scatterer = VegetationScatterer.new(terrain.biomes)
 		_scatterer.hamlets = terrain.hamlets
 		_scatterer.islands = terrain.islands
+		_scatterer.landmarks = terrain.landmarks
 		_library = VegetationLibrary.new(terrain.biomes, vegetation_palette)
 	if wind != null:
 		RenderingServer.global_shader_parameter_set(WIND_PARAM, wind.as_uniform())

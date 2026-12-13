@@ -11,9 +11,11 @@ extends CanvasLayer
 ## island treasure found ([code]EventBus.island_discovered[/code], Phase 19): a golden swatch
 ## and "Island treasure!". And a travel milestone ([code]EventBus.travel_milestone[/code],
 ## Phase 21): a trail-coloured swatch, "Milestone!" or "Farther than ever!", and the distance.
+## A landmark found ([code]EventBus.landmark_discovered[/code], Phase 21): its colour, its name
+## and "Landmark!".
 
 ## What a queued card shows.
-enum Card { ANIMAL, BIOME, ISLAND, TRAVEL }
+enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK }
 
 ## Swatch of an island treasure's card.
 const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
@@ -57,6 +59,7 @@ func _ready() -> void:
 	EventBus.biome_discovered.connect(enqueue_biome)
 	EventBus.island_discovered.connect(enqueue_island)
 	EventBus.travel_milestone.connect(enqueue_milestone)
+	EventBus.landmark_discovered.connect(enqueue_landmark)
 
 
 func _process(_delta: float) -> void:
@@ -111,6 +114,16 @@ func enqueue_milestone(kind: StringName, km: float) -> void:
 		_next()
 
 
+## Shows the card of a landmark of kind [param kind_id] now, or after the cards waiting.
+func enqueue_landmark(kind_id: StringName) -> void:
+	if _landmark_kind(kind_id) == null:
+		return
+	_queue.append(kind_id)
+	_cards.append(Card.LANDMARK)
+	if showing == &"":
+		_next()
+
+
 ## Entries waiting for their card.
 func waiting() -> int:
 	return _queue.size()
@@ -134,14 +147,20 @@ func _next() -> void:
 	showing_island = card == Card.ISLAND
 	_figure.visible = card == Card.ANIMAL
 	_swatch.visible = card != Card.ANIMAL
-	_new.text = ["New!", "New biome!", "Island treasure!", ""][card]
+	_new.text = ["New!", "New biome!", "Island treasure!", "", "Landmark!"][card]
 	_hint.text = [
 		"Added to your journal",
 		"Added to your atlas",
 		"Marked on your map",
 		"Added to your travel log",
+		"Marked on your map",
 	][card]
-	if card == Card.TRAVEL:
+	if card == Card.LANDMARK:
+		var kind := _landmark_kind(showing)
+		_name.text = kind.display_name
+		_swatch.color = kind.color
+		_studio.show_entry(null)
+	elif card == Card.TRAVEL:
 		_new.text = _travel_headers.pop_front()
 		_name.text = String(showing)
 		_swatch.color = TRAVEL_SWATCH
@@ -172,6 +191,12 @@ func _next() -> void:
 	_tween.set_ease(Tween.EASE_IN)
 	_tween.tween_property(_panel, ^"position:x", _shown_x() + hidden_x, settings.slide_out)
 	_tween.tween_callback(_next)
+
+
+func _landmark_kind(id: StringName) -> LandmarkKind:
+	if terrain == null or terrain.landmarks == null:
+		return null
+	return terrain.landmarks.find_kind(id)
 
 
 func _biome(id: StringName) -> BiomeDefinition:

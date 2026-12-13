@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LandmarkKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_kind.gd" id="1_kind"]
+[ext_resource type="Resource" path="res://data/vegetation/rock_largeC.tres" id="2_veg"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"granite_tor"
+display_name = "A granite tor"
+biomes = Array[StringName]([&"hills"])
+shape = 4
+vegetation = ExtResource("2_veg")
+size = 8.0
+footprint = 7.0
+discover_radius = 12.0
+shade_radius = 0.0
+cosy_radius = 0.0
+color = Color(0.62, 0.6, 0.56, 1)
+blurb = "Boulders piled by time into a crown on the hill. A fine place to look around."

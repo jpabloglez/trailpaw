@@ -1160,6 +1160,27 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **`DiscoveryCard`** shows a milestone with a trail-coloured swatch: "Milestone!" /
   "5.0 km travelled" or "Farther than ever!" / "4.0 km from home", "Added to your travel log".
 
+### 7.t Landmarks (Phase 21, ADR-013)
+- **Placement (`LandmarkPlan`, pure):** one landmark per 1400 m cell at most (chance 0.8),
+  the first of 16 random spots whose dominant biome has kinds, with dry ground (1.5 m above
+  the water, or down to 0.8 m under it for a `shallows` kind) that rises or falls ≤ 3 m over
+  8 points of the footprint's edge, and no hamlet within the footprint + 120 m. Cached per
+  (seed, cell) under a mutex like `IslandPlan`; `circles_in()` clears tall plants in the
+  footprint (`VegetationScatterer.landmarks`). ≈ 0.23 ms per cell.
+- **Kinds (`LandmarkKind`, `data/landmarks/*.tres`):** standing stones (meadow), great pine
+  (forest), fallen giant (river valley), heron rookery (wetland, in the shallows), granite tor
+  (hills), hot spring (mountains), stone arch (desert), great acacia (savanna). Each has its
+  shape, vegetation pieces, size, footprint, discover radius, shade or cosy radius, colour and
+  a blurb. The lakes have none (their island treasures).
+- **`LandmarkDirector`** (`world.tscn`): builds landmarks within 600 m from the nature kit's
+  pieces (the chunks' meshes when the streamer has them), frees them beyond 700 m, works out
+  at most one new cell per one-second lookup, and emits `EventBus.landmark_reached` within a
+  kind's discover radius. Great trees shade (`SHADE_GROUP`), hot springs are cosy
+  (`Rester.COSY_GROUP`).
+- **Found:** `EncounterTracker` records the first reach in `AnimalJournal` (format 4) and emits
+  `landmark_discovered`; the discovery card says "Landmark!" in the kind's colour, the map
+  draws a diamond in it, and the Travel tab counts them.
+
 ### 7.v Rural hamlets (Phase 16, ADR-007)
 - **`HamletPlan`** (pure and thread-safe; `data/hamlets/hamlets.tres`, `HamletSettings`, hung
   off `TerrainSettings.hamlets`) places hamlets; ADR-007 has the site rules.
@@ -1388,7 +1409,8 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **Animal journal (Phase 15, SaveData v4):** see §7.w. `WorldController` saves
   `EncounterTracker.journal` in `SaveData.journal` and restores it; `SaveMigrations.v3_to_v4`
   adds an empty journal (fixture `tests/fixtures/save_v3.json`). The journal dict has its own
-  version (2 adds the biomes visited, Phase 16b), so `SaveData` stays v4.
+  version (2 adds the biomes visited, Phase 16b; 3 the islands; 4 the landmarks, Phase 21), so
+  `SaveData` does not change for them.
 - **Travel log (Phase 21, SaveData v5):** see §7.u. `WorldController` saves
   `TravelTracker.trip` in `SaveData.travel` and restores it; `SaveMigrations.v4_to_v5` adds an
   empty trip, counted from then on (fixture `tests/fixtures/save_v4.json`).
@@ -1567,5 +1589,7 @@ Stored in `docs/adr/NNN-title.md`. Initial set:
 - [ADR-009](adr/009-desert-and-savanna.md) Desert and savanna after the mountains: dune and mesa layers.
 - [ADR-010](adr/010-lake-band.md) Alpine lakes between the hills and the mountains: islands, clear water.
 - [ADR-011](adr/011-original-music.md) Original music in its own licence; the music director.
+- [ADR-012](adr/012-need-effects.md) Need effects: low and empty needs limit abilities, never health.
+- [ADR-013](adr/013-landmarks.md) Landmarks: one per world cell, built from the nature kit.
 
 New ADRs start from [`000-template.md`](adr/000-template.md).

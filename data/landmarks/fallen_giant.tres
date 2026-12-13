@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LandmarkKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_kind.gd" id="1_kind"]
+[ext_resource type="Resource" path="res://data/vegetation/den_log.tres" id="2_veg"]
+[ext_resource type="Resource" path="res://data/vegetation/mushroom_redGroup.tres" id="3_acc"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"fallen_giant"
+display_name = "A fallen giant"
+biomes = Array[StringName]([&"river_valley"])
+shape = 2
+vegetation = ExtResource("2_veg")
+accent = ExtResource("3_acc")
+size = 22.0
+footprint = 14.0
+discover_radius = 15.0
+shade_radius = 0.0
+cosy_radius = 0.0
+color = Color(0.55, 0.4, 0.28, 1)
+blurb = "A tree so big it took a storm to fell it. Mushrooms now call it home."
