@@ -11,8 +11,10 @@ Made with Godot 4.
 
 ## Play
 
-**Download:** the latest build for Windows or Linux is on the
-[Releases](https://github.com/jpabloglez/trailpaw/releases) page. It is a single zip with one
+**Download:** builds for Windows or Linux are on the
+[Releases](https://github.com/jpabloglez/trailpaw/releases) page (the newest content on `main`,
+such as the music of every biome, may not be released yet: to play it, see
+[Play or build from a clone](#play-or-build-from-a-clone)). It is a single zip with one
 executable inside (plus the licences and credits); unzip it anywhere and run `Trailpaw.exe`
 (Windows) or `Trailpaw.x86_64` (Linux; if it does not start, `chmod +x Trailpaw.x86_64`). There
 is nothing to install: delete the folder to remove it. macOS is not built yet. Every push to `main` also produces `trailpaw-windows` and `trailpaw-linux`
@@ -57,6 +59,44 @@ size and the onboarding hints; *Settings → Gameplay* sets how much the needs h
 
 ## Build from source
 
+### Play or build from a clone
+
+You do not need the dev tooling (Python, linters, tests) to play the latest `main` or to make
+your own executable. You need Git with **Git LFS** and Godot **4.7.1-stable** (standard, not
+.NET; see [Installing Godot](#installing-godot-linux--wsl2) or the
+[archive](https://godotengine.org/download/archive/4.7.1-stable/) for Windows and macOS).
+
+1. **Clone with LFS.** Without it the models, textures and sounds are small text pointers and
+   the game will not load them.
+
+   ```bash
+   git lfs install                    # once per machine
+   git clone https://github.com/jpabloglez/trailpaw.git && cd trailpaw
+   git lfs pull                       # only needed if LFS was installed after cloning
+   ```
+
+2. **Import once** (a few minutes the first time; must end with no errors):
+
+   ```bash
+   godot --headless --path . --import
+   ```
+
+3. **Play** straight from the source, no export needed:
+
+   ```bash
+   godot --path .
+   ```
+
+   On Windows, use the Godot executable you downloaded instead of `godot`, e.g.
+   `Godot_v4.7.1-stable_win64.exe --path C:\path\to\trailpaw`, or open `project.godot` in
+   the Godot project manager and press F5.
+
+4. **Make your own executable** (optional) to play without Godot or copy to another computer:
+   install the export templates (below) and follow [Exporting builds](#exporting-builds). The
+   result is the same single-file game as a release; your saves are shared with it.
+
+To update later: `git pull && git lfs pull`, then import again (step 2).
+
 ### Prerequisites
 
 | Tool | Version | Notes |
@@ -93,7 +133,7 @@ export GODOT_BIN="$(readlink -f "$(command -v godot)")"
 ### Setup
 
 ```bash
-git clone git@github.com:jpabloglez/trailpaw.git && cd trailpaw
+git clone https://github.com/jpabloglez/trailpaw.git && cd trailpaw
 git lfs install && git lfs pull
 
 python -m venv .venv
@@ -108,9 +148,17 @@ from the Godot project manager). Run the game with F5 (the main menu, `scenes/ma
 
 ### Exporting builds
 
-Install the export templates of the pinned version (Godot editor: *Editor → Manage Export
-Templates*, or unpack the official `.tpz` into `~/.local/share/godot/export_templates/4.7.1.stable/`),
-then:
+Install the export templates of the pinned version once. In the Godot editor:
+*Editor → Manage Export Templates → Download and Install*. Or from a shell (Linux / WSL2):
+
+```bash
+V=$(cat .godot-version)                      # 4.7.1-stable
+curl -LO https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
+mkdir -p ~/.local/share/godot/export_templates/${V/-/.}
+unzip -j Godot_v${V}_export_templates.tpz 'templates/*' -d ~/.local/share/godot/export_templates/${V/-/.}
+```
+
+(On Windows the templates go in `%APPDATA%\Godot\export_templates\4.7.1.stable\`.) Then:
 
 ```bash
 mkdir -p export/windows export/linux
@@ -119,8 +167,12 @@ godot --headless --path . --export-release "Linux" export/linux/Trailpaw.x86_64
 ```
 
 The presets (`export_presets.cfg`) embed the game data in the executable and leave tests and
-tooling out. Pushing a `v*` tag runs [`release.yml`](.github/workflows/release.yml), which
-builds both and publishes them as a GitHub Release.
+tooling out. Run `Trailpaw.exe` or `Trailpaw.x86_64` from its folder; nothing else needs to
+travel with it. If you share a build, include `LICENSE`, `assets/CREDITS.md` and
+`assets/audio/music/LICENSE.md`: the music is not MIT (see [Licence](#licence)). Official
+releases are published by the maintainer: pushing a `v*` tag runs
+[`release.yml`](.github/workflows/release.yml), which builds both and attaches them to a GitHub
+Release.
 
 ## Development
 
