@@ -14,9 +14,18 @@ extends Node3D
 ##   restful as a den ([method is_cosy], [constant Rester.COSY_GROUP]).
 ## [br]- [b]Arch:[/b] two rock pillars bridged by a third.
 ## [br][br]
+## [b]Seen from afar:[/b] beyond the distance fog, a landmark within its kind's
+## [member LandmarkKind.far_radius] shows as a silhouette: the same pieces in one flat, hazy
+## colour that ignores the fog (like the hamlets' smoke), without colliders. It fades in where
+## the fog hides the landmark itself ([member LandmarkSettings.far_fade]) and out towards the
+## far radius, darker than the fog's colour of the hour, and grows with the distance
+## ([method far_scale]) so it stays a readable clue. A hot spring shows its steam instead
+## (none on the Low preset). Low kinds (the fallen giant) have none.
+## [br][br]
 ## A landmark is one node in the floating-origin group. Budget: landmarks are looked up once a
 ## second; cells already worked out (usually by the chunk workers) cost a dictionary lookup, and
-## at most one new cell is worked out per lookup. Building one is a few dozen nodes, once.
+## at most one new cell is worked out per lookup. Building one is a few dozen nodes, once; a
+## silhouette's colour is set once a second.
 
 ## A landmark was built near the player ([param root] at its place, in the floating-origin
 ## group).
@@ -29,6 +38,10 @@ signal landmark_built(landmark: Landmark, root: Node3D)
 
 var _built: Dictionary[Vector2i, Node3D] = {}  # cell → its root
 var _landmarks: Dictionary[Vector2i, Landmark] = {}
+var _far: Dictionary[Vector2i, Node3D] = {}  # cell → its silhouette
+var _far_marks: Dictionary[Vector2i, Landmark] = {}
+var _far_looks: Dictionary[Vector2i, StandardMaterial3D] = {}
+var _far_look: StandardMaterial3D  # set while a silhouette is being built
 var _since: float = 1.0
 var _sampler: HeightSampler
 var _sampler_seed: int = -1
@@ -62,10 +75,23 @@ func refresh() -> void:
 			_built[cell].queue_free()
 			_built.erase(cell)
 			_landmarks.erase(cell)
+	for cell: Vector2i in _far.keys():
+		var centre := _far_marks[cell].centre
+		if Vector2(centre.x - at.x, centre.z - at.z).length() > _far_marks[cell].kind.far_radius:
+			_far[cell].queue_free()
+			_far.erase(cell)
+			_far_marks.erase(cell)
+			_far_looks.erase(cell)
+	var haze := _haze()
 	for found in _nearby(at, settings):
-		if not _built.has(found.cell):
-			_build(found)
 		var d := Vector2(found.centre.x - at.x, found.centre.z - at.z).length()
+		if d <= settings.build_radius and not _built.has(found.cell):
+			_build(found)
+		if d <= found.kind.far_radius and not _far.has(found.cell):
+			_build_far(found)
+		if _far_looks.has(found.cell):
+			_tint(_far_looks[found.cell], found.kind, d, settings, haze)
+			_far[found.cell].scale = Vector3.ONE * far_scale(d, settings)
 		if d <= found.kind.discover_radius:
 			EventBus.landmark_reached.emit(found.key(), found.kind.id, found.centre)
 
@@ -78,6 +104,17 @@ func built_cells() -> Array[Vector2i]:
 ## The node of the landmark of [param cell], or null.
 func landmark_root(cell: Vector2i) -> Node3D:
 	return _built.get(cell)
+
+
+## The silhouette of the landmark of [param cell] (seen from afar), or null.
+func silhouette_of(cell: Vector2i) -> Node3D:
+	return _far.get(cell)
+
+
+## How much a silhouette [param d] metres away is enlarged: 1 up to
+## [member LandmarkSettings.far_ref_distance], then growing with the distance.
+static func far_scale(d: float, settings: LandmarkSettings) -> float:
+	return clampf(d / settings.far_ref_distance, 1.0, settings.far_max_scale)
 
 
 ## The landmark of [param cell] built now, or null.
@@ -107,11 +144,12 @@ func is_cosy(where: Vector3) -> bool:
 	return false
 
 
-# Landmarks within the build radius; works out at most one new cell this call.
+# Landmarks within the build radius or the widest far radius; works out at most one new cell
+# this call.
 func _nearby(at: Vector3, settings: LandmarkSettings) -> Array[Landmark]:
 	var out: Array[Landmark] = []
 	var sampler := _sampler_for()
-	var r := settings.build_radius
+	var r := maxf(settings.build_radius, settings.widest_far_radius())
 	var lo := Vector2i(
 		floori((at.x - r) / settings.cell_size), floori((at.z - r) / settings.cell_size)
 	)
@@ -138,8 +176,32 @@ func _nearby(at: Vector3, settings: LandmarkSettings) -> Array[Landmark]:
 
 
 func _build(found: Landmark) -> void:
+	var root := _shape(found, "Landmark_%d_%d" % [found.cell.x, found.cell.y])
+	_built[found.cell] = root
+	_landmarks[found.cell] = found
+	landmark_built.emit(found, root)
+
+
+# The silhouette: the same pieces in one hazy colour, no colliders (or a steam column).
+func _build_far(found: Landmark) -> void:
+	_far_look = StandardMaterial3D.new()
+	_far_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_far_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_far_look.disable_fog = true  # it must read above the hazy horizon
+	_far_look.albedo_color = Color(0, 0, 0, 0)
+	var root := _shape(found, "Far_%d_%d" % [found.cell.x, found.cell.y])
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_far[found.cell] = root
+	_far_marks[found.cell] = found
+	_far_looks[found.cell] = _far_look
+	_far_look = null
+
+
+# Builds the pieces of [param found] under a new root named [param node_name].
+func _shape(found: Landmark, node_name: String) -> Node3D:
 	var root := Node3D.new()
-	root.name = "Landmark_%d_%d" % [found.cell.x, found.cell.y]
+	root.name = node_name
 	root.add_to_group(FloatingOrigin.SHIFTABLE_GROUP)
 	add_child(root)
 	root.global_position = GameState.local_position(found.centre)
@@ -162,9 +224,35 @@ func _build(found: Landmark) -> void:
 			_hot_spring(root, kind, rng)
 		LandmarkKind.Shape.ARCH:
 			_arch(root, kind)
-	_built[found.cell] = root
-	_landmarks[found.cell] = found
-	landmark_built.emit(found, root)
+	return root
+
+
+# Sets a silhouette's colour: darker than the fog's, fading in past the fog and out towards
+# the far radius. A steam column stays pale.
+func _tint(
+	look: StandardMaterial3D, kind: LandmarkKind, d: float, settings: LandmarkSettings, haze: Color
+) -> void:
+	var alpha := (
+		smoothstep(settings.far_fade.x, settings.far_fade.y, d)
+		* (1.0 - smoothstep(kind.far_radius * 0.7, kind.far_radius, d))
+		* settings.far_alpha
+	)
+	var colour := (
+		haze.lightened(0.6)
+		if kind.shape == LandmarkKind.Shape.HOT_SPRING
+		else haze.darkened(1.0 - settings.far_shade)
+	)
+	colour.a = alpha
+	look.albedo_color = colour
+
+
+# The fog's colour now (the colour the far land takes), or a grey-blue without one.
+func _haze() -> Color:
+	var world := get_world_3d()
+	var environment := world.environment if world != null else null
+	if environment == null or not environment.fog_enabled:
+		return Color(0.62, 0.68, 0.74)
+	return environment.fog_light_color
 
 
 # A ring of standing slabs (the rock stretched upright, its mossy top still on top), facing
@@ -232,7 +320,7 @@ func _rookery(root: Node3D, kind: LandmarkKind, rng: RandomNumberGenerator) -> v
 		mesh.height = height
 		mesh.radial_segments = 7
 		mesh.rings = 1
-		mesh.material = _bark
+		mesh.material = _far_look if _far_look != null else _bark
 		pole.mesh = mesh
 		pole.position = at + Vector3.UP * (height * 0.5 - 0.2)
 		pole.rotation = Vector3(rng.randf_range(-0.06, 0.06), 0.0, rng.randf_range(-0.06, 0.06))
@@ -247,7 +335,7 @@ func _rookery(root: Node3D, kind: LandmarkKind, rng: RandomNumberGenerator) -> v
 			limb.height = rng.randf_range(2.0, 3.2)
 			limb.radial_segments = 5
 			limb.rings = 1
-			limb.material = _bark
+			limb.material = _far_look if _far_look != null else _bark
 			branch.mesh = limb
 			var turn := rng.randf() * TAU
 			branch.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, rng.randf_range(0.7, 1.0))
@@ -265,7 +353,7 @@ func _rookery(root: Node3D, kind: LandmarkKind, rng: RandomNumberGenerator) -> v
 		bowl.height = 0.7
 		bowl.radial_segments = 9
 		bowl.rings = 1
-		bowl.material = _nest
+		bowl.material = _far_look if _far_look != null else _nest
 		nest.mesh = bowl
 		nest.position = at + Vector3.UP * (height - 0.3)
 		root.add_child(nest)
@@ -291,6 +379,10 @@ func _tor(root: Node3D, kind: LandmarkKind, rng: RandomNumberGenerator) -> void:
 # A warm pool ringed by rocks, with steam rising (when motion effects are on).
 func _hot_spring(root: Node3D, kind: LandmarkKind, rng: RandomNumberGenerator) -> void:
 	_materials()
+	if _far_look != null:
+		if Settings.quality == null or Settings.quality.motion_effects:
+			root.add_child(_steam_column(kind))
+		return
 	var pool := MeshInstance3D.new()
 	pool.name = "Pool"
 	var disc := CylinderMesh.new()
@@ -344,6 +436,35 @@ func _hot_spring(root: Node3D, kind: LandmarkKind, rng: RandomNumberGenerator) -
 	root.add_child(steam)
 
 
+# A tall, slow column of steam over a hot spring, seen from afar (its look is the silhouette's).
+func _steam_column(kind: LandmarkKind) -> GPUParticles3D:
+	var height := terrain.landmarks.steam_height
+	var column := GPUParticles3D.new()
+	column.name = "SteamColumn"
+	column.amount = 32
+	column.lifetime = 10.0
+	column.preprocess = 10.0  # already risen when it appears
+	column.local_coords = true  # grows with the silhouette's scale
+	column.visibility_aabb = AABB(Vector3(-20, -2, -20), Vector3(40, height + 20.0, 40))
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	process.emission_sphere_radius = kind.size * 0.6
+	process.direction = Vector3.UP
+	process.spread = 5.0
+	process.initial_velocity_min = height / 10.0 * 0.85
+	process.initial_velocity_max = height / 10.0 * 1.15
+	process.scale_min = 1.0
+	process.scale_max = 1.6
+	column.process_material = process
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 9.0  # a few pixels wide a kilometre away
+	_far_look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	_far_look.albedo_texture = _puff()
+	quad.material = _far_look
+	column.draw_pass_1 = quad
+	return column
+
+
 # Two rock pillars (stretched upright, mossy tops kept) bridged by a third lying across them.
 func _arch(root: Node3D, kind: LandmarkKind) -> void:
 	var s := kind.size
@@ -376,6 +497,11 @@ func _piece(type: VegetationType, node_name: String) -> Node3D:
 	else:
 		shown = type.scene.instantiate()
 	shown.name = node_name
+	if _far_look != null:
+		for part: MeshInstance3D in shown.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = _far_look
+		if shown is MeshInstance3D:
+			(shown as MeshInstance3D).material_override = _far_look
 	return shown
 
 
@@ -395,6 +521,8 @@ func _cylinder(root: Node3D, at: Vector3, radius: float, height: float) -> void:
 
 
 func _body(root: Node3D, at: Vector3, shape: Shape3D, yaw: float) -> void:
+	if _far_look != null:
+		return  # a silhouette is only seen
 	var body := StaticBody3D.new()
 	body.name = "Body%d" % root.get_child_count()
 	body.collision_layer = 1

@@ -292,7 +292,7 @@ func test_the_director_works_out_one_new_cell_per_lookup() -> void:
 	var found := _first(&"great_pine")
 	LandmarkPlan.clear_cache()
 	var director: LandmarkDirector = _director(found.centre)[0]
-	var r := TERRAIN.landmarks.build_radius
+	var r := maxf(TERRAIN.landmarks.build_radius, TERRAIN.landmarks.widest_far_radius())
 	var size := TERRAIN.landmarks.cell_size
 	var cells := 0
 	var lo := Vector2i(floori((found.centre.x - r) / size), floori((found.centre.z - r) / size))
@@ -357,3 +357,79 @@ func test_a_find_gets_its_card_and_the_travel_tab_counts_it() -> void:
 	add_child(page)
 	page.refresh(null, journal, JOURNAL, 9, 0.0)
 	assert_str(page.row_text(&"landmarks")).is_equal("Landmarks found: 1")
+
+
+func test_a_silhouette_shows_beyond_the_fog_and_fades_with_distance() -> void:
+	var pine := _first(&"great_pine")
+	var made := _director(pine.centre + Vector3(400, 0, 0))
+	var director: LandmarkDirector = made[0]
+	var player: Node3D = made[1]
+	director.refresh()
+	var far := director.silhouette_of(pine.cell)
+	assert_object(far).is_not_null()
+	assert_bool(far.is_in_group(FloatingOrigin.SHIFTABLE_GROUP)).is_true()
+	assert_array(far.find_children("*", "StaticBody3D", true, false)).is_empty()  # only seen
+	var meshes := far.find_children("*", "MeshInstance3D", true, false)
+	if far is MeshInstance3D:
+		meshes.append(far)
+	assert_array(meshes).is_not_empty()
+	var look := (meshes[0] as MeshInstance3D).material_override as StandardMaterial3D
+	assert_object(look).is_not_null()
+	assert_bool(look.disable_fog).is_true()
+	assert_int(look.shading_mode).is_equal(BaseMaterial3D.SHADING_MODE_UNSHADED)
+	assert_float(look.albedo_color.a).is_equal_approx(TERRAIN.landmarks.far_alpha, 1e-3)
+	player.global_position = GameState.local_position(pine.centre + Vector3(60, 0, 0))
+	director.refresh()
+	assert_float(look.albedo_color.a).is_equal(0.0)  # close: the landmark itself shows
+	player.global_position = GameState.local_position(pine.centre + Vector3(1500, 0, 0))
+	director.refresh()
+	assert_float(look.albedo_color.a).is_between(0.001, TERRAIN.landmarks.far_alpha * 0.5)
+	player.global_position = GameState.local_position(
+		pine.centre + Vector3(pine.kind.far_radius + 50.0, 0, 0)
+	)
+	director.refresh()
+	assert_object(director.silhouette_of(pine.cell)).is_null()
+
+
+func test_low_landmarks_have_no_silhouette_and_a_hot_spring_shows_its_steam() -> void:
+	var giant := _first(&"fallen_giant")
+	assert_float(giant.kind.far_radius).is_equal(0.0)
+	var director: LandmarkDirector = _director(giant.centre + Vector3(400, 0, 0))[0]
+	director.refresh()
+	assert_object(director.silhouette_of(giant.cell)).is_null()
+	var spring := _first(&"hot_spring")
+	var other: LandmarkDirector = _director(spring.centre + Vector3(500, 0, 0))[0]
+	other.refresh()
+	var far := other.silhouette_of(spring.cell)
+	assert_object(far).is_not_null()
+	var column: GPUParticles3D = far.get_node("SteamColumn")
+	var look := (column.draw_pass_1 as QuadMesh).material as StandardMaterial3D
+	assert_bool(look.disable_fog).is_true()
+	assert_float(look.albedo_color.v).is_greater(0.7)  # pale steam, not a dark shape
+	assert_object(far.get_node_or_null("Pool")).is_null()
+
+
+func test_every_kind_but_the_low_ones_is_seen_from_beyond_the_fog() -> void:
+	var settings := TERRAIN.landmarks
+	assert_float(settings.widest_far_radius()).is_greater(settings.build_radius)
+	for kind in settings.kinds:
+		if kind.id == &"fallen_giant":
+			continue
+		assert_float(kind.far_radius).override_failure_message(kind.id).is_greater(
+			settings.far_fade.y * 3.0
+		)
+
+
+func test_a_far_silhouette_grows_with_the_distance_to_stay_readable() -> void:
+	var settings := TERRAIN.landmarks
+	assert_float(LandmarkDirector.far_scale(100.0, settings)).is_equal(1.0)
+	assert_float(LandmarkDirector.far_scale(settings.far_ref_distance * 2.0, settings)).is_equal(
+		2.0
+	)
+	assert_float(LandmarkDirector.far_scale(50000.0, settings)).is_equal(settings.far_max_scale)
+	var pine := _first(&"great_pine")
+	var made := _director(pine.centre + Vector3(1000, 0, 0))
+	var director: LandmarkDirector = made[0]
+	director.refresh()
+	var far := director.silhouette_of(pine.cell)
+	assert_float(far.scale.x).is_equal_approx(LandmarkDirector.far_scale(1000.0, settings), 1e-3)

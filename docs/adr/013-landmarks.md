@@ -66,14 +66,33 @@ asset pack is added.
   - ≈ 0.23 ms per cell to work out (slowest 2.2 ms), on a chunk worker or once a second on
     the main thread at most.
 
+### Seen from afar (second PR)
+- The distance fog hides everything beyond ≈ 200 m, and the terrain is only loaded to 256 m.
+  Like the hamlets' smoke, a landmark shows past the fog as a **silhouette that ignores the
+  fog**: the same pieces in one flat, unshaded colour (the fog's colour of the hour, darker
+  by `far_shade` 0.55), with no colliders or shadows.
+  - It fades in between 110 and 220 m (`far_fade`), where the fog hides the landmark itself,
+    and fades out over the last 30 % of its kind's `far_radius`.
+  - **It grows with the distance** past 250 m (`far_ref_distance`, up to ×4), so it keeps the
+    size it had there. At its true size a 30 m pine was ≈ 10 px tall at 1 km in captures; beyond
+    the fog nothing shows the trick.
+  - It is depth-tested: hills between hide it. That is natural, and it makes high points
+    worth climbing (the lookouts of a later task).
+  - A hot spring shows a 30 m steam column instead (none on Low). The fallen giant (2 m
+    high) has none (`far_radius` 0); the map hints will lead to it.
+  - Far radii: 1600 m (great pine, great acacia), 1400 m (hot spring), 1200 m (standing
+    stones, rookery, tor), 1100 m (arch).
+  - The director looks landmarks up within the widest far radius; still at most one new cell
+    per second.
+
 ## Consequences
 - Vegetation changes within the footprints (no trees, bushes or rocks there). The terrain
   itself does not change, so saved games and golden heights are unaffected.
 - Landmarks along a ring of the same distance share a kind, because biomes are bands of
   distance. Walking outwards meets a new kind every band; a second kind per biome can be
   added later with one `.tres` each.
-- Nothing shows landmarks from afar yet; the next PR adds far silhouettes, then the map
-  hints (Phase 21).
+- Silhouettes are a clue, not a marker: they can be hidden by hills, and the low fallen
+  giant has none. The map hints (next task) fill that gap.
 - **Looks were checked in captures** (WSLg, Forward+, seed 12345, one per kind). Stretching a
   rock upright keeps its mossy top on top; standing it on its side showed the moss as a green
   face. The steam uses a soft radial puff, not bare quads. The fallen giant still reads a bit

@@ -23,6 +23,27 @@ extends Resource
 ## Landmarks closer than this are built, and freed beyond [member free_radius] (m).
 @export_range(50.0, 2000.0, 10.0, "suffix:m") var build_radius: float = 600.0
 @export_range(50.0, 2500.0, 10.0, "suffix:m") var free_radius: float = 700.0
+@export_group("Seen from afar")
+## A silhouette fades in between these distances, where the distance fog hides the landmark
+## itself (m; the fog runs from ≈ 90 to 200 m).
+@export var far_fade := Vector2(110.0, 220.0)
+## Its opacity at most, and how dark it is against the fog's colour (1: the fog's own colour).
+@export_range(0.0, 1.0, 0.01) var far_alpha: float = 0.8
+@export_range(0.0, 1.0, 0.01) var far_shade: float = 0.55
+## Past this distance a silhouette grows with it, so it keeps the size it had here (a clue,
+## like the hamlets' smoke; nothing beyond the fog shows the trick), up to [member far_max_scale].
+@export_range(50.0, 2000.0, 10.0, "suffix:m") var far_ref_distance: float = 250.0
+@export_range(1.0, 10.0, 0.1) var far_max_scale: float = 4.0
+## Height of a hot spring's steam column seen from afar (m).
+@export_range(5.0, 120.0, 1.0, "suffix:m") var steam_height: float = 30.0
+
+
+## The farthest any kind is seen from (m).
+func widest_far_radius() -> float:
+	var widest := 0.0
+	for candidate in kinds:
+		widest = maxf(widest, candidate.far_radius)
+	return widest
 
 
 ## The kinds that may stand in biome [param biome].
@@ -45,6 +66,8 @@ func find_kind(id: StringName) -> LandmarkKind:
 ## Problems with the values (empty when valid).
 func validate() -> PackedStringArray:
 	var problems := PackedStringArray()
+	if far_fade.x >= far_fade.y:
+		problems.append("far_fade must rise")
 	if free_radius <= build_radius:
 		problems.append("free_radius must exceed build_radius")
 	var seen: Array[StringName] = []

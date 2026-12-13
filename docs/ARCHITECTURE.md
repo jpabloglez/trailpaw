@@ -1177,6 +1177,12 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   at most one new cell per one-second lookup, and emits `EventBus.landmark_reached` within a
   kind's discover radius. Great trees shade (`SHADE_GROUP`), hot springs are cosy
   (`Rester.COSY_GROUP`).
+- **Seen from afar:** within a kind's `far_radius` (1100–1600 m; 0 for the fallen giant) the
+  director also builds a silhouette: the same pieces, no colliders or shadows, one unshaded
+  material per landmark that ignores the fog, tinted once a second from the environment's fog
+  colour (darker by `far_shade`), fading in over `far_fade` (110–220 m) and out over the last
+  30 % of the far radius, and scaled by `far_scale(d)` = clamp(d / 250 m, 1, 4). A hot spring
+  shows a steam column instead (off on Low). Hills hide silhouettes (depth-tested).
 - **Found:** `EncounterTracker` records the first reach in `AnimalJournal` (format 4) and emits
   `landmark_discovered`; the discovery card says "Landmark!" in the kind's colour, the map
   draws a diamond in it, and the Travel tab counts them.

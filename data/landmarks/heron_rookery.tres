@@ -11,6 +11,7 @@ shape = 3
 size = 11.0
 footprint = 7.0
 shallows = true
+far_radius = 1200.0
 discover_radius = 14.0
 shade_radius = 0.0
 cosy_radius = 0.0
