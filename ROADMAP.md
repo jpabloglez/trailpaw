@@ -28,6 +28,9 @@ Claude Code; one sprint = 2 weeks.
 | 16b | Distant smoke + biome atlas | 1 | 53 w |
 | 17 | Mountains | 2 | 57 w |
 | 18 | Desert and savanna | 2 | 61 w |
+| 19 | Lakes | 2 | 63 w |
+| 20 | Music | 1 | 64 w |
+| 21 | Travel and discoveries | 4 | 68 w |
 
 Milestones: **M1 "Walk the world"** (end of Phase 3), **M2 "A day in the life"**
 (end of Phase 7), **M3 "Living world"** (end of Phase 10), **M4 Vertical slice** (Phase 12).
@@ -408,6 +411,32 @@ between silences, by biome and moment of the day.
 **Tests:** spells, fades on a change of biome or moment, settled biomes, silence in the rain
 and while resting, the frequency setting, the title screen.
 **Exit:** the music accompanies without tiring: it comes, it goes, and it is welcome.
+
+---
+
+## Phase 21 — Travel and discoveries
+
+The world is endless and changes with distance, but there are few reasons to head somewhere in
+particular. This phase gives the walk a direction and a memory: a travel log, landmarks seen
+from afar, hints on the map, lookouts, finds and a den. Details, data and tests for each task
+are in [docs/notes/next-features.md](docs/notes/next-features.md) (group A); one PR per task,
+in this order.
+
+- [ ] Travel log: a Travel tab in the journal (distance by walking/running/swimming, farthest
+      from the start, days, biomes, animals, treasures) and milestone cards (SaveData v5).
+- [ ] Landmarks: a deterministic `LandmarkPlan` per world cell, one or two kinds per biome,
+      visible from afar, a card and a journal entry when reached (needs an ADR).
+- [ ] Hints on the map: undiscovered landmarks as soft "?" circles from far sight, hamlets and
+      sniffing; the circle shrinks as you approach.
+- [ ] Lookouts: resting on a high point clears the map fog around it and hints at landmarks.
+- [ ] Finds: collectibles by biome, some rare (dawn, after rain, near water), and a Finds page.
+- [ ] The den: a chosen home that restores and saves, displays finds, with an optional compass.
+
+**Tests:** travel distance ignores teleports and fires each milestone once; landmark placement
+is deterministic, sparse and on valid ground; hints and lookouts reveal once; finds respect
+their conditions; every new record survives save/load and migration.
+**Exit:** a player always has somewhere they want to go next, and the journal remembers the
+trip.
 
 ---
 
