@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="LookoutSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/lookout_settings.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")

@@ -108,3 +108,12 @@ signal landmark_discovered(kind_id: StringName)
 ## [code]&"sniff"[/code]), [param direction] where from the fox ("north-east").
 @warning_ignore("unused_signal")
 signal landmark_hinted(kind_id: StringName, source: StringName, direction: String)
+
+## The fox rested on a lookout for the first time (Phase 21): the map's fog cleared round it
+## and [param hinted] landmarks were newly circled.
+@warning_ignore("unused_signal")
+signal lookout_used(key: String, hinted: int)
+
+## The fox is by a lookout's cairn not climbed yet ([param key]); fires once a second there.
+@warning_ignore("unused_signal")
+signal lookout_nearby(key: String)

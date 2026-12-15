@@ -30,5 +30,7 @@ extends Resource
 @export var hamlet_color: Color = Color(0.95, 0.75, 0.45)
 ## Colour of a found island treasure's star (Phase 19).
 @export var island_color: Color = Color(1.0, 0.88, 0.3)
+## Mark of a lookout climbed.
+@export var lookout_color: Color = Color(0.45, 0.42, 0.4)
 ## Marker size on screen (pixels).
 @export_range(4.0, 64.0, 1.0) var marker_size: float = 20.0

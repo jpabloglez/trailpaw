@@ -1202,6 +1202,27 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
     shows "Seen far away" / "Heard in a hamlet" / "A strange scent", the name, and "To the
     north-east · circled on your map" (north is −Z, as on the map). Narrowing is silent.
   - Disabled in the attract world.
+- **Lookouts (`LookoutPlan`, `LookoutDirector`; values in `data/world/lookouts.tres`):**
+  - **Placement (pure, cached per (seed, cell) under a mutex):** one per 700 m cell at most.
+    The highest of a 5 × 5 grid of samples climbs uphill (8 directions, a 40 m step halving
+    when none rises, ≤ 12 moves, never leaving the cell) to its top. It is a lookout when
+    nothing 2 m round it is higher, it stands ≥ 25 m above the mean ground 120 m round it,
+    6 m above the sea, and clear (40 m beyond footprints) of hamlets and landmarks. So the
+    gentle middle of the world has none; the first are in the hills (≈ 3.2 km out). ≈ 2 ms
+    per cell.
+  - **The director** builds a cairn (7 flat, faceted stones and a cylinder collider) on each
+    top within 300 m, frees it beyond 360 m, one new cell per one-second lookup. By a cairn
+    not climbed yet (14 m) it emits `EventBus.lookout_nearby` once a second; the
+    `HintDirector`'s `lookout` hint ("A cairn! Hold R by it to look around") shows while it
+    does.
+  - **Looking out:** resting (the player's state machine in `Rest`) 3 s by such a cairn uses
+    it, once: `ExploredMap.mark_lookout()` keeps it (saved with the map, `lookouts: {key:
+    [x, y, z]}`; older saves load none), the fog clears 500 m round the top, and
+    `LandmarkHinter.look_out()` circles every landmark not found within 1.8 km (15 % of the
+    distance, ≤ 220 m, ≥ the hints' 40 m) without their own cards.
+    `EventBus.lookout_used(key, hinted)` brings one card: "Lookout!", "A view from the top"
+    and "3 places circled on your map" (or "The land around is on your map").
+  - The map marks climbed lookouts with a small grey peak. Disabled in the attract world.
 
 ### 7.v Rural hamlets (Phase 16, ADR-007)
 - **`HamletPlan`** (pure and thread-safe; `data/hamlets/hamlets.tres`, `HamletSettings`, hung

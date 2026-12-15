@@ -181,6 +181,23 @@ func test_hamlet_food_is_hinted_once_seen_and_learnt_by_eating_it() -> void:
 	assert_bool(Settings.hints.is_done(&"hamlet_food")).is_true()
 
 
+func test_a_cairn_is_hinted_while_near_and_learnt_by_looking_out() -> void:
+	var hints := _director()
+	for id: StringName in HintDirector.ORDER:
+		if id != &"lookout":
+			Settings.hints.mark(id)
+	await _wait(SETTINGS.first_delay + 0.4)
+	assert_str(String(hints.current())).is_equal("")
+	EventBus.lookout_nearby.emit("3,-2")
+	await _wait(0.4)
+	assert_str(String(hints.current())).is_equal("lookout")
+	assert_str(hints.text_for(&"lookout")).contains("to look around")
+	await _wait(HintDirector.LOOKOUT_LINGER + 0.3)
+	assert_str(String(hints.current())).is_equal("")  # walked away
+	EventBus.lookout_used.emit("3,-2", 0)
+	assert_bool(Settings.hints.is_done(&"lookout")).is_true()
+
+
 func test_a_blocked_sprint_explains_why_until_the_need_recovers() -> void:
 	var hints := _director()
 	for id: StringName in HintDirector.ORDER:
