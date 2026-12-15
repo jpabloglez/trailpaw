@@ -222,6 +222,10 @@ func _draw_markers() -> void:
 		_house(_shown.pixel_of(centre.x, centre.z) * scale, r)
 	for centre in island_marks():
 		_star(_shown.pixel_of(centre.x, centre.z) * scale, r)
+	for circle in hint_marks():
+		var centre: Vector2 = circle.centre
+		var px_radius: float = circle.radius * SETTINGS.image_size / _shown.span * scale
+		_hint_circle(_shown.pixel_of(centre.x, centre.y) * scale, px_radius, circle.color)
 	for mark in landmark_marks():
 		var centre: Vector3 = mark.at
 		_diamond(_shown.pixel_of(centre.x, centre.z) * scale, r, mark.color)
@@ -270,6 +274,47 @@ func landmark_marks() -> Array[Dictionary]:
 		var kind := kinds.find_kind(found.kind) if kinds != null else null
 		out.append({"at": found.at, "color": kind.color if kind != null else Color.WHITE})
 	return out
+
+
+## Hints at landmarks not found yet (Phase 21), from the journal: [code]{centre: Vector2,
+## radius: float, color: Color}[/code] each (the circle's absolute x, z and radius in metres,
+## the kind's colour).
+func hint_marks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if world == null or world.encounters == null:
+		return out
+	var kinds := world.streamer.terrain.landmarks if world.streamer != null else null
+	var journal := world.encounters.journal
+	for hint in journal.hints.open(journal):
+		var kind := kinds.find_kind(hint.kind) if kinds != null else null
+		(
+			out
+			. append(
+				{
+					"centre": hint.centre,
+					"radius": hint.radius,
+					"color": kind.color if kind != null else Color.WHITE,
+				}
+			)
+		)
+	return out
+
+
+# A soft circle in [param color] with a "?" in its middle: a landmark is somewhere inside.
+func _hint_circle(at: Vector2, radius: float, color: Color) -> void:
+	var r := maxf(radius, SETTINGS.marker_size * 0.6)
+	var inside := Rect2(Vector2.ZERO, _overlay.size).grow(r)
+	if not inside.has_point(at):
+		return
+	var fill := color
+	fill.a = 0.18
+	_overlay.draw_circle(at, r, fill)
+	_overlay.draw_arc(at, r, 0.0, TAU, 48, color.darkened(0.2), 2.0, true)
+	var font := ThemeDB.fallback_font
+	var size := int(clampf(r * 0.9, 14.0, 28.0))
+	var text_size := font.get_string_size("?", HORIZONTAL_ALIGNMENT_CENTER, -1, size)
+	var corner := at + Vector2(-text_size.x * 0.5, text_size.y * 0.3)
+	_overlay.draw_string(font, corner, "?", HORIZONTAL_ALIGNMENT_CENTER, -1, size, Color.BLACK)
 
 
 # A diamond in [param color].

@@ -111,6 +111,17 @@ func silhouette_of(cell: Vector2i) -> Node3D:
 	return _far.get(cell)
 
 
+## The landmarks whose silhouettes stand now.
+func far_landmarks() -> Array[Landmark]:
+	return _far_marks.values()
+
+
+## How opaque the silhouette of [param cell] is now (0 when it has none).
+func far_alpha(cell: Vector2i) -> float:
+	var look: StandardMaterial3D = _far_looks.get(cell)
+	return look.albedo_color.a if look != null else 0.0
+
+
 ## How much a silhouette [param d] metres away is enlarged: 1 up to
 ## [member LandmarkSettings.far_ref_distance], then growing with the distance.
 static func far_scale(d: float, settings: LandmarkSettings) -> float:

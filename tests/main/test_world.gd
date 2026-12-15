@@ -161,6 +161,8 @@ func test_the_attract_world_explores_nothing() -> void:
 	assert_int(world.exploration.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	assert_int(world.encounters.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # meets no one
 	assert_int(world.travel.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # travels nowhere
+	var hinter: LandmarkHinter = world.find_child("LandmarkHinter", true, false)
+	assert_int(hinter.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # hints at nothing
 	assert_int(world.encounters.flitters.size()).is_equal(2)  # butterflies and dragonflies
 
 

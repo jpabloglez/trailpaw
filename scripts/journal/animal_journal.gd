@@ -3,11 +3,15 @@ extends RefCounted
 ## The animals the player has met: for each, when (game minutes) and where (biome) it was first
 ## seen; the biomes visited (the atlas, Phase 16b): when and where (absolute X, Z) each was
 ## first entered; the island treasures found (Phase 19) and the landmarks found (Phase 21):
-## when, what and where. Saved through [method to_dict] / [method from_dict].
+## when, what and where; and the landmarks hinted at ([member hints]). Saved through
+## [method to_dict] / [method from_dict].
 
-## Format version of [method to_dict] (2 adds the biomes, 3 the islands, 4 the landmarks; older
-## ones load without them).
-const VERSION: int = 4
+## Format version of [method to_dict] (2 adds the biomes, 3 the islands, 4 the landmarks, 5 the
+## landmark hints; older ones load without them).
+const VERSION: int = 5
+
+## Landmarks hinted at, not found yet (Phase 21).
+var hints := LandmarkHints.new()
 
 var _seen: Dictionary[StringName, Dictionary] = {}
 var _biomes: Dictionary[StringName, Dictionary] = {}
@@ -146,6 +150,7 @@ func clear() -> void:
 	_biomes.clear()
 	_islands.clear()
 	_landmarks.clear()
+	hints.clear()
 
 
 ## Plain, JSON-friendly copy.
@@ -168,6 +173,7 @@ func to_dict() -> Dictionary:
 		"biomes": biomes,
 		"islands": islands,
 		"landmarks": landmarks,
+		"hints": hints.to_dict(),
 	}
 
 
@@ -208,3 +214,4 @@ func from_dict(data: Dictionary) -> void:
 			"y": float(mark.get("y", 0.0)),
 			"z": float(mark.get("z", 0.0)),
 		}
+	hints.from_dict(data.get("hints", {}))  # absent before version 5

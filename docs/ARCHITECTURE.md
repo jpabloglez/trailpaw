@@ -1186,6 +1186,22 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **Found:** `EncounterTracker` records the first reach in `AnimalJournal` (format 4) and emits
   `landmark_discovered`; the discovery card says "Landmark!" in the kind's colour, the map
   draws a diamond in it, and the Travel tab counts them.
+- **Hints (`LandmarkHinter`, `world.tscn`; values in `data/world/landmark_hints.tres`):** before
+  a landmark is found, a circle on the map says it is somewhere inside. Three sources, looked
+  at once a second:
+  - **Sight:** a silhouette at least 0.3 opaque whose top is in the camera's frustum. The
+    radius is 25 % of the distance (≤ 350 m), so it shrinks on the way.
+  - **Hamlets:** within 60 m of a hamlet's well, once per hamlet a session, the villagers tell
+    of the 2 nearest landmarks within 2.5 km not known yet (circles of 300 m).
+  - **Sniffing:** `Sniffer.sniffed` picks up the nearest unknown landmark within 900 m (200 m).
+  - `LandmarkHints` (kept in `AnimalJournal.hints`, journal format 5): key, kind, true centre
+    and radius, which only shrinks (≥ 40 m). The map draws the circle shifted half a radius
+    off the true spot in a direction fixed by the key (`circle_centre`), with a "?" in the
+    kind's colour; finding the landmark replaces it with the diamond.
+  - A first hint emits `EventBus.landmark_hinted(kind, source, direction)`; the discovery card
+    shows "Seen far away" / "Heard in a hamlet" / "A strange scent", the name, and "To the
+    north-east · circled on your map" (north is −Z, as on the map). Narrowing is silent.
+  - Disabled in the attract world.
 
 ### 7.v Rural hamlets (Phase 16, ADR-007)
 - **`HamletPlan`** (pure and thread-safe; `data/hamlets/hamlets.tres`, `HamletSettings`, hung

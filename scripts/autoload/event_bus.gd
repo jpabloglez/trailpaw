@@ -102,3 +102,9 @@ signal landmark_reached(key: String, kind_id: StringName, at: Vector3)
 ## A landmark was found for the first time ([param kind_id]: its [member LandmarkKind.id]).
 @warning_ignore("unused_signal")
 signal landmark_discovered(kind_id: StringName)
+
+## A landmark not found yet was hinted at for the first time (Phase 21): [param kind_id] is its
+## [member LandmarkKind.id], [param source] how ([code]&"sight"[/code], [code]&"hamlet"[/code] or
+## [code]&"sniff"[/code]), [param direction] where from the fox ("north-east").
+@warning_ignore("unused_signal")
+signal landmark_hinted(kind_id: StringName, source: StringName, direction: String)
