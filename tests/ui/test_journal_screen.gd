@@ -136,11 +136,40 @@ func test_the_biomes_tab_shows_the_visited_biomes_and_the_area_explored() -> voi
 	assert_object(card.terrain).is_not_null()  # the world gives the card its biomes
 
 
+func test_the_finds_tab_lists_the_kinds_by_biome() -> void:
+	var flow := await _playing()
+	var met := flow.world().encounters.journal
+	met.clear()
+	met.finds.collect("4,5", &"pine_cone", 100.0)
+	met.finds.collect("4,6", &"pine_cone", 120.0)
+	var journal := flow.journal_screen()
+	journal.open()
+	journal.show_tab(3)
+	var page := journal.finds_page()
+	assert_bool(page.visible).is_true()
+	assert_bool(journal.travel_page().visible).is_false()
+	var kinds := JournalScreen.FINDS.kinds.size()
+	assert_str(page.counter_text()).is_equal("1 / %d kinds of finds" % kinds)
+	assert_str(page.line_text(&"forest")).contains("Pine cone ×2")
+	assert_str(page.line_text(&"forest")).contains("??? · rare")  # the owl feather
+	assert_str(page.line_text(&"desert")).not_contains("×")
+	journal.close()
+
+
 func test_q_e_and_the_arrows_switch_tabs() -> void:
 	var flow := await _playing()
 	var journal := flow.journal_screen()
 	journal.open()
-	var steps := [[KEY_E, 1], [KEY_E, 2], [KEY_E, 0], [KEY_Q, 2], [KEY_Q, 1], [KEY_Q, 0]]
+	var steps := [
+		[KEY_E, 1],
+		[KEY_E, 2],
+		[KEY_E, 3],
+		[KEY_E, 0],
+		[KEY_Q, 3],
+		[KEY_Q, 2],
+		[KEY_Q, 1],
+		[KEY_Q, 0]
+	]
 	for step: Array in steps:  # it wraps round both ways
 		var key := InputEventKey.new()
 		key.physical_keycode = step[0]

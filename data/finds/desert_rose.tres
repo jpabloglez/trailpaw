@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"desert_rose"
+display_name = "Desert rose"
+biomes = Array[StringName]([&"desert"])
+shape = 8
+color = Color(0.86, 0.66, 0.52, 1)
+accent = Color(0.95, 0.82, 0.68, 1)
+size = 0.18
+weight = 1.0
+when = 0
+near_water = false
+blurb = "Sand grown into petals of crystal."

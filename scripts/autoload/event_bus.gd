@@ -117,3 +117,8 @@ signal lookout_used(key: String, hinted: int)
 ## The fox is by a lookout's cairn not climbed yet ([param key]); fires once a second there.
 @warning_ignore("unused_signal")
 signal lookout_nearby(key: String)
+
+## A find of kind [param kind_id] ([member FindKind.id]) was picked up (Phase 21);
+## [param first] when it is the first of its kind.
+@warning_ignore("unused_signal")
+signal find_collected(kind_id: StringName, first: bool)

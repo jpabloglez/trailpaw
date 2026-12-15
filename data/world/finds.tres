@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FindSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_settings.gd" id="1_fs"]
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="2_kind"]
+[ext_resource type="Resource" path="res://data/finds/wildflower.tres" id="3_wildflower"]
+[ext_resource type="Resource" path="res://data/finds/four_leaf_clover.tres" id="4_four_leaf_clover"]
+[ext_resource type="Resource" path="res://data/finds/pine_cone.tres" id="5_pine_cone"]
+[ext_resource type="Resource" path="res://data/finds/owl_feather.tres" id="6_owl_feather"]
+[ext_resource type="Resource" path="res://data/finds/river_pebble.tres" id="7_river_pebble"]
+[ext_resource type="Resource" path="res://data/finds/kingfisher_feather.tres" id="8_kingfisher_feather"]
+[ext_resource type="Resource" path="res://data/finds/snail_shell.tres" id="9_snail_shell"]
+[ext_resource type="Resource" path="res://data/finds/heron_feather.tres" id="10_heron_feather"]
+[ext_resource type="Resource" path="res://data/finds/mussel_shell.tres" id="11_mussel_shell"]
+[ext_resource type="Resource" path="res://data/finds/kestrel_feather.tres" id="12_kestrel_feather"]
+[ext_resource type="Resource" path="res://data/finds/shed_antler.tres" id="13_shed_antler"]
+[ext_resource type="Resource" path="res://data/finds/quartz_crystal.tres" id="14_quartz_crystal"]
+[ext_resource type="Resource" path="res://data/finds/ammonite.tres" id="15_ammonite"]
+[ext_resource type="Resource" path="res://data/finds/desert_rose.tres" id="16_desert_rose"]
+[ext_resource type="Resource" path="res://data/finds/scorpion_shed.tres" id="17_scorpion_shed"]
+[ext_resource type="Resource" path="res://data/finds/porcupine_quill.tres" id="18_porcupine_quill"]
+[ext_resource type="Resource" path="res://data/finds/ostrich_feather.tres" id="19_ostrich_feather"]
+
+[resource]
+script = ExtResource("1_fs")
+kinds = Array[ExtResource("2_kind")]([ExtResource("3_wildflower"), ExtResource("4_four_leaf_clover"), ExtResource("5_pine_cone"), ExtResource("6_owl_feather"), ExtResource("7_river_pebble"), ExtResource("8_kingfisher_feather"), ExtResource("9_snail_shell"), ExtResource("10_heron_feather"), ExtResource("11_mussel_shell"), ExtResource("12_kestrel_feather"), ExtResource("13_shed_antler"), ExtResource("14_quartz_crystal"), ExtResource("15_ammonite"), ExtResource("16_desert_rose"), ExtResource("17_scorpion_shed"), ExtResource("18_porcupine_quill"), ExtResource("19_ostrich_feather")])

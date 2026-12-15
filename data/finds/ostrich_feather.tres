@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"ostrich_feather"
+display_name = "Ostrich feather"
+biomes = Array[StringName]([&"savanna"])
+shape = 0
+color = Color(0.1, 0.1, 0.1, 1)
+accent = Color(0.96, 0.95, 0.92, 1)
+size = 0.5
+weight = 0.15
+when = 1
+near_water = false
+blurb = "A great plume, dropped at dawn by the waterhole's visitors."

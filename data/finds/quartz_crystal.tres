@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"quartz_crystal"
+display_name = "Quartz crystal"
+biomes = Array[StringName]([&"mountains"])
+shape = 6
+color = Color(0.9, 0.92, 0.95, 1)
+accent = Color(0.75, 0.82, 0.95, 1)
+size = 0.14
+weight = 1.0
+when = 0
+near_water = false
+blurb = "Clear as ice, broken from the rock."

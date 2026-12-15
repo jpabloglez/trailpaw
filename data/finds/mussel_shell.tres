@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"mussel_shell"
+display_name = "Mussel shell"
+biomes = Array[StringName]([&"lakes"])
+shape = 1
+color = Color(0.22, 0.2, 0.32, 1)
+accent = Color(0.62, 0.66, 0.8, 1)
+size = 0.14
+weight = 1.0
+when = 0
+near_water = true
+blurb = "Dark outside, pearly inside."

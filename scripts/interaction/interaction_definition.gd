@@ -8,14 +8,14 @@ extends Resource
 ## player holds the interact action. A source with [member regrowth_minutes] > 0 is depleted by
 ## a completed ONCE interaction and comes back after that many game minutes.
 
-## What the interaction is.
-enum Type { EAT, DRINK, COOL_OFF, REST, SOCIAL }
+## What the interaction is (PICK_UP: a find, Phase 21).
+enum Type { EAT, DRINK, COOL_OFF, REST, SOCIAL, PICK_UP }
 ## How it is triggered.
 enum Mode { ONCE, HOLD }
 
 ## Stable identifier (e.g. [code]&"berries"[/code]).
 @export var id: StringName = &""
-## What the interaction is.
+## What the interaction is (PICK_UP: a find, Phase 21).
 @export var type: Type = Type.EAT
 ## Prompt shown next to the key, e.g. "Eat berries".
 @export var prompt: String = ""

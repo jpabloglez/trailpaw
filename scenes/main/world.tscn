@@ -95,6 +95,8 @@
 [ext_resource type="Resource" path="res://data/audio/music.tres" id="205_musicset"]
 [ext_resource type="Script" path="res://scripts/world/lookout_director.gd" id="206_lookouts"]
 [ext_resource type="Resource" path="res://data/world/lookouts.tres" id="207_lookoutset"]
+[ext_resource type="Script" path="res://scripts/world/find_director.gd" id="208_finds"]
+[ext_resource type="Resource" path="res://data/world/finds.tres" id="209_findset"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k7oal"]
 
@@ -311,6 +313,7 @@ script = ExtResource("87_card")
 settings = ExtResource("88_cardset")
 journal = ExtResource("86_journal")
 terrain = ExtResource("3_u18in")
+finds = ExtResource("209_findset")
 
 [node name="TreeLife" type="Node3D" parent="." node_paths=PackedStringArray("streamer", "player")]
 script = ExtResource("91_tree")
@@ -352,6 +355,14 @@ terrain = ExtResource("3_u18in")
 exploration = NodePath("../ExplorationTracker")
 hinter = NodePath("../LandmarkHinter")
 state_machine = NodePath("../Animal/StateMachine")
+player = NodePath("../Animal")
+
+[node name="FindDirector" type="Node3D" parent="." node_paths=PackedStringArray("encounters", "weather", "player")]
+script = ExtResource("208_finds")
+settings = ExtResource("209_findset")
+terrain = ExtResource("3_u18in")
+encounters = NodePath("../EncounterTracker")
+weather = NodePath("../Weather")
 player = NodePath("../Animal")
 
 [node name="FarmLife" type="Node" parent="." node_paths=PackedStringArray("director", "player")]

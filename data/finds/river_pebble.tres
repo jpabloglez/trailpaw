@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"river_pebble"
+display_name = "River pebble"
+biomes = Array[StringName]([&"river_valley"])
+shape = 7
+color = Color(0.55, 0.56, 0.58, 1)
+accent = Color(0.85, 0.82, 0.76, 1)
+size = 0.14
+weight = 1.0
+when = 0
+near_water = true
+blurb = "Smoothed round by the river, with a pale band."

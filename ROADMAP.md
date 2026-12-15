@@ -431,7 +431,7 @@ in this order.
 - [x] Hints on the map: undiscovered landmarks as soft "?" circles from far sight, hamlets and
       sniffing; the circle shrinks as you approach.
 - [x] Lookouts: resting on a high point clears the map fog around it and hints at landmarks.
-- [ ] Finds: collectibles by biome, some rare (dawn, after rain, near water), and a Finds page.
+- [x] Finds: collectibles by biome, some rare (dawn, after rain, near water), and a Finds page.
 - [ ] The den: a chosen home that restores and saves, displays finds, with an optional compass.
 
 **Tests:** travel distance ignores teleports and fires each milestone once; landmark placement
