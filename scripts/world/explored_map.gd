@@ -17,6 +17,7 @@ var revision: int = 0
 
 var _cells: Dictionary[Vector2i, bool] = {}
 var _water: Array[Vector3] = []
+var _lookouts: Dictionary[String, Vector3] = {}  # key → top (absolute)
 var _max_water: int
 var _merge: float
 
@@ -92,10 +93,31 @@ func water_marks() -> Array[Vector3]:
 	return _water.duplicate()
 
 
+## Remembers the lookout [param key] at [param top] (absolute) as climbed. Returns whether it
+## was new.
+func mark_lookout(key: String, top: Vector3) -> bool:
+	if _lookouts.has(key):
+		return false
+	_lookouts[key] = top
+	revision += 1
+	return true
+
+
+## Whether the lookout [param key] has been climbed.
+func has_lookout(key: String) -> bool:
+	return _lookouts.has(key)
+
+
+## The tops of the lookouts climbed (absolute).
+func lookout_marks() -> Array[Vector3]:
+	return _lookouts.values()
+
+
 ## Forgets everything.
 func clear() -> void:
 	_cells.clear()
 	_water.clear()
+	_lookouts.clear()
 	revision += 1
 
 
@@ -108,13 +130,29 @@ func to_dict() -> Dictionary:
 	var water: Array = []
 	for mark in _water:
 		water.append([mark.x, mark.y, mark.z])
-	return {"version": VERSION, "cell_size": cell_size, "cells": flat, "water": water}
+	var lookouts: Dictionary = {}
+	for key: String in _lookouts:
+		var top := _lookouts[key]
+		lookouts[key] = [top.x, top.y, top.z]
+	return {
+		"version": VERSION,
+		"cell_size": cell_size,
+		"cells": flat,
+		"water": water,
+		"lookouts": lookouts,
+	}
 
 
 ## Replaces the contents with [param data] (from [method to_dict]); cells saved with another
-## cell size are dropped rather than misplaced.
+## cell size are dropped rather than misplaced. Saves without lookouts load none.
 func from_dict(data: Dictionary) -> void:
 	clear()
+	var lookouts: Variant = data.get("lookouts", {})
+	if lookouts is Dictionary:
+		for key: Variant in lookouts:
+			var top: Variant = lookouts[key]
+			if top is Array and (top as Array).size() == 3:
+				_lookouts[str(key)] = Vector3(float(top[0]), float(top[1]), float(top[2]))
 	if not is_equal_approx(float(data.get("cell_size", cell_size)), cell_size):
 		return
 	var flat: Array = data.get("cells", [])

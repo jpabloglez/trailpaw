@@ -222,6 +222,8 @@ func _draw_markers() -> void:
 		_house(_shown.pixel_of(centre.x, centre.z) * scale, r)
 	for centre in island_marks():
 		_star(_shown.pixel_of(centre.x, centre.z) * scale, r)
+	for top in lookout_marks():
+		_peak(_shown.pixel_of(top.x, top.z) * scale, r)
 	for circle in hint_marks():
 		var centre: Vector2 = circle.centre
 		var px_radius: float = circle.radius * SETTINGS.image_size / _shown.span * scale
@@ -254,6 +256,13 @@ func hamlet_marks() -> PackedVector3Array:
 		if world.exploration.explored.is_explored(hamlet.centre.x, hamlet.centre.z):
 			out.append(hamlet.centre)
 	return out
+
+
+## Lookouts climbed (absolute tops; Phase 21).
+func lookout_marks() -> Array[Vector3]:
+	if world == null or world.exploration == null:
+		return []
+	return world.exploration.explored.lookout_marks()
 
 
 ## Island treasures found (absolute positions; Phase 19), from the journal.
@@ -318,6 +327,15 @@ func _hint_circle(at: Vector2, radius: float, color: Color) -> void:
 
 
 # A diamond in [param color].
+# A small peak with a white edge: a lookout climbed.
+func _peak(at: Vector2, r: float) -> void:
+	var points := PackedVector2Array(
+		[at + Vector2(0, -r), at + Vector2(r * 0.9, r * 0.7), at + Vector2(-r * 0.9, r * 0.7)]
+	)
+	_overlay.draw_colored_polygon(points, SETTINGS.lookout_color)
+	_overlay.draw_polyline(points + PackedVector2Array([points[0]]), Color.WHITE, 1.5, true)
+
+
 func _diamond(at: Vector2, r: float, color: Color) -> void:
 	var inside := Rect2(Vector2.ZERO, _overlay.size).grow(-r)
 	if not inside.has_point(at):

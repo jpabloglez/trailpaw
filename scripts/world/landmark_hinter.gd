@@ -8,6 +8,8 @@ extends Node
 ## [br]- [b]Hamlets:[/b] coming near a hamlet's well, the villagers tell of the nearest landmarks
 ##   not known yet (once per hamlet a session).
 ## [br]- [b]Sniffing:[/b] a sniff picks up the nearest landmark not known yet within reach.
+## [br]- [b]Lookouts:[/b] from a hilltop ([LookoutDirector]) every landmark not found within
+##   reach is circled at once ([method look_out]); the lookout's own card counts them.
 ## [br][br]
 ## A first hint emits [code]EventBus.landmark_hinted[/code] with the direction from the fox
 ## ("north-east"; north is −Z, as on the map); narrowing it is silent.
@@ -86,9 +88,35 @@ func tell_from(centre: Vector3) -> int:
 	return told
 
 
+## From a lookout at [param top] (absolute), circles every landmark not found within
+## [param reach], each with [param fraction] of its distance as radius (at most
+## [param max_radius]), quietly. Returns how many were new.
+func look_out(top: Vector3, reach: float, fraction: float, max_radius: float) -> int:
+	var terrain := director.terrain if director != null else null
+	if terrain == null or terrain.landmarks == null or encounters == null:
+		return 0
+	var sampler := HeightSampler.new(terrain, GameState.world_seed)
+	var added := 0
+	for found in LandmarkPlan.near(
+		top.x,
+		top.z,
+		reach,
+		terrain.landmarks,
+		sampler,
+		GameState.world_seed,
+		terrain.sea_level,
+		terrain.hamlets
+	):
+		var radius := minf(_distance(found, top) * fraction, max_radius)
+		added += int(hint(found, radius, &"lookout", false) == LandmarkHints.Hint.NEW)
+	return added
+
+
 ## Hints at [param found] with a circle of [param radius] from [param source]. Landmarks already
-## found are skipped.
-func hint(found: Landmark, radius: float, source: StringName) -> LandmarkHints.Hint:
+## found are skipped. A new hint is announced unless [param tell] is false.
+func hint(
+	found: Landmark, radius: float, source: StringName, tell: bool = true
+) -> LandmarkHints.Hint:
 	var journal := encounters.journal
 	if journal.has_landmark(found.key()):
 		return LandmarkHints.Hint.NONE
@@ -99,7 +127,7 @@ func hint(found: Landmark, radius: float, source: StringName) -> LandmarkHints.H
 		maxf(radius, settings.min_radius),
 		GameState.game_minutes
 	)
-	if result == LandmarkHints.Hint.NEW:
+	if result == LandmarkHints.Hint.NEW and tell:
 		var focus := _player()
 		var from := (
 			GameState.absolute_position(focus.global_position) if focus != null else found.centre

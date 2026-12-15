@@ -165,6 +165,7 @@ func _enter_attract_mode() -> void:
 			or child is EncounterTracker
 			or child is TravelTracker
 			or child is LandmarkHinter
+			or child is LookoutDirector
 		):
 			(child as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	var camera := AttractCamera.new()

@@ -93,6 +93,8 @@
 [ext_resource type="Script" path="res://scripts/world/island_director.gd" id="200_islands"]
 [ext_resource type="Script" path="res://scripts/audio/music_director.gd" id="204_music"]
 [ext_resource type="Resource" path="res://data/audio/music.tres" id="205_musicset"]
+[ext_resource type="Script" path="res://scripts/world/lookout_director.gd" id="206_lookouts"]
+[ext_resource type="Resource" path="res://data/world/lookouts.tres" id="207_lookoutset"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k7oal"]
 
@@ -341,6 +343,15 @@ director = NodePath("../LandmarkDirector")
 hamlets = NodePath("../HamletDirector")
 sniffer = NodePath("../Animal/Sniffer")
 encounters = NodePath("../EncounterTracker")
+player = NodePath("../Animal")
+
+[node name="LookoutDirector" type="Node3D" parent="." node_paths=PackedStringArray("exploration", "hinter", "state_machine", "player")]
+script = ExtResource("206_lookouts")
+settings = ExtResource("207_lookoutset")
+terrain = ExtResource("3_u18in")
+exploration = NodePath("../ExplorationTracker")
+hinter = NodePath("../LandmarkHinter")
+state_machine = NodePath("../Animal/StateMachine")
 player = NodePath("../Animal")
 
 [node name="FarmLife" type="Node" parent="." node_paths=PackedStringArray("director", "player")]

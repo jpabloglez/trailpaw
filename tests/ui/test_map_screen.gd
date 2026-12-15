@@ -285,6 +285,10 @@ func test_island_treasures_found_are_starred_and_the_world_hosts_their_director(
 	journal.find_landmark("4,4", &"stone_arch", 900.0, found + Vector3(300, 0, 0))
 	assert_array(map.hint_marks()).is_empty()  # found: a diamond instead
 	assert_object(world.find_child("LandmarkHinter", true, false)).is_not_null()
+	assert_array(map.lookout_marks()).is_empty()
+	world.exploration.explored.mark_lookout("2,2", found + Vector3(0, 30, 200))
+	assert_array(map.lookout_marks()).is_equal([found + Vector3(0, 30, 200)])
+	assert_object(world.find_child("LookoutDirector", true, false)).is_not_null()
 	map.open()
 	map.close()
 	var director: IslandDirector = world.find_child("IslandDirector", true, false)

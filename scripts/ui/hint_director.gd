@@ -22,12 +22,15 @@ const ORDER: Array[StringName] = [
 	&"rest",
 	&"journal",
 	&"hamlet_food",
+	&"lookout",
 ]
 ## Need → the hint shown the first time that need stops a sprint (ADR-012); it is learnt once
 ## the need recovers.
 const BLOCK_HINTS: Dictionary[StringName, StringName] = {
 	&"thirst": &"too_thirsty", &"energy": &"too_tired", &"temperature": &"too_hot"
 }
+## A lookout hint stays due this long after the fox was last by an unclimbed cairn (s).
+const LOOKOUT_LINGER: float = 2.5
 ## Seconds between rule checks.
 const CHECK_INTERVAL: float = 0.25
 
@@ -57,6 +60,7 @@ var _last_position := Vector3.INF
 var _ran: float = 0.0
 var _met_animal: bool = false
 var _seen_hamlet_food: bool = false
+var _lookout_at: float = -INF  # playing time the fox was last by an unclimbed cairn
 var _water_scented: bool = false
 var _blocked: Dictionary[StringName, bool] = {}
 
@@ -84,6 +88,8 @@ func _ready() -> void:
 	EventBus.animal_discovered.connect(func(_id: StringName) -> void: _met_animal = true)
 	EventBus.journal_opened.connect(func() -> void: complete(&"journal"))
 	EventBus.hamlet_food_seen.connect(func() -> void: _seen_hamlet_food = true)
+	EventBus.lookout_nearby.connect(func(_key: String) -> void: _lookout_at = _playing_time)
+	EventBus.lookout_used.connect(func(_key: String, _hinted: int) -> void: complete(&"lookout"))
 	EventBus.need_effect_blocked.connect(_on_need_effect_blocked)
 	EventBus.need_recovered.connect(_on_need_recovered)
 
@@ -142,6 +148,8 @@ func is_due(id: StringName) -> bool:
 			due = _met_animal  # once the first animal is in it
 		&"hamlet_food":
 			due = _seen_hamlet_food
+		&"lookout":
+			due = _playing_time - _lookout_at < LOOKOUT_LINGER
 		&"too_thirsty", &"too_tired", &"too_hot":
 			due = _blocked.has(BLOCK_HINTS.find_key(id))
 	return due
