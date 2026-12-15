@@ -7,14 +7,16 @@ extends CanvasLayer
 ## (arrows, D-pad, left stick) scroll the cards. Portraits are rendered by a
 ## [PortraitStudio] one at a time on the first opening and kept for the session. Built in code.
 ## [br][br]
-## Three tabs: Animals (the cards above), Biomes (a [BiomeAtlasPage], Phase 16b) and Travel (a
-## [TravelPage], Phase 21), switched by their buttons, Q / E, the left and right arrows (D-pad,
-## left stick) or LB / RB.
+## Four tabs: Animals (the cards above), Biomes (a [BiomeAtlasPage], Phase 16b), Travel (a
+## [TravelPage], Phase 21) and Finds (a [FindsPage], Phase 21), switched by their buttons,
+## Q / E, the left and right arrows (D-pad, left stick) or LB / RB.
 ## [br][br]
 ## Budget: nothing while closed; on the first opening one portrait render per frame.
 
 ## The journal's entries.
 const SETTINGS: JournalSettings = preload("res://data/journal/journal.tres")
+## The kinds of finds.
+const FINDS: FindSettings = preload("res://data/world/finds.tres")
 ## Size of a card and of its portrait (px).
 const CARD_WIDTH: float = 238.0
 const PORTRAIT: int = 132
@@ -25,7 +27,7 @@ const SILHOUETTE: Color = Color(0.0, 0.0, 0.0, 0.75)
 ## Pixels the cards scroll per up / down press.
 const SCROLL_STEP: int = 160
 ## The tabs, in order.
-const TABS: PackedStringArray = ["Animals", "Biomes", "Travel"]
+const TABS: PackedStringArray = ["Animals", "Biomes", "Travel", "Finds"]
 
 ## Whether J opens the journal (off while in the main menu).
 var enabled: bool = false
@@ -38,6 +40,7 @@ var _tab_buttons: Array[Button] = []
 var _animals: VBoxContainer
 var _atlas: BiomeAtlasPage
 var _travel: TravelPage
+var _finds: FindsPage
 var _counter: Label
 var _scroll: ScrollContainer
 var _cards: Dictionary[StringName, Dictionary] = {}  # id → {portrait, name, biomes, blurb}
@@ -69,6 +72,8 @@ func _ready() -> void:
 	box.add_child(_atlas)
 	_travel = TravelPage.new()
 	box.add_child(_travel)
+	_finds = FindsPage.new()
+	box.add_child(_finds)
 	show_tab(0)
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
@@ -161,19 +166,21 @@ func refresh() -> void:
 	_travel.refresh(
 		trip, met, SETTINGS, table.biomes.size() if table != null else 0, GameState.game_minutes
 	)
+	_finds.refresh(FINDS, met.finds if met != null else null, table)
 
 
-## Shows tab [param index] (0 Animals, 1 Biomes, 2 Travel).
+## Shows tab [param index] (0 Animals, 1 Biomes, 2 Travel, 3 Finds).
 func show_tab(index: int) -> void:
 	_tab = index
 	_animals.visible = index == 0
 	_atlas.visible = index == 1
 	_travel.visible = index == 2
+	_finds.visible = index == 3
 	for i in _tab_buttons.size():
 		_tab_buttons[i].set_pressed_no_signal(i == index)
 
 
-## The tab shown (0 Animals, 1 Biomes, 2 Travel).
+## The tab shown (0 Animals, 1 Biomes, 2 Travel, 3 Finds).
 func current_tab() -> int:
 	return _tab
 
@@ -186,6 +193,11 @@ func atlas() -> BiomeAtlasPage:
 ## The Travel tab.
 func travel_page() -> TravelPage:
 	return _travel
+
+
+## The Finds tab.
+func finds_page() -> FindsPage:
+	return _finds
 
 
 ## The counter's text.

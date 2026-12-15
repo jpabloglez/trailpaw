@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"ammonite"
+display_name = "Ammonite"
+biomes = Array[StringName]([&"mountains", &"desert"])
+shape = 5
+color = Color(0.62, 0.55, 0.45, 1)
+accent = Color(0.82, 0.74, 0.6, 1)
+size = 0.2
+weight = 0.12
+when = 0
+near_water = false
+blurb = "A spiral shell turned to stone, from when the mountains were a sea."

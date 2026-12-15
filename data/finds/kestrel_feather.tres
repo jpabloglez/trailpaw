@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"kestrel_feather"
+display_name = "Kestrel feather"
+biomes = Array[StringName]([&"hills"])
+shape = 0
+color = Color(0.72, 0.42, 0.22, 1)
+accent = Color(0.25, 0.18, 0.14, 1)
+size = 0.22
+weight = 1.0
+when = 0
+near_water = false
+blurb = "Rusty, with dark bars: a hovering hunter's."

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"wildflower"
+display_name = "Wildflower"
+biomes = Array[StringName]([&"meadow"])
+shape = 3
+color = Color(0.62, 0.45, 0.85, 1)
+accent = Color(0.98, 0.86, 0.3, 1)
+size = 0.22
+weight = 1.0
+when = 0
+near_water = false
+blurb = "A sprig of meadow flowers, still bright."

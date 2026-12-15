@@ -571,7 +571,7 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
 ## 6. Interaction system
 
 - `Interactable` component (on `Area3D`): `interaction_type` (EAT, DRINK, COOL_OFF, REST,
-  SOCIAL), prompt text, duration, need effects, cooldown/regrowth time.
+  SOCIAL, PICK_UP for finds), prompt text, duration, need effects, cooldown/regrowth time.
 - `Interactor` on the player: shape-casts forward, picks the best target by distance and
   facing angle, shows prompt, runs the interaction (locks movement, plays animation, applies effects).
 - Water: chunks with water planes expose DRINK and COOL_OFF (wading/swimming) — implemented
@@ -1223,6 +1223,31 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
     `EventBus.lookout_used(key, hinted)` brings one card: "Lookout!", "A view from the top"
     and "3 places circled on your map" (or "The land around is on your map").
   - The map marks climbed lookouts with a small grey peak. Disabled in the attract world.
+
+### 7.w Finds (Phase 21)
+- **Kinds (`FindKind`, `data/finds/*.tres`, listed in `data/world/finds.tres`):** 17 small
+  things, one or two per biome, a kind of several biomes in each: wildflower and four-leaf
+  clover (meadow), pine cone and owl feather (forest), river pebble and kingfisher feather
+  (river valley), banded snail shell and heron feather (wetland), mussel shell (lakes),
+  kestrel feather and shed antler (hills, forest), quartz crystal and ammonite (mountains,
+  desert), desert rose and a scorpion's shed skin (desert), porcupine quill and ostrich
+  feather (savanna). Each has a shape, two colours, a size, a weight (rare ones are small),
+  `when` (any time, dawn 5–8 h, night 21–5 h, or after rain: `Weather.wetness` ≥ 0.3), maybe
+  `near_water` (ground 0.15–2 m above the water) and a blurb. Rare = weight < 0.5 or a `when`.
+- **Placement (`FindPlan`, pure, not cached):** one find per 50 m cell with chance 0.4, at a
+  random spot on dry ground; its kind drawn by weight among the dominant biome's kinds (shore
+  kinds only at the water's edge). ≈ 10 µs per cell.
+- **`FindDirector`** (`world.tscn`): every 0.5 s builds the finds within 70 m that show now
+  and were not picked up, frees them beyond 85 m or when their time passes. A find is a few
+  primitive meshes (`FindShapes`, drawn 2.2× their size to read at the camera's distance), a
+  soft additive glint pulsing over it (one shared material) and an `Interactable` with a
+  PICK_UP definition per kind ("Pick up the pine cone", the sniff animation, 0.8 s).
+- **Picked up:** `AnimalJournal.finds` (`FindCollection`, journal format 6) counts each kind
+  and keeps the picked spots (keys), so a picked find never comes back; older journals load
+  none. `EventBus.find_collected(kind, first)`; the first of a kind gets a card ("New find!",
+  the name, "Added to your finds").
+- **Finds tab** (`FindsPage`, the journal's fourth tab): "n / 17 kinds of finds", then per
+  biome its kinds: "Pine cone ×3" once found, "???" or "??? · rare" before.
 
 ### 7.v Rural hamlets (Phase 16, ADR-007)
 - **`HamletPlan`** (pure and thread-safe; `data/hamlets/hamlets.tres`, `HamletSettings`, hung

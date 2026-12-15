@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"heron_feather"
+display_name = "Heron feather"
+biomes = Array[StringName]([&"wetland"])
+shape = 0
+color = Color(0.7, 0.72, 0.76, 1)
+accent = Color(0.3, 0.32, 0.36, 1)
+size = 0.4
+weight = 0.35
+when = 1
+near_water = true
+blurb = "Long and grey. Herons preen at first light."

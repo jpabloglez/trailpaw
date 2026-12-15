@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"snail_shell"
+display_name = "Banded snail shell"
+biomes = Array[StringName]([&"wetland"])
+shape = 1
+color = Color(0.9, 0.78, 0.36, 1)
+accent = Color(0.35, 0.22, 0.12, 1)
+size = 0.1
+weight = 1.0
+when = 0
+near_water = false
+blurb = "Yellow, with a dark spiral band."

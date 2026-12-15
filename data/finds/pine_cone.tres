@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"pine_cone"
+display_name = "Pine cone"
+biomes = Array[StringName]([&"forest"])
+shape = 2
+color = Color(0.48, 0.32, 0.18, 1)
+accent = Color(0.62, 0.45, 0.26, 1)
+size = 0.16
+weight = 1.0
+when = 0
+near_water = false
+blurb = "Fallen and dry, its scales wide open."

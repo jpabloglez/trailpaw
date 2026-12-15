@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"kingfisher_feather"
+display_name = "Kingfisher feather"
+biomes = Array[StringName]([&"river_valley"])
+shape = 0
+color = Color(0.12, 0.55, 0.85, 1)
+accent = Color(0.95, 0.55, 0.2, 1)
+size = 0.16
+weight = 0.35
+when = 1
+near_water = true
+blurb = "A flash of blue, lost at dawn when kingfishers fish."

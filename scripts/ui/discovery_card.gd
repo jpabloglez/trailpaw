@@ -15,10 +15,11 @@ extends CanvasLayer
 ## and "Landmark!". A landmark hinted at ([code]EventBus.landmark_hinted[/code]): how it was
 ## hinted ("Seen far away", "Heard in a hamlet", "A strange scent"), its name and where.
 ## A lookout used ([code]EventBus.lookout_used[/code]): a sky-blue swatch, "Lookout!", and how
-## many places it circled on the map.
+## many places it circled on the map. The first find of a kind
+## ([code]EventBus.find_collected[/code]): its colour, its name and "New find!".
 
 ## What a queued card shows.
-enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT, LOOKOUT }
+enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT, LOOKOUT, FIND }
 
 ## Swatch of an island treasure's card.
 const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
@@ -37,6 +38,8 @@ const HINT_HEADERS: Dictionary = {
 @export var journal: JournalSettings
 ## The biomes (names and colours of the biome cards).
 @export var terrain: TerrainSettings
+## The kinds of finds (names and colours of their cards).
+@export var finds: FindSettings
 
 ## Card currently out (its entry or biome id), or empty.
 var showing: StringName = &""
@@ -73,6 +76,7 @@ func _ready() -> void:
 	EventBus.landmark_discovered.connect(enqueue_landmark)
 	EventBus.landmark_hinted.connect(enqueue_hint)
 	EventBus.lookout_used.connect(enqueue_lookout)
+	EventBus.find_collected.connect(enqueue_find)
 
 
 func _process(_delta: float) -> void:
@@ -166,6 +170,17 @@ func enqueue_lookout(key: String, hinted: int) -> void:
 		_next()
 
 
+## Shows the card of a find of kind [param kind_id] now, or after the cards waiting — only the
+## [param first] of its kind.
+func enqueue_find(kind_id: StringName, first: bool) -> void:
+	if not first or _find_kind(kind_id) == null:
+		return
+	_queue.append(kind_id)
+	_cards.append(Card.FIND)
+	if showing == &"":
+		_next()
+
+
 ## Entries waiting for their card.
 func waiting() -> int:
 	return _queue.size()
@@ -189,7 +204,9 @@ func _next() -> void:
 	showing_island = card == Card.ISLAND
 	_figure.visible = card == Card.ANIMAL
 	_swatch.visible = card != Card.ANIMAL
-	_new.text = ["New!", "New biome!", "Island treasure!", "", "Landmark!", "", "Lookout!"][card]
+	_new.text = [
+		"New!", "New biome!", "Island treasure!", "", "Landmark!", "", "Lookout!", "New find!"
+	][card]
 	_hint.text = [
 		"Added to your journal",
 		"Added to your atlas",
@@ -198,8 +215,14 @@ func _next() -> void:
 		"Marked on your map",
 		"",
 		"",
+		"Added to your finds",
 	][card]
-	if card == Card.LOOKOUT:
+	if card == Card.FIND:
+		var kind := _find_kind(showing)
+		_name.text = kind.display_name
+		_swatch.color = kind.color
+		_studio.show_entry(null)
+	elif card == Card.LOOKOUT:
 		_hint.text = _lookout_lines.pop_front()
 		_name.text = "A view from the top"
 		_swatch.color = LOOKOUT_SWATCH
@@ -248,6 +271,10 @@ func _next() -> void:
 	_tween.set_ease(Tween.EASE_IN)
 	_tween.tween_property(_panel, ^"position:x", _shown_x() + hidden_x, settings.slide_out)
 	_tween.tween_callback(_next)
+
+
+func _find_kind(id: StringName) -> FindKind:
+	return finds.find_kind(id) if finds != null else null
 
 
 func _landmark_kind(id: StringName) -> LandmarkKind:

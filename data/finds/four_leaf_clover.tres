@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FindKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/find_kind.gd" id="1_kind"]
+
+[resource]
+script = ExtResource("1_kind")
+id = &"four_leaf_clover"
+display_name = "Four-leaf clover"
+biomes = Array[StringName]([&"meadow"])
+shape = 10
+color = Color(0.45, 0.85, 0.35, 1)
+accent = Color(0.95, 0.97, 0.85, 1)
+size = 0.2
+weight = 0.12
+when = 3
+near_water = false
+blurb = "Only shows its fourth leaf in the wet grass after rain."
