@@ -4,7 +4,8 @@ extends Node3D
 ## restores a [SaveData] ([member pending_save], set before adding the scene), keeps the animal
 ## parked until the ground is ready ([AnimalSpawner]) and saves the game: on biome changes (at
 ## most every [member AutosaveSettings.biome_min_gap_seconds]), every
-## [member AutosaveSettings.interval_seconds] and on [method save_now].
+## [member AutosaveSettings.interval_seconds], after a rest in the home den
+## ([code]EventBus.den_rested[/code]) and on [method save_now].
 ## [br][br]
 ## Budget: one timer per frame; saving (a few KB of JSON) happens at most every 30 s.
 
@@ -36,6 +37,8 @@ const NEW_GAME_POSITION: Vector3 = Vector3(32.0, 30.0, 32.0)
 @export var hamlets: HamletDirector
 ## Plays the music (optional; the title theme behind the main menu).
 @export var music: MusicDirector
+## Builds the dens and keeps the home (optional; saved and restored).
+@export var dens: DenDirector
 
 ## Game to restore on start (null = new game with [member world_seed]).
 var pending_save: SaveData
@@ -65,6 +68,7 @@ func _ready() -> void:
 	if attract_mode:
 		_enter_attract_mode()
 	EventBus.biome_entered.connect(_on_biome_entered)
+	EventBus.den_rested.connect(func(_key: String) -> void: save_now())
 	add_to_group(WorldStreamer.DEBUG_LINES_GROUP)
 
 
@@ -109,6 +113,8 @@ func collect_save() -> SaveData:
 		save.journal = encounters.journal.to_dict()
 	if travel != null:
 		save.travel = travel.trip.to_dict()
+	if dens != null:
+		save.den = dens.home.to_dict()
 	return save
 
 
@@ -124,6 +130,8 @@ func apply_save(save: SaveData) -> void:
 		encounters.journal.from_dict(save.journal)
 	if travel != null:
 		travel.trip.from_dict(save.travel)
+	if dens != null:
+		dens.home.from_dict(save.den)
 	for id: StringName in save.needs:
 		if _needs.model.ids().has(id):
 			_needs.set_value(id, save.needs[id])
@@ -167,6 +175,7 @@ func _enter_attract_mode() -> void:
 			or child is LandmarkHinter
 			or child is LookoutDirector
 			or child is FindDirector
+			or child is DenDirector
 		):
 			(child as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	var camera := AttractCamera.new()

@@ -571,7 +571,7 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
 ## 6. Interaction system
 
 - `Interactable` component (on `Area3D`): `interaction_type` (EAT, DRINK, COOL_OFF, REST,
-  SOCIAL, PICK_UP for finds), prompt text, duration, need effects, cooldown/regrowth time.
+  SOCIAL, PICK_UP for finds, SETTLE for making a den home), prompt text, duration, need effects, cooldown/regrowth time.
 - `Interactor` on the player: shape-casts forward, picks the best target by distance and
   facing angle, shows prompt, runs the interaction (locks movement, plays animation, applies effects).
 - Water: chunks with water planes expose DRINK and COOL_OFF (wading/swimming) — implemented
@@ -632,9 +632,9 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
   - **Rest:** holding R on the ground (from Idle or Locomotion, not swimming) — or choosing a
     REST target such as a den with E — switches to the `Rest` state (lying, tired-idle loop):
     energy recovers at `data/interaction/rest.tres` × place (open 1.67/s, **shade** ×2, **den**
-    ×3; on top of the idle recovery) and `GameState.clock_scale` is ×10 (reset on leaving, even
+    ×3, the fox's own **home** den ×4, Phase 21; on top of the idle recovery) and `GameState.clock_scale` is ×10 (reset on leaving, even
     if freed). It gets up on release or move input. `Rester` decides the place: DEN when the
-    `Interactor`'s target is a REST target, SHADE when `WorldStreamer.is_shaded()` (group
+    `Interactor`'s target is a REST target (HOME when its id is `Rester.HOME_ID`), SHADE when `WorldStreamer.is_shaded()` (group
     `world_streamer`) finds a tree within `VegetationType.shade_radius` × scale (trees only;
     O(trees in the chunk)), else OPEN. Dens are `den_log` props (Kenney `log_large`, rare in
     every biome) whose `interaction` is `den.tres`; vegetation `food` became `interaction`, so
@@ -1249,6 +1249,31 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **Finds tab** (`FindsPage`, the journal's fourth tab): "n / 17 kinds of finds", then per
   biome its kinds: "Pine cone ×3" once found, "???" or "??? · rare" before.
 
+### 7.s The den (Phase 21)
+- **Sites (`DenPlan`, pure, not cached; `data/world/dens.tres`):** one per 320 m cell with
+  chance 0.4 — always tried in cells within 600 m of the start, so a few lie 200–700 m from it
+  — at the first of 6 random spots ≥ 3 m above the sea on gentle ground (rise ≤ 0.35 over
+  3 m), 30 m clear of hamlets, landmarks and the start. A hollow under rocks in the desert,
+  hills, mountains and savanna, under an old stump's roots elsewhere. ≈ 46 µs per cell.
+- **`DenDirector`** (`world.tscn`): once a second builds the dens within 180 m (freed beyond
+  220 m): primitive meshes round a dark hollow, a collider behind the mouth and an
+  `Interactable` at it. A den not home offers SETTLE ("Make this your den", or "Move your den
+  here" when the fox has one; sniff, 1.5 s); completing it makes it `home` (`DenHome`: key and
+  absolute position, one at a time) and emits `EventBus.den_chosen(key, moved)`, with a card
+  ("A home!" / "A new home!"). Home offers a REST HOLD interaction with id `Rester.HOME_ID`
+  ("Rest in your den", ×4 energy) and gets bedding and, on a 2.6 m ring round it, one model of
+  each find kind collected (a fixed slot per kind, redrawn on `find_collected`).
+- **Saving:** resting within 4 m of home for 2 s emits `EventBus.den_rested` once a rest; the
+  `WorldController` saves the game. `SaveData.den` (v6) keeps the home; the finds shown come
+  from the journal. By a den not home, `EventBus.den_nearby` fires once a second: the hint "A
+  snug hollow! E to make it your den".
+- **Home compass (`DenCompass`, a CanvasLayer):** a faint arrow at the top of the screen with
+  "Home · 420 m", shown when the den is farther than 60 m. Its angle is
+  `DenCompass.bearing(camera forward, fox, den)` on absolute positions, so origin shifts do
+  not move it. Settings → Interface → Home compass (`Settings.home_compass`, on / off).
+- **Map:** the home den is a brown dome with a dark mouth. Director disabled (and compass
+  freed) in the attract world.
+
 ### 7.v Rural hamlets (Phase 16, ADR-007)
 - **`HamletPlan`** (pure and thread-safe; `data/hamlets/hamlets.tres`, `HamletSettings`, hung
   off `TerrainSettings.hamlets`) places hamlets; ADR-007 has the site rules.
@@ -1482,6 +1507,8 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **Travel log (Phase 21, SaveData v5):** see §7.u. `WorldController` saves
   `TravelTracker.trip` in `SaveData.travel` and restores it; `SaveMigrations.v4_to_v5` adds an
   empty trip, counted from then on (fixture `tests/fixtures/save_v4.json`).
+- **Den (Phase 21, SaveData v6):** see §7.s. `WorldController` saves `DenDirector.home` in
+  `SaveData.den` and restores it; `SaveMigrations.v5_to_v6` adds no home.
 - **Map screen (Phase 10b):** `MapScreen` (built in code by `GameFlow`, layer 55, values in
   `data/ui/map.tres`) opens with the `map` action (M, remappable) or the pause menu's Map
   button, and pauses the world.

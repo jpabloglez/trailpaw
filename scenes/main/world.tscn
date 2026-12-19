@@ -97,6 +97,9 @@
 [ext_resource type="Resource" path="res://data/world/lookouts.tres" id="207_lookoutset"]
 [ext_resource type="Script" path="res://scripts/world/find_director.gd" id="208_finds"]
 [ext_resource type="Resource" path="res://data/world/finds.tres" id="209_findset"]
+[ext_resource type="Script" path="res://scripts/world/den_director.gd" id="210_dens"]
+[ext_resource type="Resource" path="res://data/world/dens.tres" id="211_denset"]
+[ext_resource type="Script" path="res://scripts/ui/den_compass.gd" id="212_compass"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k7oal"]
 
@@ -116,7 +119,7 @@ fog_depth_curve = 1.6
 fog_depth_begin = 90.0
 fog_depth_end = 200.0
 
-[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "animal", "spawner", "biome_tracker", "exploration", "encounters", "travel", "hamlets", "music")]
+[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "animal", "spawner", "biome_tracker", "exploration", "encounters", "travel", "hamlets", "music", "dens")]
 script = ExtResource("56_world")
 autosave = ExtResource("57_auto")
 streamer = NodePath("WorldStreamer")
@@ -128,6 +131,7 @@ encounters = NodePath("EncounterTracker")
 travel = NodePath("TravelTracker")
 hamlets = NodePath("HamletDirector")
 music = NodePath("MusicDirector")
+dens = NodePath("DenDirector")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_atku0")
@@ -363,6 +367,21 @@ settings = ExtResource("209_findset")
 terrain = ExtResource("3_u18in")
 encounters = NodePath("../EncounterTracker")
 weather = NodePath("../Weather")
+player = NodePath("../Animal")
+
+[node name="DenDirector" type="Node3D" parent="." node_paths=PackedStringArray("encounters", "state_machine", "player")]
+script = ExtResource("210_dens")
+settings = ExtResource("211_denset")
+terrain = ExtResource("3_u18in")
+encounters = NodePath("../EncounterTracker")
+finds = ExtResource("209_findset")
+state_machine = NodePath("../Animal/StateMachine")
+player = NodePath("../Animal")
+
+[node name="DenCompass" type="CanvasLayer" parent="." node_paths=PackedStringArray("dens", "player")]
+script = ExtResource("212_compass")
+settings = ExtResource("211_denset")
+dens = NodePath("../DenDirector")
 player = NodePath("../Animal")
 
 [node name="FarmLife" type="Node" parent="." node_paths=PackedStringArray("director", "player")]

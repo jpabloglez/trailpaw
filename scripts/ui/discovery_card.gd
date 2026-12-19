@@ -16,10 +16,12 @@ extends CanvasLayer
 ## hinted ("Seen far away", "Heard in a hamlet", "A strange scent"), its name and where.
 ## A lookout used ([code]EventBus.lookout_used[/code]): a sky-blue swatch, "Lookout!", and how
 ## many places it circled on the map. The first find of a kind
-## ([code]EventBus.find_collected[/code]): its colour, its name and "New find!".
+## ([code]EventBus.find_collected[/code]): its colour, its name and "New find!". A den made
+## home ([code]EventBus.den_chosen[/code]): an earthy swatch, "A home!" (or "A new home!" when
+## it moved) and what the den does.
 
 ## What a queued card shows.
-enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT, LOOKOUT, FIND }
+enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT, LOOKOUT, FIND, DEN }
 
 ## Swatch of an island treasure's card.
 const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
@@ -27,6 +29,8 @@ const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
 const TRAVEL_SWATCH: Color = Color(0.72, 0.55, 0.36)
 ## Swatch of a lookout's card.
 const LOOKOUT_SWATCH: Color = Color(0.55, 0.72, 0.88)
+## Swatch of a den's card.
+const DEN_SWATCH: Color = Color(0.55, 0.36, 0.2)
 ## How a hint came, by source.
 const HINT_HEADERS: Dictionary = {
 	&"sight": "Seen far away", &"hamlet": "Heard in a hamlet", &"sniff": "A strange scent"
@@ -53,6 +57,7 @@ var _cards: Array[Card] = []  # per queued id: what its card shows
 var _travel_headers: Array[String] = []  # per queued travel card, in order
 var _hint_texts: Array[PackedStringArray] = []  # per queued hint card: header, line
 var _lookout_lines: Array[String] = []  # per queued lookout card
+var _den_headers: Array[String] = []  # per queued den card
 var _new: Label
 var _hint: Label
 var _figure: Control
@@ -77,6 +82,7 @@ func _ready() -> void:
 	EventBus.landmark_hinted.connect(enqueue_hint)
 	EventBus.lookout_used.connect(enqueue_lookout)
 	EventBus.find_collected.connect(enqueue_find)
+	EventBus.den_chosen.connect(enqueue_den)
 
 
 func _process(_delta: float) -> void:
@@ -181,6 +187,16 @@ func enqueue_find(kind_id: StringName, first: bool) -> void:
 		_next()
 
 
+## Shows the card of the den [param key] made home ([param moved] from another) now, or after
+## the cards waiting.
+func enqueue_den(key: String, moved: bool) -> void:
+	_queue.append(StringName("den %s" % key))
+	_cards.append(Card.DEN)
+	_den_headers.append("A new home!" if moved else "A home!")
+	if showing == &"":
+		_next()
+
+
 ## Entries waiting for their card.
 func waiting() -> int:
 	return _queue.size()
@@ -205,7 +221,7 @@ func _next() -> void:
 	_figure.visible = card == Card.ANIMAL
 	_swatch.visible = card != Card.ANIMAL
 	_new.text = [
-		"New!", "New biome!", "Island treasure!", "", "Landmark!", "", "Lookout!", "New find!"
+		"New!", "New biome!", "Island treasure!", "", "Landmark!", "", "Lookout!", "New find!", ""
 	][card]
 	_hint.text = [
 		"Added to your journal",
@@ -216,8 +232,14 @@ func _next() -> void:
 		"",
 		"",
 		"Added to your finds",
+		"Rest here to save · your finds wait here",
 	][card]
-	if card == Card.FIND:
+	if card == Card.DEN:
+		_new.text = _den_headers.pop_front()
+		_name.text = "Your den"
+		_swatch.color = DEN_SWATCH
+		_studio.show_entry(null)
+	elif card == Card.FIND:
 		var kind := _find_kind(showing)
 		_name.text = kind.display_name
 		_swatch.color = kind.color

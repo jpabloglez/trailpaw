@@ -7,3 +7,4 @@ script = ExtResource("1_rest")
 energy_per_second = 1.67
 shade_multiplier = 2.0
 den_multiplier = 3.0
+home_multiplier = 4.0
