@@ -11,6 +11,7 @@ extends RefCounted
 ## [br]- [b]v3[/b] (Phase 10b): [code]explored[/code] — the explored area and scented water.
 ## [br]- [b]v4[/b] (Phase 15): [code]journal[/code] — the animals met.
 ## [br]- [b]v5[/b] (Phase 21): [code]travel[/code] — the trip so far.
+## [br]- [b]v6[/b] (Phase 21): [code]den[/code] — the den chosen as home.
 
 
 ## [param data] upgraded to the current version, or an empty dictionary when it cannot be
@@ -37,6 +38,8 @@ static func migrate(data: Dictionary, error: Array[String] = []) -> Dictionary:
 				current = v3_to_v4(current)
 			4:
 				current = v4_to_v5(current)
+			5:
+				current = v5_to_v6(current)
 		var next := int(current.get("version", version))
 		if next <= version:
 			error.append("no migration from save version %d" % version)
@@ -83,4 +86,12 @@ static func v4_to_v5(data: Dictionary) -> Dictionary:
 	var current := data.duplicate(true)
 	current["version"] = 5
 	current["travel"] = {}
+	return current
+
+
+## v5 → v6: adds no home den (the fox chooses one from now on).
+static func v5_to_v6(data: Dictionary) -> Dictionary:
+	var current := data.duplicate(true)
+	current["version"] = 6
+	current["den"] = {}
 	return current

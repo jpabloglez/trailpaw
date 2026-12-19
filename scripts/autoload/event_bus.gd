@@ -122,3 +122,16 @@ signal lookout_nearby(key: String)
 ## [param first] when it is the first of its kind.
 @warning_ignore("unused_signal")
 signal find_collected(kind_id: StringName, first: bool)
+
+## The den site [param key] ([method DenSite.key]) became the fox's home (Phase 21);
+## [param moved] when the home moved there from another den.
+@warning_ignore("unused_signal")
+signal den_chosen(key: String, moved: bool)
+
+## The fox is by a den that is not its home ([param key]); fires once a second there.
+@warning_ignore("unused_signal")
+signal den_nearby(key: String)
+
+## The fox rested a while in its home den ([param key]): time to save the game.
+@warning_ignore("unused_signal")
+signal den_rested(key: String)

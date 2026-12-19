@@ -32,5 +32,7 @@ extends Resource
 @export var island_color: Color = Color(1.0, 0.88, 0.3)
 ## Mark of a lookout climbed.
 @export var lookout_color: Color = Color(0.45, 0.42, 0.4)
+## Mark of the home den.
+@export var den_color: Color = Color(0.55, 0.36, 0.2)
 ## Marker size on screen (pixels).
 @export_range(4.0, 64.0, 1.0) var marker_size: float = 20.0

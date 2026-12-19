@@ -17,7 +17,8 @@ texts = Dictionary[StringName, String]({
 &"rest": "Tired? {hold_rest} {rest} to rest — shade helps",
 &"journal": "{journal} to open your journal",
 &"hamlet_food": "Hamlets have food… if nobody is looking",
-&"lookout": "A cairn! {hold_rest} {rest} by it to look around"
+&"lookout": "A cairn! {hold_rest} {rest} by it to look around",
+&"den": "A snug hollow! {interact} to make it your den"
 })
 first_delay = 1.5
 move_distance = 6.0

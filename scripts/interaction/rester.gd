@@ -7,17 +7,20 @@ extends Node
 ## Where it rests matters ([enum Place]): in the open, in a tree's shade (asked to the
 ## [WorldStreamer] found through [constant WorldStreamer.GROUP], or to [member shade_source])
 ## or by a den (the [Interactor]'s current target is a REST target, or a cosy spot of
-## [constant COSY_GROUP] says so: the rare flowers of an island, Phase 19).
+## [constant COSY_GROUP] says so: the rare flowers of an island, Phase 19) — best of all in
+## the fox's own den (a REST target with id [constant HOME_ID], Phase 21).
 ## [br][br]
 ## Budget: a state check per physics frame; the place is recomputed by the Rest state 4×/s.
 
 ## Where the animal rests.
-enum Place { OPEN, SHADE, DEN }
+enum Place { OPEN, SHADE, DEN, HOME }
 
 ## State that performs resting.
 const REST_STATE: StringName = &"Rest"
 ## Group of nodes with [code]is_cosy(global_position) -> bool[/code]: places as restful as a den.
 const COSY_GROUP: StringName = &"cosy_spots"
+## Id of the REST interaction of the fox's home den ([DenDirector]).
+const HOME_ID: StringName = &"home_den"
 ## States from which resting may start.
 const START_STATES: Array[StringName] = [&"Idle", &"Locomotion"]
 
@@ -61,7 +64,7 @@ func can_start() -> bool:
 func place() -> Place:
 	var target := interactor.current_target() if interactor != null else null
 	if target != null and target.definition.type == InteractionDefinition.Type.REST:
-		return Place.DEN
+		return Place.HOME if target.definition.id == HOME_ID else Place.DEN
 	if is_inside_tree():
 		for spot in get_tree().get_nodes_in_group(COSY_GROUP):  # 4×/s while resting
 			if spot.call(&"is_cosy", body.global_position):
@@ -79,6 +82,8 @@ func energy_rate(where: Place) -> float:
 			return settings.energy_per_second * settings.shade_multiplier
 		Place.DEN:
 			return settings.energy_per_second * settings.den_multiplier
+		Place.HOME:
+			return settings.energy_per_second * settings.home_multiplier
 	return settings.energy_per_second
 
 

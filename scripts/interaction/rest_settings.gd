@@ -8,3 +8,5 @@ extends Resource
 @export_range(1.0, 10.0, 0.1) var shade_multiplier: float = 1.0
 ## Multiplier by a den.
 @export_range(1.0, 10.0, 0.1) var den_multiplier: float = 1.0
+## Multiplier in the fox's own den (Phase 21).
+@export_range(1.0, 10.0, 0.1) var home_multiplier: float = 1.0

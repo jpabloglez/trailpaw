@@ -224,6 +224,8 @@ func _draw_markers() -> void:
 		_star(_shown.pixel_of(centre.x, centre.z) * scale, r)
 	for top in lookout_marks():
 		_peak(_shown.pixel_of(top.x, top.z) * scale, r)
+	for den in home_marks():
+		_den(_shown.pixel_of(den.x, den.z) * scale, r)
 	for circle in hint_marks():
 		var centre: Vector2 = circle.centre
 		var px_radius: float = circle.radius * SETTINGS.image_size / _shown.span * scale
@@ -263,6 +265,13 @@ func lookout_marks() -> Array[Vector3]:
 	if world == null or world.exploration == null:
 		return []
 	return world.exploration.explored.lookout_marks()
+
+
+## The home den, if the fox has one (its absolute position; Phase 21).
+func home_marks() -> Array[Vector3]:
+	if world == null or world.dens == null or not world.dens.home.has_home():
+		return []
+	return [world.dens.home.at]
 
 
 ## Island treasures found (absolute positions; Phase 19), from the journal.
@@ -326,7 +335,16 @@ func _hint_circle(at: Vector2, radius: float, color: Color) -> void:
 	_overlay.draw_string(font, corner, "?", HORIZONTAL_ALIGNMENT_CENTER, -1, size, Color.BLACK)
 
 
-# A diamond in [param color].
+# A low dome with a dark mouth: the home den.
+func _den(at: Vector2, r: float) -> void:
+	var dome := PackedVector2Array()
+	for i in 9:
+		dome.append(at + Vector2.from_angle(PI + PI * i / 8.0) * r * 0.9 + Vector2(0, r * 0.4))
+	_overlay.draw_colored_polygon(dome, SETTINGS.den_color)
+	_overlay.draw_polyline(dome + PackedVector2Array([dome[0]]), Color.WHITE, 1.5, true)
+	_overlay.draw_circle(at + Vector2(0, r * 0.25), r * 0.3, Color(0.08, 0.06, 0.05))
+
+
 # A small peak with a white edge: a lookout climbed.
 func _peak(at: Vector2, r: float) -> void:
 	var points := PackedVector2Array(
@@ -336,6 +354,7 @@ func _peak(at: Vector2, r: float) -> void:
 	_overlay.draw_polyline(points + PackedVector2Array([points[0]]), Color.WHITE, 1.5, true)
 
 
+# A diamond in [param color].
 func _diamond(at: Vector2, r: float, color: Color) -> void:
 	var inside := Rect2(Vector2.ZERO, _overlay.size).grow(-r)
 	if not inside.has_point(at):
