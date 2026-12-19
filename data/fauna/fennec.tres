@@ -14,3 +14,6 @@ profile = ExtResource("3_profile")
 herd_size = Vector2i(1, 2)
 wander_radius = 14.0
 hours = Vector2(18, 7.5)
+young_chance = 0.3
+young_count = Vector2i(1, 2)
+young_scale = 0.65

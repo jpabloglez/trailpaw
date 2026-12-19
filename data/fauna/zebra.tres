@@ -13,3 +13,6 @@ temperament = 3
 profile = ExtResource("3_profile")
 herd_size = Vector2i(4, 7)
 wander_radius = 20.0
+young_chance = 0.4
+young_count = Vector2i(1, 2)
+young_scale = 0.55

@@ -65,6 +65,13 @@ func tick(elapsed: float) -> void:
 	var moment := current in [FaunaDecision.SOCIAL, FaunaDecision.PLAY, FaunaDecision.FOLLOW]
 	if _alarm_left > 0.0 and not (moment and not done):
 		next = FaunaDecision.FLEE  # a herd mate bolted
+	var mother := agent.mother_here()
+	if mother != null:
+		next = FaunaDecision.young_choice(
+			next,
+			mother.state_machine.current_state_name(),
+			agent.horizontal_distance_to(mother.global_position)
+		)
 	if next == FaunaDecision.FLEE and current != FaunaDecision.FLEE and agent.herd != null:
 		agent.herd.alarm(agent)
 	if next != current:

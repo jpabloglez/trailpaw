@@ -4,7 +4,8 @@ extends Node3D
 ## with [FaunaPlan] when it loads, agents appear on the ground (dry, not too steep, never right
 ## next to the player), and leave when their chunk stops being full detail or they fall beyond
 ## [member FaunaSettings.despawn_distance]. At most [member FaunaSettings.max_agents] live at once,
-## and a herd spawns whole or not at all (as one [FaunaHerd], so it stays together).
+## and a herd spawns whole or not at all (as one [FaunaHerd], so it stays together). Young
+## (Phase 22) spawn by their mother and are left out when she could not appear.
 ##
 ## AI LOD by distance to the player: full rate within [member FaunaSettings.full_radius], a
 ## slower brain, movement every [member FaunaSettings.mid_stride] ticks and no ground alignment up
@@ -37,7 +38,7 @@ var _agents: Array[FaunaAgent] = []
 var _agent_chunk: Dictionary[FaunaAgent, Vector2i] = {}
 var _rolled: Dictionary[Vector2i, bool] = {}
 var _queue: Array = []
-var _members: Array = []  # [spawn, coord, herd] of the herd being spawned, one per frame
+var _members: Array = []  # [spawn, coord, herd, slot] of the herd being spawned, one per frame
 var _resolver: BiomeResolver
 var _since_check: float = 0.0
 var _ray := PhysicsRayQueryParameters3D.new()
@@ -80,9 +81,10 @@ func _process(delta: float) -> void:
 			_start_herd(_queue.pop_front())
 		if not _members.is_empty():
 			var member: Array = _members.pop_front()
-			var agent := _spawn(member[0], member[1])
+			var herd := member[2] as FaunaHerd
+			var agent := _spawn(member[0], member[1], herd)
 			if agent != null:
-				(member[2] as FaunaHerd).add(agent)
+				herd.add(agent, member[3])
 	_since_check += delta
 	if _since_check >= 1.0 / CHECK_HZ:
 		_since_check = 0.0
@@ -211,12 +213,17 @@ func _start_herd(entry: Array) -> void:
 	herd.leash = settings.herd_leash
 	herd.alarm_radius = settings.alarm_radius
 	herd.alarm_seconds = settings.alarm_seconds
-	for spawn: Array in spawns:
-		_members.append([spawn, entry[1], herd])
+	for slot in spawns.size():
+		_members.append([spawns[slot], entry[1], herd, slot])
 
 
-func _spawn(spawn: Array, coord: Vector2i) -> FaunaAgent:
+func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent:
 	var species: FaunaSpecies = spawn[0]
+	var mother: FaunaAgent = null
+	if spawn.size() > 3 and int(spawn[3]) >= 0:
+		mother = herd.member_at(int(spawn[3])) if herd != null else null
+		if mother == null:
+			return null  # no young without its mother
 	var absolute_xz: Vector2 = spawn[1]
 	var local := GameState.local_position(Vector3(absolute_xz.x, 0.0, absolute_xz.y))
 	var focus := _player()
@@ -230,6 +237,9 @@ func _spawn(spawn: Array, coord: Vector2i) -> FaunaAgent:
 	var agent := agent_scene.instantiate() as FaunaAgent
 	agent.fauna = species
 	agent.decision_seed = spawn[2]
+	if mother != null:
+		agent.young = true
+		agent.mother = mother
 	agent.position = ground + Vector3.UP * 0.1
 	agent.rotation.y = float(spawn[2] % 628) / 100.0
 	add_child(agent)
