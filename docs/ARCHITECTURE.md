@@ -774,6 +774,19 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       `alarm_seconds` (3 s) and flee too. `FaunaBrain` applies that after the pure
       `FaunaDecision`, and never interrupts a moment with the player.
     - Values in `data/fauna/director.tres`. `warm_up()` instances each species once at load, so herds appear in ≈ 1 ms.
+  - **Young (Phase 22):** a herd may bring young (`FaunaSpecies.young_chance`, `young_count`,
+    `young_scale`: deer, ibex, zebra 0.4; horse, alpaca, donkey 0.35; wolf pups, fennec kits
+    0.3; none for the lone stag or the shiba). `FaunaPlan.roll` draws them after the adults
+    (so herds without young are as before), each 1.5 m from a mother; a spawn is
+    `[species, xz, seed, mother slot]` (−1 for adults). The director spawns them after their
+    mother (`FaunaHerd.add(agent, slot)` / `member_at(slot)`) and leaves one out when she did not
+    appear; `largest_herd()` ≤ `max_agents`.
+    - A young `FaunaAgent` (`young`, `mother`) has its model and capsule scaled and calls
+      higher (`AnimalVoice.YOUNG_PITCH`).
+    - `FaunaBrain` passes its choice through the pure `FaunaDecision.young_choice()`: fleeing,
+      meeting the player and approaching stay its own; otherwise it goes back to her beyond
+      4 m, grazes or rests when she does, or tags along (`FaunaTagAlongState`: a spot 1.4 m at
+      her side, trotting when she is far). Without her it lives on alone, still small.
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip

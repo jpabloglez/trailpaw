@@ -105,9 +105,10 @@ func test_herds_use_the_species_size_and_stay_near_the_chunk_centre() -> void:
 	for i in 40:
 		var coord := Vector2i(i, -i)
 		var herd := FaunaPlan.roll(coord, 64.0, biome, SEED, 12.0)
-		assert_int(herd.size()).is_between(deer.herd_size.x, deer.herd_size.y)
+		var adults := herd.filter(func(spawn: Array) -> bool: return spawn[3] < 0)
+		assert_int(adults.size()).is_between(deer.herd_size.x, deer.herd_size.y)
 		var centre := (Vector2(coord) + Vector2(0.5, 0.5)) * 64.0
-		for spawn: Array in herd:
+		for spawn: Array in adults:
 			assert_object(spawn[0]).is_same(deer)
 			assert_float((spawn[1] as Vector2).distance_to(centre)).is_less_equal(12.0 + 1e-3)
 
@@ -148,7 +149,7 @@ func test_spawns_herds_on_the_ground_but_never_beyond_the_cap() -> void:
 	# Whole herds only: the cap is never passed, and only a herd that would not fit is left out.
 	var deer: FaunaSpecies = load("res://data/fauna/deer.tres")
 	assert_int(director.agents().size()).is_less_equal(SETTINGS.max_agents)
-	assert_int(director.agents().size()).is_greater(SETTINGS.max_agents - deer.herd_size.y)
+	assert_int(director.agents().size()).is_greater(SETTINGS.max_agents - deer.largest_herd())
 	for agent in director.agents():
 		assert_int(agent.herd.size()).is_greater_equal(deer.herd_size.x)  # never a partial herd
 		# On the floor (top at 0); the body may sink a centimetre or two while it settles.

@@ -27,6 +27,14 @@ enum Temperament { SHY, CURIOUS, FRIENDLY, CALM }
 ## Seconds a friendly animal follows after playing.
 @export_range(0.0, 600.0, 1.0, "suffix:s") var follow_seconds: float = 75.0
 
+@export_group("Young")
+## Chance a herd brings young along (Phase 22); 0 for none.
+@export_range(0.0, 1.0, 0.01) var young_chance: float = 0.0
+## Young in such a herd (uniform in [x, y]), each with a mother among the adults.
+@export var young_count: Vector2i = Vector2i(1, 2)
+## Size of the young next to an adult.
+@export_range(0.2, 1.0, 0.01) var young_scale: float = 0.55
+
 @export_group("Voice")
 ## Call (a recorded clip), or none.
 @export var voice: AudioStream
@@ -78,12 +86,19 @@ func get_validation_errors() -> PackedStringArray:
 		errors.append("profile: %s" % ", ".join(profile.get_validation_errors()))
 	if herd_size.x < 1 or herd_size.x > herd_size.y:
 		errors.append("herd_size must satisfy 1 <= min <= max")
+	if young_chance > 0.0 and (young_count.x < 1 or young_count.x > young_count.y):
+		errors.append("young_count must satisfy 1 <= min <= max")
 	return errors
 
 
 ## Returns [code]true[/code] when [method get_validation_errors] finds no problems.
 func is_valid() -> bool:
 	return get_validation_errors().is_empty()
+
+
+## Most animals in one of its herds, young included.
+func largest_herd() -> int:
+	return herd_size.y + (young_count.y if young_chance > 0.0 else 0)
 
 
 ## Whether its herds appear at [param hour] (0…24).
