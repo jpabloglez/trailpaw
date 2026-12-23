@@ -787,6 +787,20 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       meeting the player and approaching stay its own; otherwise it goes back to her beyond
       4 m, grazes or rests when she does, or tags along (`FaunaTagAlongState`: a spot 1.4 m at
       her side, trotting when she is far). Without her it lives on alone, still small.
+  - **Drinking at dusk (Phase 22):** `FaunaSpecies.drink_hours` (17.5–19.5 h, around the 18 h
+    sunset, for every grazer and the wolf; not the fennec). At the director's 4 Hz check,
+    `plan_drinks()` lets at most one herd a check, once a game day, look for water:
+    `find_shore()` casts rays on 5 rings × 12 directions within 70 m of the herd's centre
+    (water ≥ 0.15 m deep under `GameState.water_level`), then walks 1.5 m steps towards it to
+    the last dry, gentle ground. With water near, `FaunaHerd.start_drinking()` keeps the shore,
+    the way into the water and where the herd was, absolute (origin shifts do not move them).
+    - `FaunaBrain` passes its choice through `FaunaDecision.thirst_choice()`: a calm choice
+      (wander, graze, rest, tag along) becomes `Drink` while the herd wants it to drink.
+    - `FaunaDrinkState`: walks to its own spot (`drink_spot()`: along the shore, 1.8 m apart,
+      0.5 m back), or drinks where it stands when blocked; faces the water and plays the
+      species' `drink` action for 8–14 s, then `drank()`. Fleeing interrupts it; it comes back.
+    - The trip ends when all have drunk or after 45 game minutes; then `wander_centre()` is
+      where the herd was (`return_point()`) until its centre is back within half the leash.
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip

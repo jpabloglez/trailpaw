@@ -110,8 +110,13 @@ func _exit_tree() -> void:
 		herd.remove(self)
 
 
-## Where it wanders around: its herd's centre when it has company, else its home.
+## Where it wanders around: where its herd heads back to after drinking, else the herd's
+## centre when it has company, else its home.
 func wander_centre() -> Vector3:
+	if herd != null:
+		var back := herd.return_point()
+		if back != Vector3.INF:
+			return back
 	if herd != null and herd.size() > 1:
 		var centre := herd.centroid()
 		if centre != Vector3.INF:

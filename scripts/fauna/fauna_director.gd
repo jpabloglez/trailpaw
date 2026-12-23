@@ -5,7 +5,9 @@ extends Node3D
 ## next to the player), and leave when their chunk stops being full detail or they fall beyond
 ## [member FaunaSettings.despawn_distance]. At most [member FaunaSettings.max_agents] live at once,
 ## and a herd spawns whole or not at all (as one [FaunaHerd], so it stays together). Young
-## (Phase 22) spawn by their mother and are left out when she could not appear.
+## (Phase 22) spawn by their mother and are left out when she could not appear. At their
+## drinking hours ([member FaunaSpecies.drink_hours]: dusk), a herd looks once a day for water
+## near it ([method find_shore]) and, when there is some, goes to drink.
 ##
 ## AI LOD by distance to the player: full rate within [member FaunaSettings.full_radius], a
 ## slower brain, movement every [member FaunaSettings.mid_stride] ticks and no ground alignment up
@@ -14,7 +16,8 @@ extends Node3D
 ## [br][br]
 ## Budget: herds are queued and started ≤ [member FaunaSettings.spawns_per_frame] per frame
 ## (≈ 1 ms each: a model instance and an animation tree over a shared clip library, after
-## [method warm_up]); LOD and despawn checks run at 4 Hz over ≤ 10 agents. The AI itself costs
+## [method warm_up]); LOD and despawn checks run at 4 Hz over ≤ 10 agents, and at most one
+## look for water per check (≤ rings × directions + radius / step rays). The AI itself costs
 ## ≈ 0.65 ms/frame for 10 animals at full rate (measured, WSL).
 
 ## LOD tiers.
@@ -140,6 +143,68 @@ func update_agents() -> void:
 			_despawn(agent)
 			continue
 		set_tier(agent, tier_for(distance))
+	plan_drinks()
+
+
+## Sends a herd whose drinking hours have come, and that has not looked today, to water near
+## it, if any (one herd per call). Returns the herd sent, or null.
+func plan_drinks() -> FaunaHerd:
+	var hour := GameState.time_of_day() / 60.0
+	var day := floori(GameState.game_minutes / GameState.DAY_MINUTES)
+	for agent in _agents:
+		var herd := agent.herd
+		if (
+			herd == null
+			or herd.drink_day == day
+			or herd.is_drinking()
+			or not agent.fauna.drinks_at(hour)
+		):
+			continue
+		herd.drink_day = day  # one look a day, water or not
+		var centre := herd.centroid()
+		var shore := find_shore(centre) if centre != Vector3.INF else []
+		if shore.is_empty():
+			continue
+		herd.start_drinking(shore[0], shore[1], settings.shore_spacing, settings.drink_give_up)
+		return herd
+	return null
+
+
+## The shore of the nearest water round [param from] (local) within
+## [member FaunaSettings.drink_search_radius]: [code][shore: Vector3, toward: Vector3][/code],
+## the last dry ground on the way there and the way into the water; empty when none is near.
+func find_shore(from: Vector3) -> Array:
+	if is_inf(GameState.water_level) or not is_inside_tree():
+		return []
+	var water := Vector3.INF
+	for ring in range(1, settings.drink_rings + 1):
+		var distance := settings.drink_search_radius * ring / settings.drink_rings
+		for d in settings.drink_directions:
+			var angle := TAU * d / settings.drink_directions
+			var point := from + Vector3(cos(angle), 0.0, sin(angle)) * distance
+			if _is_water(point):
+				water = point
+				break
+		if water != Vector3.INF:
+			break
+	if water == Vector3.INF:
+		return []
+	var toward := Vector3(water.x - from.x, 0.0, water.z - from.z)
+	var length := toward.length()
+	toward /= length
+	var shore := Vector3.INF
+	var walked := 0.0
+	while walked < length:
+		var point := from + toward * walked
+		if _is_water(point):
+			break
+		var ground := _ground_at(point)
+		if ground != Vector3.INF:
+			shore = ground
+		walked += settings.shore_step
+	if shore == Vector3.INF:
+		return []
+	return [shore, toward]
 
 
 ## LOD tier for an animal [param distance] metres from the player.
@@ -237,6 +302,7 @@ func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent
 	var agent := agent_scene.instantiate() as FaunaAgent
 	agent.fauna = species
 	agent.decision_seed = spawn[2]
+	(agent.get_node("StateMachine/Drink") as FaunaDrinkState).drink_seconds = settings.drink_seconds
 	if mother != null:
 		agent.young = true
 		agent.mother = mother
@@ -252,6 +318,17 @@ func _despawn(agent: FaunaAgent) -> void:
 	_agents.erase(agent)
 	_agent_chunk.erase(agent)
 	agent.queue_free()
+
+
+# Whether there is water at least [member FaunaSettings.drink_min_depth] deep at [param local].
+func _is_water(local: Vector3) -> bool:
+	_ray.from = Vector3(local.x, GameState.water_level + 40.0, local.z)
+	_ray.to = Vector3(local.x, GameState.water_level - 40.0, local.z)
+	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
+	return (
+		not hit.is_empty()
+		and GameState.water_level - (hit.position as Vector3).y >= settings.drink_min_depth
+	)
 
 
 ## Dry, gentle ground under [param local] (INF when unsuitable or not loaded).

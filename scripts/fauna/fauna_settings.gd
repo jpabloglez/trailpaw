@@ -32,6 +32,22 @@ extends Resource
 @export_range(0.0, 100.0, 0.5, "suffix:m") var alarm_radius: float = 15.0
 ## …for at least this long (s).
 @export_range(0.0, 30.0, 0.1, "suffix:s") var alarm_seconds: float = 3.0
+@export_group("Drinking")
+## At their drinking hours, a herd looks for water this far round its centre (m)…
+@export_range(5.0, 300.0, 1.0, "suffix:m") var drink_search_radius: float = 70.0
+## …on this many rings of this many directions (one search a herd a day).
+@export_range(1, 16) var drink_rings: int = 5
+@export_range(4, 32) var drink_directions: int = 12
+## Water shallower than this is not worth the walk (m).
+@export_range(0.0, 2.0, 0.05, "suffix:m") var drink_min_depth: float = 0.15
+## Steps (m) walked from the herd towards the water to find the shore.
+@export_range(0.5, 10.0, 0.5, "suffix:m") var shore_step: float = 1.5
+## Animals line up along the shore this far apart (m).
+@export_range(0.5, 10.0, 0.1, "suffix:m") var shore_spacing: float = 1.8
+## Each drinks for this long (s), uniform in [x, y].
+@export var drink_seconds: Vector2 = Vector2(8.0, 14.0)
+## A herd gives up a trip to the water after this many game minutes.
+@export_range(1.0, 600.0, 1.0, "suffix:min") var drink_give_up: float = 45.0
 
 
 ## Returns human-readable problems with the data; empty when valid.

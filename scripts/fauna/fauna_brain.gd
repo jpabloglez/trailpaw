@@ -72,6 +72,8 @@ func tick(elapsed: float) -> void:
 			mother.state_machine.current_state_name(),
 			agent.horizontal_distance_to(mother.global_position)
 		)
+	if agent.herd != null:
+		next = FaunaDecision.thirst_choice(next, agent.herd.wants_drink(agent))
 	if next == FaunaDecision.FLEE and current != FaunaDecision.FLEE and agent.herd != null:
 		agent.herd.alarm(agent)
 	if next != current:

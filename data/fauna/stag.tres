@@ -13,3 +13,4 @@ temperament = 0
 profile = ExtResource("3_profile")
 herd_size = Vector2i(1, 1)
 wander_radius = 20.0
+drink_hours = Vector2(17.5, 19.5)
