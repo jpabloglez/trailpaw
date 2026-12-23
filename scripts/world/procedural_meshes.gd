@@ -83,6 +83,21 @@ static func lodge() -> ArrayMesh:
 	return turned_ellipsoids(sticks, 6, 3)
 
 
+## A kingfisher's perch (Phase 22): a bare branch, its top at the origin
+## ([constant CritterCore.PERCH_HEIGHT] above the water) and its foot 2.1 m below, with a side
+## twig to sit on. No material.
+static func perch() -> ArrayMesh:
+	var bark := Color(0.4, 0.32, 0.24)
+	var pale := Color(0.55, 0.46, 0.36)
+	return ellipsoids(
+		[
+			[Vector3(0, -1.0, 0), Vector3(0.05, 1.12, 0.05), bark],
+			[Vector3(0.12, -0.02, 0), Vector3(0.3, 0.022, 0.022), pale],
+			[Vector3(-0.1, -0.45, 0.05), Vector3(0.16, 0.018, 0.02), bark],
+		]
+	)
+
+
 ## A stick carried in a beaver's teeth (Phase 19): ≈ 0.7 m long along X, no material.
 static func stick() -> ArrayMesh:
 	return turned_ellipsoids(
@@ -185,6 +200,33 @@ static func critter(shape: StringName) -> ArrayMesh:
 			return _heron()
 		&"owl":
 			return _owl()
+		&"kingfisher":
+			return _kingfisher()
+		&"turtle":  # a pond turtle ≈ 30 cm long: a domed dark shell, yellow stripes on its neck
+			var shell := Color(0.25, 0.28, 0.16)
+			var ridge := Color(0.36, 0.38, 0.2)
+			var rim := Color(0.62, 0.52, 0.24)
+			var skin := Color(0.3, 0.36, 0.2)
+			var stripe := Color(0.85, 0.72, 0.25)
+			var eye := Color(0.05, 0.04, 0.03)
+			return ellipsoids(
+				[
+					[Vector3(0, 0.05, 0.0), Vector3(0.115, 0.022, 0.15), rim],
+					[Vector3(0, 0.065, 0.0), Vector3(0.105, 0.062, 0.138), shell],
+					[Vector3(0, 0.09, 0.0), Vector3(0.05, 0.045, 0.1), ridge],
+					[Vector3(0, 0.075, -0.155), Vector3(0.026, 0.024, 0.05), skin],  # the neck, up
+					[Vector3(0, 0.095, -0.2), Vector3(0.028, 0.025, 0.036), skin],
+					[Vector3(-0.022, 0.085, -0.18), Vector3(0.009, 0.008, 0.04), stripe],
+					[Vector3(0.022, 0.085, -0.18), Vector3(0.009, 0.008, 0.04), stripe],
+					[Vector3(-0.02, 0.108, -0.218), Vector3(0.007, 0.007, 0.007), eye],
+					[Vector3(0.02, 0.108, -0.218), Vector3(0.007, 0.007, 0.007), eye],
+					[Vector3(-0.11, 0.02, -0.09), Vector3(0.045, 0.016, 0.026), skin],
+					[Vector3(0.11, 0.02, -0.09), Vector3(0.045, 0.016, 0.026), skin],
+					[Vector3(-0.1, 0.02, 0.1), Vector3(0.04, 0.016, 0.03), skin],
+					[Vector3(0.1, 0.02, 0.1), Vector3(0.04, 0.016, 0.03), skin],
+					[Vector3(0, 0.03, 0.17), Vector3(0.01, 0.01, 0.035), skin],
+				]
+			)
 		&"chicken":
 			var white := Color(0.95, 0.93, 0.88)
 			var red := Color(0.85, 0.15, 0.12)
@@ -554,6 +596,57 @@ static func _owl() -> ArrayMesh:
 			Vector3(0.06 * side, 0.22, -0.05),
 			Vector3(0.4 * side, 0.2, 0.06),
 			Vector3(0.06 * side, 0.22, 0.09),
+		]:
+			tool.set_uv(Vector2(absf(corner.x) * side, 0.0))
+			tool.add_vertex(corner)
+	tool.generate_normals()
+	return tool.commit()
+
+
+# A kingfisher ≈ 20 cm tall, facing −Z, perching on its origin: a blue back and crown, an orange
+# breast, a white throat and a long dagger of a bill. Its wings carry their distance from the body
+# in UV.x like the owl's.
+static func _kingfisher() -> ArrayMesh:
+	var blue := Color(0.05, 0.45, 0.68)
+	var bright := Color(0.2, 0.72, 0.88)
+	var orange := Color(0.9, 0.45, 0.13)
+	var white := Color(0.95, 0.93, 0.88)
+	var dark := Color(0.06, 0.05, 0.06)
+	var parts := [
+		[Vector3(0, 0.08, 0.005), Vector3(0.042, 0.06, 0.048), blue],
+		[Vector3(0, 0.07, -0.014), Vector3(0.037, 0.052, 0.042), orange],
+		[Vector3(0, 0.09, 0.035), Vector3(0.015, 0.05, 0.022), bright],  # down its back
+		[Vector3(0, 0.03, 0.06), Vector3(0.018, 0.012, 0.03), blue],  # a stub of a tail
+		[Vector3(0, 0.155, -0.012), Vector3(0.042, 0.036, 0.046), blue],
+		[Vector3(0, 0.135, -0.035), Vector3(0.024, 0.016, 0.022), white],
+		[Vector3(-0.034, 0.148, -0.018), Vector3(0.014, 0.012, 0.022), orange],
+		[Vector3(0.034, 0.148, -0.018), Vector3(0.014, 0.012, 0.022), orange],
+		[Vector3(-0.03, 0.163, -0.038), Vector3(0.008, 0.008, 0.008), dark],
+		[Vector3(0.03, 0.163, -0.038), Vector3(0.008, 0.008, 0.008), dark],
+		[Vector3(0, 0.15, -0.09), Vector3(0.008, 0.009, 0.048), dark],  # the bill
+		[Vector3(0, 0.012, -0.012), Vector3(0.018, 0.012, 0.016), Color(0.85, 0.3, 0.15)],
+	]
+	var sphere := SphereMesh.new()
+	sphere.radial_segments = 7
+	sphere.rings = 5
+	var source := sphere.get_mesh_arrays()
+	var unit_vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
+	var unit_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_uv(Vector2.ZERO)
+	for part: Array in parts:
+		tool.set_color(part[2])
+		for index in unit_indices:
+			tool.add_vertex(
+				(part[0] as Vector3) + unit_vertices[index] * 2.0 * (part[1] as Vector3)
+			)
+	tool.set_color(Color(0.06, 0.4, 0.6))
+	for side: float in [-1.0, 1.0]:
+		for corner: Vector3 in [
+			Vector3(0.03 * side, 0.11, -0.04),
+			Vector3(0.18 * side, 0.11, 0.04),
+			Vector3(0.03 * side, 0.11, 0.07),
 		]:
 			tool.set_uv(Vector2(absf(corner.x) * side, 0.0))
 			tool.add_vertex(corner)

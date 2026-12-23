@@ -24,7 +24,11 @@ extends Resource
 ## fox from [member keep_distance] instead of fleeing; startled, it dives) or
 ## [code]&"beaver"[/code] (Phase 19: lives at its group's lodge, swims to the shore within
 ## [member home_radius], gnaws, carries a stick back and goes into the lodge; startled, it
-## slaps its tail on the water and dives).
+## slaps its tail on the water and dives) or [code]&"fisher"[/code] (Phase 22, a kingfisher:
+## watches from a perch in the shallows ([member wade_depth] deep), plunges into water at least
+## [member min_depth] deep within [member graze_hop] x metres, stays under for
+## [member dive_seconds] and flies back; scared, it flies to its other perch, about
+## [member flee_hop] x metres away).
 @export var behaviour: StringName = &"hopper"
 ## Amphibians live on ground up to this high above the water (m).
 @export_range(0.0, 5.0, 0.05, "suffix:m") var bank_height: float = 0.8
