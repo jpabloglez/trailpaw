@@ -449,7 +449,7 @@ Most biomes already have animals of their own (B1 in
 make them feel like they live there. One PR per task, in this order.
 
 - [x] Young with their mothers: some herds bring 1–2 young, smaller, at their mother's side.
-- [ ] Drinking at dusk: herds near water walk to the shore, drink and go back.
+- [x] Drinking at dusk: herds near water walk to the shore, drink and go back.
 - [ ] Day and night: daytime herds sleep at night, closer together; running wakes them.
 - [ ] (Optional) Gaps: a procedural critter for the thinnest biomes (wetland turtles, a
       kingfisher).

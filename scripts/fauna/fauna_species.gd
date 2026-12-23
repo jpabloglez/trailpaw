@@ -26,6 +26,8 @@ enum Temperament { SHY, CURIOUS, FRIENDLY, CALM }
 @export var hours: Vector2 = Vector2.ZERO
 ## Seconds a friendly animal follows after playing.
 @export_range(0.0, 600.0, 1.0, "suffix:s") var follow_seconds: float = 75.0
+## Hours its herds go to drink when water is near (from, to; Phase 22: dusk). Zero: never.
+@export var drink_hours: Vector2 = Vector2.ZERO
 
 @export_group("Young")
 ## Chance a herd brings young along (Phase 22); 0 for none.
@@ -103,8 +105,15 @@ func largest_herd() -> int:
 
 ## Whether its herds appear at [param hour] (0…24).
 func is_out(hour: float) -> bool:
-	if hours == Vector2.ZERO:
-		return true
-	if hours.x <= hours.y:
-		return hour >= hours.x and hour < hours.y
-	return hour >= hours.x or hour < hours.y
+	return hours == Vector2.ZERO or _within(hours, hour)
+
+
+## Whether its herds go to drink at [param hour] (0…24).
+func drinks_at(hour: float) -> bool:
+	return drink_hours != Vector2.ZERO and _within(drink_hours, hour)
+
+
+static func _within(window: Vector2, hour: float) -> bool:
+	if window.x <= window.y:
+		return hour >= window.x and hour < window.y
+	return hour >= window.x or hour < window.y

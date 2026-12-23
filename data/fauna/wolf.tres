@@ -16,3 +16,4 @@ wander_radius = 24.0
 young_chance = 0.3
 young_count = Vector2i(2, 3)
 young_scale = 0.5
+drink_hours = Vector2(17.5, 19.5)

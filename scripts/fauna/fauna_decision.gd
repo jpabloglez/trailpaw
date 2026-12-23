@@ -4,7 +4,8 @@ extends RefCounted
 ## the animal perceives and its [FaunaProfile], returns the behaviour to be in. An unfinished
 ## moment with the player (social, play, follow) comes first, then threats, then an ongoing or
 ## new approach, then idle time (wander / graze / rest by weight). Young (Phase 22) then keep
-## to their mother instead of idling on their own ([method young_choice]).
+## to their mother instead of idling on their own ([method young_choice]), and a herd on a trip
+## to the water goes to drink ([method thirst_choice]).
 
 const WANDER: StringName = &"Wander"
 const GRAZE: StringName = &"Graze"
@@ -15,6 +16,9 @@ const FOLLOW: StringName = &"Follow"
 const SOCIAL: StringName = &"Social"
 const PLAY: StringName = &"Play"
 const TAG_ALONG: StringName = &"TagAlong"
+const DRINK: StringName = &"Drink"
+## Calm choices a trip to the water replaces.
+const CALM_CHOICES: Array[StringName] = [WANDER, GRAZE, REST, TAG_ALONG]
 ## A young one farther than this from its mother goes back to her (m).
 const YOUNG_STRAY: float = 4.0
 ## What a young one does whatever its mother does (moments, threats, curiosity).
@@ -78,3 +82,9 @@ static func young_choice(next: StringName, mother_state: StringName, distance: f
 	if mother_state == REST or mother_state == GRAZE:
 		return mother_state
 	return TAG_ALONG
+
+
+## [param next], or [constant DRINK] when the animal [param wants] to drink (its herd is on a
+## trip to the water) and [param next] is only a calm way to pass the time.
+static func thirst_choice(next: StringName, wants: bool) -> StringName:
+	return DRINK if wants and next in CALM_CHOICES else next
