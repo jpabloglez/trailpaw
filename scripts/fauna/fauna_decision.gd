@@ -3,7 +3,8 @@ extends RefCounted
 ## Pure behaviour choice for fauna: given the current behaviour, whether it has finished, what
 ## the animal perceives and its [FaunaProfile], returns the behaviour to be in. An unfinished
 ## moment with the player (social, play, follow) comes first, then threats, then an ongoing or
-## new approach, then idle time (wander / graze / rest by weight).
+## new approach, then idle time (wander / graze / rest by weight). Young (Phase 22) then keep
+## to their mother instead of idling on their own ([method young_choice]).
 
 const WANDER: StringName = &"Wander"
 const GRAZE: StringName = &"Graze"
@@ -13,6 +14,11 @@ const APPROACH: StringName = &"Approach"
 const FOLLOW: StringName = &"Follow"
 const SOCIAL: StringName = &"Social"
 const PLAY: StringName = &"Play"
+const TAG_ALONG: StringName = &"TagAlong"
+## A young one farther than this from its mother goes back to her (m).
+const YOUNG_STRAY: float = 4.0
+## What a young one does whatever its mother does (moments, threats, curiosity).
+const OWN_CHOICES: Array[StringName] = [FLEE, SOCIAL, PLAY, FOLLOW, APPROACH]
 
 
 ## Next behaviour. [param roll] and [param approach_roll] are uniform randoms in [0, 1).
@@ -59,3 +65,16 @@ static func idle_choice(profile: FaunaProfile, roll: float) -> StringName:
 	if r < w.x + w.y:
 		return GRAZE
 	return REST
+
+
+## What a young one does instead of [param next] ([method decide]'s choice): flees, meets the
+## player or comes closer by itself; otherwise it goes back to its mother when farther than
+## [constant YOUNG_STRAY], or grazes or rests when she does, or tags along at her side.
+static func young_choice(next: StringName, mother_state: StringName, distance: float) -> StringName:
+	if next in OWN_CHOICES:
+		return next
+	if distance > YOUNG_STRAY:
+		return TAG_ALONG
+	if mother_state == REST or mother_state == GRAZE:
+		return mother_state
+	return TAG_ALONG

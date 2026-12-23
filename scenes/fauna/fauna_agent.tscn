@@ -17,6 +17,7 @@
 
 [ext_resource type="Script" path="res://scripts/fauna/states/social_state.gd" id="14_social"]
 [ext_resource type="Script" path="res://scripts/fauna/states/play_state.gd" id="15_play"]
+[ext_resource type="Script" path="res://scripts/fauna/states/tag_along_state.gd" id="18_tag"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="16_inter"]
 
 [ext_resource type="Script" path="res://scripts/audio/animal_voice.gd" id="17_voice"]
@@ -78,6 +79,10 @@ movement = NodePath("../../MovementComponent")
 
 [node name="Play" type="Node" parent="StateMachine" node_paths=PackedStringArray("movement")]
 script = ExtResource("15_play")
+movement = NodePath("../../MovementComponent")
+
+[node name="TagAlong" type="Node" parent="StateMachine" node_paths=PackedStringArray("movement")]
+script = ExtResource("18_tag")
 movement = NodePath("../../MovementComponent")
 
 [node name="Model" type="Node3D" parent="."]

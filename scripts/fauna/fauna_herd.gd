@@ -2,7 +2,8 @@ class_name FaunaHerd
 extends RefCounted
 ## The animals that spawned together and live as a group: they wander around the group's
 ## current centre (not each around its own spawn point), drift back when they stray beyond the
-## leash, and when one of them flees the others close by flee with it.
+## leash, and when one of them flees the others close by flee with it. Members keep the slot
+## they were planned in ([FaunaPlan]), so the young find their mothers.
 ## [br][br]
 ## Budget: a pass over ≤ 5 members per call.
 
@@ -15,11 +16,21 @@ var alarm_radius: float = 15.0
 ## …for this long (s).
 var alarm_seconds: float = 3.0
 
+var _slots: Dictionary[int, FaunaAgent] = {}
 
-## Adds [param agent] (it keeps a reference to this herd).
-func add(agent: FaunaAgent) -> void:
+
+## Adds [param agent] (it keeps a reference to this herd), in planned [param slot] if given.
+func add(agent: FaunaAgent, slot: int = -1) -> void:
 	members.append(agent)
 	agent.herd = self
+	if slot >= 0:
+		_slots[slot] = agent
+
+
+## The member that spawned in [param slot], or null (never spawned, or gone).
+func member_at(slot: int) -> FaunaAgent:
+	var found: FaunaAgent = _slots.get(slot)
+	return found if is_instance_valid(found) and members.has(found) else null
 
 
 ## Removes [param agent] (when it leaves the world).

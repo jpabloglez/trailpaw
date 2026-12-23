@@ -6,6 +6,9 @@ extends AudioStreamPlayer3D
 ## [br][br]
 ## Budget: one timer countdown per frame.
 
+## Young call this much higher (Phase 22).
+const YOUNG_PITCH: float = 1.35
+
 ## Whether idle calls may play (full-detail animals only).
 var enabled: bool = true
 
@@ -47,7 +50,7 @@ func _process(delta: float) -> void:
 func call_now() -> void:
 	if stream == null:
 		return
-	pitch_scale = _rng.randf_range(0.92, 1.08)
+	pitch_scale = _rng.randf_range(0.92, 1.08) * (YOUNG_PITCH if _agent.young else 1.0)
 	play()
 
 

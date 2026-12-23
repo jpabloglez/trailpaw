@@ -16,3 +16,6 @@ herd_size = Vector2i(1, 3)
 wander_radius = 12.0
 voice = ExtResource("4_voice")
 call_interval = Vector2(40, 90)
+young_chance = 0.35
+young_count = Vector2i(1, 1)
+young_scale = 0.6

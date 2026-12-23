@@ -50,6 +50,11 @@ const BUSY: Array[StringName] = [&"Flee", &"Follow", &"Play"]
 var home: Vector3 = Vector3.ZERO
 ## The group it lives with (null for a loner, e.g. in tests).
 var herd: FaunaHerd
+## Whether it is young (Phase 22): smaller ([member FaunaSpecies.young_scale]) and keeping to
+## [member mother]. Set before entering the tree.
+var young: bool = false
+## The adult a young one keeps to (null for adults, or once she has gone).
+var mother: FaunaAgent
 ## Random numbers for this agent's decisions (seeded with [member decision_seed]).
 var rng := RandomNumberGenerator.new()
 
@@ -92,6 +97,8 @@ func _ready() -> void:
 	_stride_count = decision_seed % 10  # stagger
 	EventBus.origin_shifted.connect(_on_origin_shifted)
 	_fit_capsule(movement.species)
+	if young:
+		model_root.scale = Vector3.ONE * size_scale()
 	if social != null:
 		_setup_social()
 	if Animal.spawn_species_model(movement.species, model_root):
@@ -110,6 +117,18 @@ func wander_centre() -> Vector3:
 		if centre != Vector3.INF:
 			return centre
 	return home
+
+
+## Its size next to an adult of its species (1 for adults).
+func size_scale() -> float:
+	return fauna.young_scale if young and fauna != null else 1.0
+
+
+## Its mother while she is still around, else null.
+func mother_here() -> FaunaAgent:
+	if mother != null and is_instance_valid(mother) and mother.is_inside_tree():
+		return mother
+	return null
 
 
 ## Whether it has strayed beyond its herd's leash.
@@ -170,10 +189,11 @@ func _fit_capsule(animal: AnimalSpecies) -> void:
 		return
 	var holder := get_node("CollisionShape3D") as CollisionShape3D
 	var capsule := (holder.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
-	capsule.radius = animal.body_radius
-	capsule.height = animal.body_length
+	var s := size_scale()
+	capsule.radius = animal.body_radius * s
+	capsule.height = maxf(animal.body_length * s, capsule.radius * 2.0)
 	holder.shape = capsule
-	holder.position.y = animal.body_radius
+	holder.position.y = capsule.radius
 
 
 ## Greeting ([constant GREET]) or, after one, playing ([constant PLAY]): what the player can do
