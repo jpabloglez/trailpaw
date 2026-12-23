@@ -111,6 +111,11 @@ func play_action(action: StringName) -> void:
 		_travel(action)
 
 
+## Settles into the resting pose until the gameplay state changes.
+func rest() -> void:
+	_travel(&"rest")
+
+
 ## Paw contacts of [param clip]: [[time, paw], …] sorted by time (empty if unknown).
 func contacts_for(clip: String) -> Array:
 	return _contacts.get(clip, [])

@@ -28,6 +28,11 @@ enum Temperament { SHY, CURIOUS, FRIENDLY, CALM }
 @export_range(0.0, 600.0, 1.0, "suffix:s") var follow_seconds: float = 75.0
 ## Hours its herds go to drink when water is near (from, to; Phase 22: dusk). Zero: never.
 @export var drink_hours: Vector2 = Vector2.ZERO
+## Hours it sleeps (from, to; Phase 22: the night, or the day for the fennec). Zero: never.
+@export var sleep_hours: Vector2 = Vector2.ZERO
+## How far an adult's model sinks when it lies down to sleep (m): there are no lying clips, so
+## its legs go into the ground, as if folded under it.
+@export_range(0.0, 3.0, 0.01, "suffix:m") var sleep_sink: float = 0.0
 
 @export_group("Young")
 ## Chance a herd brings young along (Phase 22); 0 for none.
@@ -111,6 +116,11 @@ func is_out(hour: float) -> bool:
 ## Whether its herds go to drink at [param hour] (0…24).
 func drinks_at(hour: float) -> bool:
 	return drink_hours != Vector2.ZERO and _within(drink_hours, hour)
+
+
+## Whether it sleeps at [param hour] (0…24).
+func sleeps_at(hour: float) -> bool:
+	return sleep_hours != Vector2.ZERO and _within(sleep_hours, hour)
 
 
 static func _within(window: Vector2, hour: float) -> bool:

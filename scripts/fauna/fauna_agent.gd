@@ -34,6 +34,10 @@ const GREET: InteractionDefinition = preload("res://data/interactions/greet.tres
 const PLAY: InteractionDefinition = preload("res://data/interactions/play.tres")
 ## Behaviours during which the animal cannot be greeted.
 const BUSY: Array[StringName] = [&"Flee", &"Follow", &"Play"]
+## Animals go to sleep and get up within this many game minutes of their species' hours.
+const SLEEP_STAGGER: int = 20
+## Seconds lying down or getting up takes.
+const LIE_SECONDS: float = 0.8
 
 ## Wild species (animal, temperament, profile). Set before entering the tree; it provides
 ## [member species], the brain's profile and the wander radius.
@@ -64,6 +68,8 @@ var _stride_delta: float = 0.0
 var _greet: InteractionDefinition
 var _play: InteractionDefinition
 var _greet_cooldown: float = 0.0
+var _awake_until: float = -INF  # game minutes
+var _lie_tween: Tween
 
 @onready var movement: MovementComponent = %MovementComponent
 @onready var state_machine: StateMachine = %StateMachine
@@ -134,6 +140,44 @@ func mother_here() -> FaunaAgent:
 	if mother != null and is_instance_valid(mother) and mother.is_inside_tree():
 		return mother
 	return null
+
+
+## Whether it wants to sleep now: its species' hours (each animal a little earlier or later)
+## and nothing woke it lately.
+func sleepy() -> bool:
+	if fauna == null or GameState.game_minutes < _awake_until:
+		return false
+	var early := decision_seed % (2 * SLEEP_STAGGER + 1) - SLEEP_STAGGER
+	return fauna.sleeps_at(fposmod((GameState.time_of_day() + early) / 60.0, 24.0))
+
+
+## Whether it is asleep (or on its way to bed).
+func is_asleep() -> bool:
+	return state_machine != null and state_machine.current_state_name() == FaunaDecision.SLEEP
+
+
+## Something woke it: it and its herd stay up for a while ([member FaunaProfile.awake_minutes]).
+func rouse() -> void:
+	stay_awake(brain.profile.awake_minutes)
+	if herd != null:
+		herd.rouse(brain.profile.awake_minutes)
+
+
+## No sleep for [param minutes] game minutes.
+func stay_awake(minutes: float) -> void:
+	_awake_until = maxf(_awake_until, GameState.game_minutes + minutes)
+
+
+## Lies down (the model sinks by [member FaunaSpecies.sleep_sink], its legs out of sight) or
+## gets up.
+func lie(down: bool) -> void:
+	if fauna == null or not is_inside_tree():
+		return
+	if _lie_tween != null:
+		_lie_tween.kill()
+	var depth := fauna.sleep_sink * size_scale() if down else 0.0
+	_lie_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_lie_tween.tween_property(model_root, ^"position:y", -depth, LIE_SECONDS)
 
 
 ## Whether it has strayed beyond its herd's leash.

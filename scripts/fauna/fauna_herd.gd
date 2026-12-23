@@ -10,6 +10,9 @@ extends RefCounted
 ## to where it was ([method return_point]). Points are kept absolute, so origin shifts do not
 ## move them.
 ## [br][br]
+## Asleep (Phase 22), members lie in a huddle round where the centre was when the first of them
+## went to bed ([method bed_spot]), the young by their mothers.
+## [br][br]
 ## Budget: a pass over ≤ 5 members per call.
 
 ## Members still alive.
@@ -31,6 +34,8 @@ var _back: Vector3 = Vector3.INF  # absolute, where the herd heads back to
 var _until: float = 0.0  # game minutes the trip gives up at
 var _spacing: float = 1.8
 var _drank: Dictionary[FaunaAgent, bool] = {}
+var _bed: Vector3 = Vector3.INF  # absolute, the middle of the huddle
+var _sleepers: Dictionary[FaunaAgent, bool] = {}
 
 
 ## Adds [param agent] (it keeps a reference to this herd), in planned [param slot] if given.
@@ -50,6 +55,7 @@ func member_at(slot: int) -> FaunaAgent:
 ## Removes [param agent] (when it leaves the world).
 func remove(agent: FaunaAgent) -> void:
 	members.erase(agent)
+	_sleepers.erase(agent)
 
 
 ## Live members.
@@ -145,3 +151,37 @@ func return_point() -> Vector3:
 		_back = Vector3.INF
 		return Vector3.INF
 	return point
+
+
+## [param agent] goes to bed; the first to go chooses the place: the herd's centre now.
+func go_to_bed(agent: FaunaAgent) -> void:
+	if _sleepers.is_empty():
+		var centre := centroid()
+		_bed = GameState.absolute_position(
+			centre if centre != Vector3.INF else agent.global_position
+		)
+	_sleepers[agent] = true
+
+
+## [param agent] got up.
+func leave_bed(agent: FaunaAgent) -> void:
+	_sleepers.erase(agent)
+
+
+## Where [param agent] sleeps (local): its own place in the huddle, places [param gap] metres
+## apart or so; a young one's is half that from its mother's.
+func bed_spot(agent: FaunaAgent, gap: float) -> Vector3:
+	var slot := maxi(0, members.find(agent))
+	var angle := slot * 2.4  # the golden angle: an even spread whatever the number
+	var out := Vector3(cos(angle), 0.0, sin(angle))
+	var mother := agent.mother_here()
+	if mother != null and members.has(mother):
+		return bed_spot(mother, gap) + out * gap * 0.5
+	return GameState.local_position(_bed) + out * gap * 0.7 * sqrt(slot)
+
+
+## Everybody up, for [param minutes] game minutes.
+func rouse(minutes: float) -> void:
+	for member in members:
+		if is_instance_valid(member):
+			member.stay_awake(minutes)

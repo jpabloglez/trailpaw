@@ -17,3 +17,5 @@ young_chance = 0.35
 young_count = Vector2i(1, 1)
 young_scale = 0.6
 drink_hours = Vector2(17.5, 19.5)
+sleep_hours = Vector2(21, 5.5)
+sleep_sink = 0.72

@@ -31,6 +31,7 @@ var separation: Vector3 = Vector3.ZERO
 
 var _since: float = 0.0
 var _previous_distance: float = INF
+var _previous_player: Vector3 = Vector3.INF  # absolute, so origin shifts are not speed
 var _neighbours := PackedVector3Array()
 var _alarm_left: float = 0.0
 
@@ -72,10 +73,17 @@ func tick(elapsed: float) -> void:
 			mother.state_machine.current_state_name(),
 			agent.horizontal_distance_to(mother.global_position)
 		)
-	if agent.herd != null:
-		next = FaunaDecision.thirst_choice(next, agent.herd.wants_drink(agent))
-	if next == FaunaDecision.FLEE and current != FaunaDecision.FLEE and agent.herd != null:
-		agent.herd.alarm(agent)
+	var thirsty := agent.herd != null and agent.herd.wants_drink(agent)
+	next = FaunaDecision.thirst_choice(next, thirsty)
+	if not thirsty and _alarm_left <= 0.0 and agent.sleepy():
+		if FaunaDecision.is_woken(perception, profile):
+			agent.rouse()
+		else:
+			next = FaunaDecision.sleep_choice(current, next)
+	if next == FaunaDecision.FLEE and current != FaunaDecision.FLEE:
+		agent.rouse()
+		if agent.herd != null:
+			agent.herd.alarm(agent)
 	if next != current:
 		state_machine.transition_to(next)
 	elif done and state != null:
@@ -98,6 +106,8 @@ func perceive(elapsed: float) -> void:
 	if player == null:
 		perception.player_distance = INF
 		perception.closing_speed = 0.0
+		perception.player_speed = 0.0
+		_previous_player = Vector3.INF
 		perception.to_player = Vector3.ZERO
 		_previous_distance = INF
 		return
@@ -112,6 +122,12 @@ func perceive(elapsed: float) -> void:
 		closing = (_previous_distance - distance) / elapsed
 	perception.closing_speed = closing
 	_previous_distance = distance
+	var at := GameState.absolute_position(player.global_position)
+	perception.player_speed = 0.0
+	if _previous_player != Vector3.INF and elapsed > 0.0:
+		var moved := at - _previous_player
+		perception.player_speed = Vector2(moved.x, moved.z).length() / elapsed
+	_previous_player = at
 
 
 ## Starts following the player for [param seconds] (friendly animals after playing).

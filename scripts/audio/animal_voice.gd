@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	_next_call -= delta
 	if _next_call <= 0.0:
 		_schedule()
-		if enabled:
+		if enabled and not _agent.is_asleep():
 			call_now()
 
 
