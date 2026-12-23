@@ -801,6 +801,18 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       species' `drink` action for 8–14 s, then `drank()`. Fleeing interrupts it; it comes back.
     - The trip ends when all have drunk or after 45 game minutes; then `wander_centre()` is
       where the herd was (`return_point()`) until its centre is back within half the leash.
+  - **Sleep (Phase 22):** `FaunaSpecies.sleep_hours` (21–5.5 h; the fennec by day, 8.5–17 h;
+    the wolf never), each animal up to 20 game minutes earlier or later (`FaunaAgent.sleepy()`).
+    - `FaunaBrain` passes its choice through `FaunaDecision.sleep_choice()`: calm choices and
+      approaches become `Sleep`, and a sleeper does not flee from a quiet player. Drinking,
+      alarms and moments with the player come first.
+    - `FaunaSleepState`: walks to its place in the huddle (`FaunaHerd.bed_spot()`, round where
+      the centre was when the first went to bed, absolute; young half a gap from their mother),
+      then lies down. No model has a lying clip: the resting pose plays and the model sinks by
+      `sleep_sink`, legs into the ground. Sleepers do not call (`AnimalVoice`).
+    - Waking: a player within `FaunaProfile.wake_radius` (12 m) moving faster than `wake_speed`
+      (5 m/s: running, not trotting; `FaunaPerception.player_speed`), or a member fleeing, gets
+      the whole herd up for `awake_minutes` (30 game minutes).
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip

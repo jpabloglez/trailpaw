@@ -33,6 +33,14 @@ extends Resource
 ## Wander steps (targets) before the next idle decision.
 @export_range(1, 10) var wander_steps: int = 2
 
+@export_group("Sleep")
+## A player this close (m)…
+@export_range(0.0, 100.0, 0.5, "suffix:m") var wake_radius: float = 12.0
+## …moving faster than this wakes a sleeping herd (the fox trots at 4 m/s and runs at 7.5).
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var wake_speed: float = 5.0
+## Once woken it stays up this long (game minutes).
+@export_range(0.0, 600.0, 1.0, "suffix:min") var awake_minutes: float = 30.0
+
 @export_group("Following")
 ## Distance it keeps behind the player it follows.
 @export_range(0.5, 20.0, 0.5, "suffix:m") var follow_distance: float = 2.5

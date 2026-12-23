@@ -5,7 +5,8 @@ extends RefCounted
 ## moment with the player (social, play, follow) comes first, then threats, then an ongoing or
 ## new approach, then idle time (wander / graze / rest by weight). Young (Phase 22) then keep
 ## to their mother instead of idling on their own ([method young_choice]), and a herd on a trip
-## to the water goes to drink ([method thirst_choice]).
+## to the water goes to drink ([method thirst_choice]). At its sleeping hours an animal sleeps
+## ([method sleep_choice]) unless a running player wakes it ([method is_woken]).
 
 const WANDER: StringName = &"Wander"
 const GRAZE: StringName = &"Graze"
@@ -17,6 +18,7 @@ const SOCIAL: StringName = &"Social"
 const PLAY: StringName = &"Play"
 const TAG_ALONG: StringName = &"TagAlong"
 const DRINK: StringName = &"Drink"
+const SLEEP: StringName = &"Sleep"
 ## Calm choices a trip to the water replaces.
 const CALM_CHOICES: Array[StringName] = [WANDER, GRAZE, REST, TAG_ALONG]
 ## A young one farther than this from its mother goes back to her (m).
@@ -88,3 +90,22 @@ static func young_choice(next: StringName, mother_state: StringName, distance: f
 ## trip to the water) and [param next] is only a calm way to pass the time.
 static func thirst_choice(next: StringName, wants: bool) -> StringName:
 	return DRINK if wants and next in CALM_CHOICES else next
+
+
+## What a sleepy animal does instead of [param next]: it goes to sleep rather than pass the
+## time or walk over to the player, and one already asleep ([param current]) does not notice a
+## quiet player however close. Moments with the player and an ongoing flight go on.
+static func sleep_choice(current: StringName, next: StringName) -> StringName:
+	if next in CALM_CHOICES or next == APPROACH:
+		return SLEEP
+	if current == SLEEP and next == FLEE:
+		return SLEEP
+	return next
+
+
+## Whether the player perceived is loud enough to wake an animal: near and running.
+static func is_woken(perception: FaunaPerception, profile: FaunaProfile) -> bool:
+	return (
+		perception.player_distance < profile.wake_radius
+		and perception.player_speed > profile.wake_speed
+	)
