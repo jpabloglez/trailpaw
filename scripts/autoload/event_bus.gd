@@ -39,6 +39,14 @@ signal animal_played(species_id: StringName)
 @warning_ignore("unused_signal")
 signal friendship_tier_reached(species_id: StringName, tier: int)
 
+## An animal of species [param species_id] started to travel with the fox (Phase 23).
+@warning_ignore("unused_signal")
+signal companion_joined(species_id: StringName)
+
+## The fox said goodbye to its companion, of species [param species_id] (Phase 23).
+@warning_ignore("unused_signal")
+signal companion_left(species_id: StringName)
+
 ## The weather changed to [param weather] ([code]&"clear"[/code], [code]&"cloudy"[/code],
 ## [code]&"rain"[/code]).
 @warning_ignore("unused_signal")

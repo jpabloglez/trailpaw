@@ -826,6 +826,24 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       approached may (12 m, chance 0.15). `FaunaDirector` keeps one copy per species, gives it to
       each agent (`FaunaAgent.reactions`) and renews it, for animals already out too, on a new
       tier. A herd alarm still makes a friend flee.
+  - **Companion (Phase 23):** `CompanionKeeper` (in `world.tscn`, group `companion_keeper`) looks
+    after the one animal that travels with the fox, from `invite()` to `say_goodbye()`. It takes
+    a grown animal of a friend species over from its herd (its young get another mother; without
+    one it cannot come) and from the director (`FaunaDirector.release()` / `adopt()`), so it
+    outlives its chunk and does not count for the cap. Values in `data/fauna/companion.tres`.
+    - `FaunaSocial` (the agent's `Interactable`) offers one thing at a time: greet, play, invite
+      ("Travel with the deer", open for 30 s) and, while travelling, goodbye. Goodbye must be
+      held (`InteractionDefinition.hold_to_finish`) and has a lower `priority`, so anything
+      else in reach goes first. `Interactor.target_changed` also fires when the same target
+      offers something else.
+    - With `FaunaAgent.companion` set, `FaunaBrain` skips herd, fear and bedtime
+      (`FaunaDecision.companion_choice()`). `FaunaCompanionState` goes at the fox's side (right
+      behind, it would be under the camera), at the fox's own speed plus 0.8 m/s per metre
+      behind, up to 10 m/s (slower species get a `speed_multiplier`), steps aside, waits on the shore while the fox swims and lies down by
+      the resting fox.
+    - Left behind (35 m, or over 9 m for 8 s) with the fox on land, it turns up 10 m away on
+      dry, gentle ground: only when neither place is on screen. Beyond 55 m it is frozen, since
+      the ground there may have no collision.
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip

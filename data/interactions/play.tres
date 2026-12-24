@@ -6,6 +6,6 @@
 script = ExtResource("1_idef")
 id = &"play"
 type = 4
-prompt = "Play"
+prompt = "Play with"
 animation = &"sniff"
 duration = 1.5

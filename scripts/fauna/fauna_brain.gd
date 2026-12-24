@@ -59,6 +59,11 @@ func tick(elapsed: float) -> void:
 	var current := state_machine.current_state_name()
 	var state := state_machine.current_state as FaunaState
 	var done := state == null or state.is_done()
+	if agent.companion:  # with the fox: no herd, no bedtime, no fear
+		var choice := FaunaDecision.companion_choice(current, done)
+		if choice != current:
+			state_machine.transition_to(choice)
+		return
 	var next := FaunaDecision.decide(
 		current, done, perception, profile, agent.rng.randf(), agent.rng.randf()
 	)
@@ -107,6 +112,7 @@ func perceive(elapsed: float) -> void:
 		perception.player_distance = INF
 		perception.closing_speed = 0.0
 		perception.player_speed = 0.0
+		perception.player_state = &""
 		_previous_player = Vector3.INF
 		perception.to_player = Vector3.ZERO
 		_previous_distance = INF
@@ -115,6 +121,10 @@ func perceive(elapsed: float) -> void:
 	offset.y = 0.0
 	var distance := offset.length()
 	perception.player_position = player.global_position
+	var forward := -player.global_basis.z
+	perception.player_forward = Vector3(forward.x, 0.0, forward.z).normalized()
+	var fox := player as Animal
+	perception.player_state = fox.state_machine.current_state_name() if fox != null else &""
 	perception.player_distance = distance
 	perception.to_player = offset / distance if distance > 1e-4 else Vector3.ZERO
 	var closing := 0.0

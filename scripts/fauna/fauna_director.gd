@@ -203,7 +203,7 @@ func find_shore(from: Vector3) -> Array:
 		var point := from + toward * walked
 		if _is_water(point):
 			break
-		var ground := _ground_at(point)
+		var ground := ground_at(point)
 		if ground != Vector3.INF:
 			shore = ground
 		walked += settings.shore_step
@@ -246,6 +246,37 @@ func agents() -> Array[FaunaAgent]:
 ## Herds and herd members still waiting to spawn (tests and tools).
 func pending() -> int:
 	return _queue.size() + _members.size()
+
+
+## Lets go of [param agent]: it no longer leaves with its chunk nor counts for the cap (a
+## companion, Phase 23). It stays in the world as it is.
+func release(agent: FaunaAgent) -> void:
+	_agents.erase(agent)
+	_agent_chunk.erase(agent)
+
+
+## Takes [param agent] (back) as an animal of the chunk it stands in.
+func adopt(agent: FaunaAgent) -> void:
+	if _agents.has(agent):
+		return
+	var at := GameState.absolute_position(agent.global_position) / terrain.chunk_size
+	_agents.append(agent)
+	_agent_chunk[agent] = Vector2i(floori(at.x), floori(at.z))
+
+
+## Dry, gentle ground under [param local] (INF when unsuitable or not loaded).
+func ground_at(local: Vector3) -> Vector3:
+	_ray.from = Vector3(local.x, 300.0, local.z)
+	_ray.to = Vector3(local.x, -300.0, local.z)
+	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
+	if hit.is_empty():
+		return Vector3.INF
+	var at: Vector3 = hit.position
+	if at.y < GameState.water_level + 0.3:
+		return Vector3.INF
+	if (hit.normal as Vector3).y < cos(deg_to_rad(settings.max_spawn_slope)):
+		return Vector3.INF
+	return at
 
 
 ## Lines for the F3 overlay.
@@ -301,7 +332,7 @@ func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent
 		var d := Vector2(local.x - focus.global_position.x, local.z - focus.global_position.z)
 		if d.length() < settings.min_spawn_distance:
 			return null
-	var ground := _ground_at(local)
+	var ground := ground_at(local)
 	if ground == Vector3.INF:
 		return null
 	var agent := agent_scene.instantiate() as FaunaAgent
@@ -357,21 +388,6 @@ func _is_water(local: Vector3) -> bool:
 		not hit.is_empty()
 		and GameState.water_level - (hit.position as Vector3).y >= settings.drink_min_depth
 	)
-
-
-## Dry, gentle ground under [param local] (INF when unsuitable or not loaded).
-func _ground_at(local: Vector3) -> Vector3:
-	_ray.from = Vector3(local.x, 300.0, local.z)
-	_ray.to = Vector3(local.x, -300.0, local.z)
-	var hit := get_world_3d().direct_space_state.intersect_ray(_ray)
-	if hit.is_empty():
-		return Vector3.INF
-	var at: Vector3 = hit.position
-	if at.y < GameState.water_level + 0.3:
-		return Vector3.INF
-	if (hit.normal as Vector3).y < cos(deg_to_rad(settings.max_spawn_slope)):
-		return Vector3.INF
-	return at
 
 
 func _biome_at(coord: Vector2i) -> BiomeDefinition:

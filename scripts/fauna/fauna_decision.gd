@@ -19,6 +19,7 @@ const PLAY: StringName = &"Play"
 const TAG_ALONG: StringName = &"TagAlong"
 const DRINK: StringName = &"Drink"
 const SLEEP: StringName = &"Sleep"
+const COMPANION: StringName = &"Companion"
 ## Calm choices a trip to the water replaces.
 const CALM_CHOICES: Array[StringName] = [WANDER, GRAZE, REST, TAG_ALONG]
 ## A young one farther than this from its mother goes back to her (m).
@@ -101,6 +102,12 @@ static func sleep_choice(current: StringName, next: StringName) -> StringName:
 	if current == SLEEP and next == FLEE:
 		return SLEEP
 	return next
+
+
+## What an animal travelling with the player does: it stays with it, but for a moment of
+## greeting not over yet.
+static func companion_choice(current: StringName, done: bool) -> StringName:
+	return SOCIAL if current == SOCIAL and not done else COMPANION
 
 
 ## Whether the player perceived is loud enough to wake an animal: near and running.

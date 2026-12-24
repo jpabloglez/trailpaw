@@ -46,6 +46,7 @@ A herd alarm still spreads whatever the trust.
 
 - One at a time, an adult of a *Friend* species, invited after greeting it ("Travel with the deer").
 - It stays **until you say goodbye**, and is saved with the game.
+- It goes at the fox's side (right behind, it would be under the camera).
 - It keeps up: walks, trots and sprints to match the fox. If it is left far behind it catches up
   out of sight, on valid ground behind the camera.
 - At water it waits on the shore, then catches up once the fox is on land again.

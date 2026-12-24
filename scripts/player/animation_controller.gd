@@ -116,6 +116,11 @@ func rest() -> void:
 	_travel(&"rest")
 
 
+## Back from the resting pose to moving about.
+func stand_up() -> void:
+	_travel(&"locomotion")
+
+
 ## Paw contacts of [param clip]: [[time, paw], …] sorted by time (empty if unknown).
 func contacts_for(clip: String) -> Array:
 	return _contacts.get(clip, [])

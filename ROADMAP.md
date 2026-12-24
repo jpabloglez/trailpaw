@@ -471,7 +471,7 @@ this order.
 - [x] Trust per species: earned by greeting and playing, saved (SaveData v7, ADR-014), shown as
       hearts in the journal, with a card for each tier.
 - [x] Trusted animals come closer: they flee later, and friends do not flee from the fox at all.
-- [ ] A companion: invite a friend, it keeps up with you, until you say goodbye.
+- [x] A companion: invite a friend, it keeps up with you, until you say goodbye.
 - [ ] The companion is saved with the game.
 - [ ] (Optional) Life together: it plays, answers and looks towards things nearby.
 

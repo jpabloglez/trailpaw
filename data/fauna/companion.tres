@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CompanionSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/companion_settings.gd" id="1_cs"]
+
+[resource]
+script = ExtResource("1_cs")
+slack = 1.2
+catch_up_gain = 0.8
+top_speed = 10.0
+personal_space = 1.1
+lost_distance = 35.0
+stuck_distance = 9.0
+stuck_seconds = 8.0
+arrive_distance = 10.0
+arrive_height = 4.0
+freeze_distance = 55.0
