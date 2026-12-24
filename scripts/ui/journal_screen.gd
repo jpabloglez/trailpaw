@@ -3,6 +3,7 @@ extends CanvasLayer
 ## The animal journal (the [code]journal[/code] action, J): a card per animal of the world, in
 ## journal order, under a count of those met. Met animals show their figure, name, the biomes
 ## they live in and a short line; the others a dark silhouette, "???" and where to look for them.
+## Met wild species also show how much they trust the fox (a [HeartRow], Phase 23).
 ## Opening it pauses the world; J, Esc or the gamepad's Menu or B close it, and up / down
 ## (arrows, D-pad, left stick) scroll the cards. Portraits are rendered by a
 ## [PortraitStudio] one at a time on the first opening and kept for the session. Built in code.
@@ -43,7 +44,7 @@ var _travel: TravelPage
 var _finds: FindsPage
 var _counter: Label
 var _scroll: ScrollContainer
-var _cards: Dictionary[StringName, Dictionary] = {}  # id → {portrait, name, biomes, blurb}
+var _cards: Dictionary[StringName, Dictionary] = {}  # id → {portrait, name, biomes, blurb, hearts}
 var _studio: PortraitStudio
 var _loading: bool = false
 var _stick := StickPress.new()
@@ -151,6 +152,10 @@ func refresh() -> void:
 			entry.lives_in if not entry.lives_in.is_empty() else ", ".join(_biome_names(entry))
 		)
 		(card.biomes as Label).text = "Lives in: " + lives
+		var hearts := card.hearts as HeartRow
+		if hearts != null:
+			hearts.visible = seen
+			hearts.value = _trust(entry)
 		var portrait := card.portrait as TextureRect
 		portrait.texture = PortraitStudio.cached(entry.id)
 		portrait.self_modulate = Color.WHITE if seen else SILHOUETTE
@@ -214,6 +219,11 @@ func card_texts(id: StringName) -> Dictionary:
 		"blurb": (card.blurb as Label).text,
 		"silhouette": (card.portrait as TextureRect).self_modulate != Color.WHITE,
 	}
+
+
+## The hearts on the card of [param id], or null for animals that cannot be befriended.
+func card_hearts(id: StringName) -> HeartRow:
+	return _cards[id].hearts as HeartRow
 
 
 ## Whether portraits are still being rendered.
@@ -294,12 +304,19 @@ func _card(entry: JournalEntry) -> Control:
 	column.add_child(portrait)
 	var name := MenuStyle.label("", 22, "Name")
 	column.add_child(name)
+	var hearts: HeartRow = null
+	if entry.source == JournalEntry.Source.FAUNA:
+		hearts = HeartRow.new()
+		hearts.name = "Hearts"
+		column.add_child(hearts)
 	var biomes := _small(14, "Biomes")
 	biomes.modulate = Color(0.85, 0.92, 0.75)
 	column.add_child(biomes)
 	var blurb := _small(14, "Blurb")
 	column.add_child(blurb)
-	_cards[entry.id] = {"portrait": portrait, "name": name, "biomes": biomes, "blurb": blurb}
+	_cards[entry.id] = {
+		"portrait": portrait, "name": name, "biomes": biomes, "blurb": blurb, "hearts": hearts
+	}
 	return panel
 
 
@@ -326,6 +343,14 @@ func _journal() -> AnimalJournal:
 	if world == null or world.encounters == null:
 		return null
 	return world.encounters.journal
+
+
+# How much the species of [param entry] trusts the fox (0…1).
+func _trust(entry: JournalEntry) -> float:
+	if world == null or world.friends == null:
+		return 0.0
+	var species := entry.animal as FaunaSpecies
+	return world.friends.friendship.trust(species.id) / Friendship.MAX_TRUST
 
 
 func _biome_table() -> BiomeTable:

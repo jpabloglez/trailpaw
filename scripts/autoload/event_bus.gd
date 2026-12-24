@@ -34,6 +34,11 @@ signal animal_greeted(species_id: StringName)
 @warning_ignore("unused_signal")
 signal animal_played(species_id: StringName)
 
+## Species [param species_id] came to trust the fox more (Phase 23): [param tier] is the
+## [enum Friendship.Tier] it reached. Sent once per tier.
+@warning_ignore("unused_signal")
+signal friendship_tier_reached(species_id: StringName, tier: int)
+
 ## The weather changed to [param weather] ([code]&"clear"[/code], [code]&"cloudy"[/code],
 ## [code]&"rain"[/code]).
 @warning_ignore("unused_signal")

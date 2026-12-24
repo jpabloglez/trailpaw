@@ -95,6 +95,13 @@ func test_the_cards_follow_the_journal() -> void:
 	assert_str(heron.blurb).is_equal("")
 	assert_str(heron.biomes).is_equal("Lives in: River Valley, Wetland")
 	assert_bool(heron.silhouette).is_true()
+	assert_object(journal.card_hearts(&"frog")).is_null()  # only wild herds make friends
+	assert_bool(journal.card_hearts(&"deer").visible).is_true()
+	assert_float(journal.card_hearts(&"deer").value).is_equal(0.0)
+	assert_bool(journal.card_hearts(&"wolf").visible).is_false()  # not met yet
+	flow.world().friends.friendship.greeted(&"deer", 700.0)
+	journal.refresh()
+	assert_float(journal.card_hearts(&"deer").value).is_equal_approx(0.05, 1e-4)
 	assert_bool(await _until(func() -> bool: return not journal.is_loading())).is_true()
 	for entry in JOURNAL.entries:  # every portrait rendered (blank headless) and kept
 		assert_object(PortraitStudio.cached(entry.id)).is_not_null()

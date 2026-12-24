@@ -39,6 +39,8 @@ const NEW_GAME_POSITION: Vector3 = Vector3(32.0, 30.0, 32.0)
 @export var music: MusicDirector
 ## Builds the dens and keeps the home (optional; saved and restored).
 @export var dens: DenDirector
+## Keeps the species' trust in the fox (optional; saved and restored).
+@export var friends: FriendshipTracker
 
 ## Game to restore on start (null = new game with [member world_seed]).
 var pending_save: SaveData
@@ -115,6 +117,8 @@ func collect_save() -> SaveData:
 		save.travel = travel.trip.to_dict()
 	if dens != null:
 		save.den = dens.home.to_dict()
+	if friends != null:
+		save.friendship = friends.friendship.to_dict()
 	return save
 
 
@@ -132,6 +136,8 @@ func apply_save(save: SaveData) -> void:
 		travel.trip.from_dict(save.travel)
 	if dens != null:
 		dens.home.from_dict(save.den)
+	if friends != null:
+		friends.friendship.from_dict(save.friendship)
 	for id: StringName in save.needs:
 		if _needs.model.ids().has(id):
 			_needs.set_value(id, save.needs[id])
@@ -176,6 +182,7 @@ func _enter_attract_mode() -> void:
 			or child is LookoutDirector
 			or child is FindDirector
 			or child is DenDirector
+			or child is FriendshipTracker
 		):
 			(child as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	var camera := AttractCamera.new()

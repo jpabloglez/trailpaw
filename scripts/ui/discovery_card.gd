@@ -18,10 +18,12 @@ extends CanvasLayer
 ## many places it circled on the map. The first find of a kind
 ## ([code]EventBus.find_collected[/code]): its colour, its name and "New find!". A den made
 ## home ([code]EventBus.den_chosen[/code]): an earthy swatch, "A home!" (or "A new home!" when
-## it moved) and what the den does.
+## it moved) and what the den does. A species that trusts the fox more
+## ([code]EventBus.friendship_tier_reached[/code], Phase 23): the animal, and "A new friend!"
+## or "Getting to know you".
 
 ## What a queued card shows.
-enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT, LOOKOUT, FIND, DEN }
+enum Card { ANIMAL, BIOME, ISLAND, TRAVEL, LANDMARK, HINT, LOOKOUT, FIND, DEN, FRIEND }
 
 ## Swatch of an island treasure's card.
 const ISLAND_SWATCH: Color = Color(0.95, 0.78, 0.3)
@@ -58,6 +60,7 @@ var _travel_headers: Array[String] = []  # per queued travel card, in order
 var _hint_texts: Array[PackedStringArray] = []  # per queued hint card: header, line
 var _lookout_lines: Array[String] = []  # per queued lookout card
 var _den_headers: Array[String] = []  # per queued den card
+var _friend_tiers: Array[int] = []  # per queued friendship card
 var _new: Label
 var _hint: Label
 var _figure: Control
@@ -83,6 +86,7 @@ func _ready() -> void:
 	EventBus.lookout_used.connect(enqueue_lookout)
 	EventBus.find_collected.connect(enqueue_find)
 	EventBus.den_chosen.connect(enqueue_den)
+	EventBus.friendship_tier_reached.connect(enqueue_friend)
 
 
 func _process(_delta: float) -> void:
@@ -197,6 +201,19 @@ func enqueue_den(key: String, moved: bool) -> void:
 		_next()
 
 
+## Shows the card of species [param species_id] reaching [param tier] ([enum Friendship.Tier])
+## now, or after the cards waiting.
+func enqueue_friend(species_id: StringName, tier: int) -> void:
+	var entry := journal.species_entry(species_id)
+	if entry == null or tier <= Friendship.Tier.STRANGER:
+		return
+	_queue.append(entry.id)
+	_cards.append(Card.FRIEND)
+	_friend_tiers.append(tier)
+	if showing == &"":
+		_next()
+
+
 ## Entries waiting for their card.
 func waiting() -> int:
 	return _queue.size()
@@ -218,10 +235,19 @@ func _next() -> void:
 	var card: Card = _cards.pop_front()
 	showing_biome = card == Card.BIOME
 	showing_island = card == Card.ISLAND
-	_figure.visible = card == Card.ANIMAL
-	_swatch.visible = card != Card.ANIMAL
+	_figure.visible = card == Card.ANIMAL or card == Card.FRIEND
+	_swatch.visible = not _figure.visible
 	_new.text = [
-		"New!", "New biome!", "Island treasure!", "", "Landmark!", "", "Lookout!", "New find!", ""
+		"New!",
+		"New biome!",
+		"Island treasure!",
+		"",
+		"Landmark!",
+		"",
+		"Lookout!",
+		"New find!",
+		"",
+		""
 	][card]
 	_hint.text = [
 		"Added to your journal",
@@ -233,6 +259,7 @@ func _next() -> void:
 		"",
 		"Added to your finds",
 		"Rest here to save · your finds wait here",
+		"See your journal",
 	][card]
 	if card == Card.DEN:
 		_new.text = _den_headers.pop_front()
@@ -277,6 +304,9 @@ func _next() -> void:
 		_swatch.color = biome.ground_color_a
 		_studio.show_entry(null)
 	else:
+		if card == Card.FRIEND:
+			var friend: bool = _friend_tiers.pop_front() == Friendship.Tier.FRIEND
+			_new.text = "A new friend!" if friend else "Getting to know you"
 		var entry := journal.entry(showing)
 		_name.text = entry.display_name
 		_studio.show_entry(entry)

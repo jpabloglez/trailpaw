@@ -75,6 +75,7 @@ func test_a_saved_game_continues_exactly_where_it_was() -> void:
 	var trip := TravelLog.new(TRAVEL)
 	trip.from_dict({"metres": {"walk": 2400.0, "swim": 150.0}, "farthest": 5900.0})
 	save.travel = trip.to_dict()
+	save.friendship = {"trust": {"deer": 40.0}}
 	var world := _world(save)
 	assert_int(GameState.world_seed).is_equal(777)
 	assert_float(GameState.game_minutes).is_equal(save.game_minutes)
@@ -108,6 +109,10 @@ func test_a_saved_game_continues_exactly_where_it_was() -> void:
 	assert_float(back_trip.metres(TravelLog.Mode.WALK)).is_greater_equal(2400.0)
 	assert_float(back_trip.metres(TravelLog.Mode.SWIM)).is_equal(150.0)
 	assert_float(back_trip.farthest_metres()).is_greater_equal(5900.0)
+	# The deer remember the fox.
+	var friends := Friendship.new(FriendshipSettings.new())
+	friends.from_dict(world.collect_save().friendship)
+	assert_float(friends.trust(&"deer")).is_equal(40.0)
 
 
 func test_positions_are_saved_absolute_across_a_rebase() -> void:
@@ -161,6 +166,7 @@ func test_the_attract_world_explores_nothing() -> void:
 	assert_int(world.exploration.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	assert_int(world.encounters.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # meets no one
 	assert_int(world.travel.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # travels nowhere
+	assert_int(world.friends.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # befriends no one
 	var hinter: LandmarkHinter = world.find_child("LandmarkHinter", true, false)
 	assert_int(hinter.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # hints at nothing
 	assert_int(world.encounters.flitters.size()).is_equal(2)  # butterflies and dragonflies
