@@ -52,6 +52,14 @@ func member_at(slot: int) -> FaunaAgent:
 	return found if is_instance_valid(found) and members.has(found) else null
 
 
+## A grown member, or null.
+func any_adult() -> FaunaAgent:
+	for member in members:
+		if is_instance_valid(member) and not member.young:
+			return member
+	return null
+
+
 ## Removes [param agent] (when it leaves the world).
 func remove(agent: FaunaAgent) -> void:
 	members.erase(agent)

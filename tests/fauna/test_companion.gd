@@ -170,7 +170,11 @@ func test_a_slow_species_keeps_up_with_a_running_fox() -> void:
 	assert_float(absf(beside.z)).is_less(2.5)
 	assert_str(_state(shiba)).is_equal("Companion")
 	_fox.movement.move_input = Vector2.ZERO
-	await _ticks(150)
+	await _ticks(90)
+	var yaw := shiba.rotation.y
+	await _ticks(60)
+	assert_float(absf(angle_difference(shiba.rotation.y, yaw))).is_less(0.05)  # no turning back
+	assert_float(absf(angle_difference(shiba.rotation.y, _fox.rotation.y))).is_less(0.6)
 	assert_float(shiba.horizontal_distance_to(_fox.global_position)).is_between(0.8, 4.5)
 	assert_float(shiba.movement.horizontal_speed()).is_less(0.2)  # there, and calm
 

@@ -844,6 +844,11 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
     - Left behind (35 m, or over 9 m for 8 s) with the fox on land, it turns up 10 m away on
       dry, gentle ground: only when neither place is on screen. Beyond 55 m it is frozen, since
       the ground there may have no collision.
+    - Saved as species, decision seed and origin (`FaunaAgent.origin_chunk` / `origin_slot`),
+      under `companion` in `SaveData.friendship`. After loading it is *awaited* until the fox
+      stands on land with dry ground beside it; saving meanwhile keeps it.
+    - No double: while it travels `FaunaDirector.set_away()` leaves its place out when its herd
+      is rolled again, and its young get another mother. Goodbye clears it.
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip
@@ -1593,7 +1598,8 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **Den (Phase 21, SaveData v6):** see §7.s. `WorldController` saves `DenDirector.home` in
   `SaveData.den` and restores it; `SaveMigrations.v5_to_v6` adds no home.
 - **Friendship (Phase 23, SaveData v7):** see §7 (Friendship). `WorldController` saves
-  `FriendshipTracker.friendship` in `SaveData.friendship` and restores it;
+  `FriendshipTracker.friendship` in `SaveData.friendship` and restores it, with the companion
+  (`CompanionKeeper.to_dict()`) under the optional key `companion`;
   `SaveMigrations.v6_to_v7` starts every species as a stranger.
 - **Map screen (Phase 10b):** `MapScreen` (built in code by `GameFlow`, layer 55, values in
   `data/ui/map.tres`) opens with the `map` action (M, remappable) or the pause menu's Map

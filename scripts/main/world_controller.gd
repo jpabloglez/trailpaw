@@ -41,6 +41,8 @@ const NEW_GAME_POSITION: Vector3 = Vector3(32.0, 30.0, 32.0)
 @export var dens: DenDirector
 ## Keeps the species' trust in the fox (optional; saved and restored).
 @export var friends: FriendshipTracker
+## Looks after the fox's companion (optional; saved with the trust and restored).
+@export var companions: CompanionKeeper
 
 ## Game to restore on start (null = new game with [member world_seed]).
 var pending_save: SaveData
@@ -119,6 +121,8 @@ func collect_save() -> SaveData:
 		save.den = dens.home.to_dict()
 	if friends != null:
 		save.friendship = friends.friendship.to_dict()
+	if companions != null:
+		save.friendship["companion"] = companions.to_dict()
 	return save
 
 
@@ -138,6 +142,9 @@ func apply_save(save: SaveData) -> void:
 		dens.home.from_dict(save.den)
 	if friends != null:
 		friends.friendship.from_dict(save.friendship)
+	var companion: Variant = save.friendship.get("companion")
+	if companions != null and companion is Dictionary:
+		companions.from_dict(companion)
 	for id: StringName in save.needs:
 		if _needs.model.ids().has(id):
 			_needs.set_value(id, save.needs[id])

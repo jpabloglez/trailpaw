@@ -125,6 +125,24 @@ func test_positions_are_saved_absolute_across_a_rebase() -> void:
 	assert_vector(world.collect_save().player_position).is_equal_approx(before, Vector3.ONE * 1e-2)
 
 
+func test_the_companion_travels_on_in_a_loaded_game() -> void:
+	var save := SaveData.new()
+	save.world_seed = 12345
+	save.player_position = WorldController.NEW_GAME_POSITION
+	save.game_minutes = 600.0
+	var deer := {"species": "deer", "seed": 5, "chunk": [3, 1], "slot": 0}
+	save.friendship = {"trust": {"deer": 100.0}, "companion": deer}
+	var world := _world(save)
+	assert_dict(world.collect_save().friendship.companion).is_equal(deer)  # not lost meanwhile
+	assert_bool(await _landed(world)).is_true()
+	var back := await _until(func() -> bool: return world.companions.companion() != null)
+	assert_bool(back).is_true()
+	var companion := world.companions.companion()
+	assert_float(companion.horizontal_distance_to(world.animal.global_position)).is_less(12.0)
+	assert_float(companion.global_position.y).is_equal_approx(world.animal.global_position.y, 4.5)
+	assert_dict(world.collect_save().friendship.companion).is_equal(deer)
+
+
 func test_save_now_writes_a_game_that_reads_back() -> void:
 	var world := _world()
 	assert_bool(world.save_now()).is_false()  # still waiting for the ground

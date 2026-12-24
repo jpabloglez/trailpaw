@@ -17,6 +17,8 @@ const LEAD_SECONDS: float = 0.6
 const ARRIVED: float = 0.5
 ## It changes sides once this far over to the other one (m).
 const SIDE_SWITCH: float = 1.0
+## By a fox that stopped it stays where it is, unless farther back than this (m).
+const TOO_FAR_BACK: float = 1.0
 
 ## How it keeps up.
 @export var settings: CompanionSettings
@@ -92,7 +94,7 @@ func _follow(seen: FaunaPerception, keep: float) -> void:
 	var travelling := seen.player_speed > movement.species.walk_speed * 0.5
 	if travelling or seen.player_distance > keep + settings.slack:
 		_moving = true  # (a fox turning on the spot does not make it run round)
-	elif to_place.length() <= ARRIVED:
+	elif to_place.length() <= ARRIVED or _is_fine_here(here - seen.player_position, seen):
 		_moving = false
 	if not _moving:
 		_set_speed(0.0)
@@ -103,6 +105,11 @@ func _follow(seen: FaunaPerception, keep: float) -> void:
 		behind = -behind
 	var pace := _set_speed(wanted_speed(behind, seen.player_speed))
 	steer_towards(place + seen.player_forward * seen.player_speed * LEAD_SECONDS, pace)
+
+
+# Whether it can stay [param offset] from a fox that stopped: not behind it, under the camera.
+func _is_fine_here(offset: Vector3, seen: FaunaPerception) -> bool:
+	return offset.dot(seen.player_forward) >= -TOO_FAR_BACK
 
 
 # Sets the gait for [param speed] (m/s) and returns the pace (0…1) to steer with. Species
