@@ -39,6 +39,9 @@ func physics_update(delta: float) -> void:
 		return
 	var definition := _target.definition
 	if definition.mode == InteractionDefinition.Mode.ONCE:
+		if definition.hold_to_finish and not interactor.interact_held:
+			_leave()
+			return
 		_elapsed += delta
 		if _elapsed >= definition.duration:
 			_apply(1.0)

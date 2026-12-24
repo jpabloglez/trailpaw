@@ -27,6 +27,11 @@ enum Mode { ONCE, HOLD }
 @export var animation: StringName = &""
 ## Seconds a ONCE interaction takes.
 @export_range(0.0, 30.0, 0.05, "suffix:s") var duration: float = 0.0
+## Things in reach with a higher priority go first, however far; then closeness and facing.
+@export_range(-5, 5) var priority: int = 0
+## A ONCE interaction that is dropped if the player lets go of the action (Phase 23: goodbye,
+## not to be said by accident).
+@export var hold_to_finish: bool = false
 ## Kind of food, checked against [member AnimalSpecies.diet] (empty for non-food).
 @export var food_kind: StringName = &""
 ## Game minutes until a depleted source is back (0 = never depletes).

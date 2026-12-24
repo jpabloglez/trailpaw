@@ -8,7 +8,11 @@ var player_distance: float = INF
 var closing_speed: float = 0.0
 ## How fast the player moves, whichever way (m/s).
 var player_speed: float = 0.0
+## What the player is doing (its state's name, e.g. [code]&"Swim"[/code]; empty if unknown).
+var player_state: StringName = &""
 ## Horizontal direction from the animal to the player (unit, zero when none).
 var to_player: Vector3 = Vector3.ZERO
+## Which way the player faces (horizontal, unit).
+var player_forward: Vector3 = Vector3.FORWARD
 ## The player's position (global).
 var player_position: Vector3 = Vector3.ZERO

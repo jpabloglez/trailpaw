@@ -13,7 +13,7 @@ extends Node3D
 ## Budget: one shape cast and ≤ [constant MAX_RESULTS] small target objects every
 ## [constant PROBE_INTERVAL] seconds (and on a request).
 
-## The best target changed (null when there is none).
+## The best target, or what it offers, changed (null when there is none).
 signal target_changed(target: InteractionTarget)
 
 ## Seconds between probes.
@@ -87,7 +87,7 @@ func request_interaction() -> void:
 func probe() -> void:
 	_cast.force_shapecast_update()
 	var best: InteractionTarget = null
-	var best_score := -1.0
+	var best_score := -INF
 	var origin := body.global_position
 	var forward := -body.global_basis.z
 	forward.y = 0.0
@@ -109,6 +109,9 @@ func probe() -> void:
 			settings.max_angle_degrees,
 			settings.distance_weight
 		)
+		if score < 0.0:
+			continue  # out of reach
+		score += target.definition.priority  # (scores are at most 1)
 		if score > best_score:
 			best = target
 			best_score = score
@@ -124,6 +127,9 @@ func probe() -> void:
 			settings.max_angle_degrees,
 			settings.distance_weight
 		)
+		if score < 0.0:
+			continue  # out of reach
+		score += target.definition.priority  # (scores are at most 1)
 		if score > best_score:
 			best = target
 			best_score = score
@@ -197,7 +203,7 @@ func get_debug_lines() -> PackedStringArray:
 func _set_target(target: InteractionTarget) -> void:
 	if target == null and _target == null:
 		return
-	if target != null and target.same_as(_target):
+	if target != null and target.same_as(_target) and target.definition == _target.definition:
 		_target = target
 		return
 	_target = target

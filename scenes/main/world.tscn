@@ -41,6 +41,8 @@
 [ext_resource type="Resource" path="res://data/journal/travel.tres" id="91_travelset"]
 [ext_resource type="Script" path="res://scripts/fauna/friendship_tracker.gd" id="231_friends"]
 [ext_resource type="Resource" path="res://data/fauna/friendship.tres" id="232_friendset"]
+[ext_resource type="Script" path="res://scripts/fauna/companion_keeper.gd" id="233_companion"]
+[ext_resource type="Resource" path="res://data/fauna/companion.tres" id="234_compset"]
 [ext_resource type="Script" path="res://scripts/ui/hint_director.gd" id="60_hints"]
 [ext_resource type="Resource" path="res://data/ui/hints.tres" id="61_hintset"]
 [ext_resource type="Script" path="res://scripts/critters/critter_system.gd" id="70_crit"]
@@ -240,6 +242,13 @@ animal = NodePath("../Animal")
 [node name="FriendshipTracker" type="Node" parent="."]
 script = ExtResource("231_friends")
 settings = ExtResource("232_friendset")
+
+[node name="CompanionKeeper" type="Node" parent="." node_paths=PackedStringArray("director", "friends", "player")]
+script = ExtResource("233_companion")
+settings = ExtResource("234_compset")
+director = NodePath("../FaunaDirector")
+friends = NodePath("../FriendshipTracker")
+player = NodePath("../Animal")
 
 [node name="HintDirector" type="CanvasLayer" parent="." node_paths=PackedStringArray("body", "movement", "needs", "sniffer", "state_machine", "spawner")]
 script = ExtResource("60_hints")

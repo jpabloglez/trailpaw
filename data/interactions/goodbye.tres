@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteractionDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/interaction_definition.gd" id="1_idef"]
+
+[resource]
+script = ExtResource("1_idef")
+id = &"goodbye"
+type = 4
+prompt = "Say goodbye to"
+animation = &"sniff"
+duration = 1.5
+priority = -1
+hold_to_finish = true
