@@ -9,3 +9,7 @@ play_points = 8.0
 daily_cap = 25.0
 familiar_at = 25.0
 friend_at = 70.0
+familiar_flee_scale = 0.6
+friend_approach_radius = 12.0
+friend_approach_chance = 0.15
+friend_approach_stop = 3.0

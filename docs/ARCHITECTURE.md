@@ -820,6 +820,12 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       `EventBus.animal_greeted` / `animal_played` and announces each new tier once on
       `EventBus.friendship_tier_reached` (not on loading), which `DiscoveryCard` shows.
     - The journal's cards of met wild species show it as five hearts (`HeartRow`).
+    - What it changes is in the pure `FriendshipEffects.adapted()`: a copy of the species'
+      `FaunaProfile` (the shared one is never touched). Familiar: flee, startle and safe
+      distances × 0.6. Friend: none of them, it comes up to 3 m, and species that never
+      approached may (12 m, chance 0.15). `FaunaDirector` keeps one copy per species, gives it to
+      each agent (`FaunaAgent.reactions`) and renews it, for animals already out too, on a new
+      tier. A herd alarm still makes a friend flee.
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip

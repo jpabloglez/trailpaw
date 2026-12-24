@@ -59,6 +59,13 @@ var herd: FaunaHerd
 var young: bool = false
 ## The adult a young one keeps to (null for adults, or once she has gone).
 var mother: FaunaAgent
+## Reactions to use instead of its species' (Phase 23: trust adapts them); null for those.
+## Takes effect at its next decision.
+var reactions: FaunaProfile:
+	set(value):
+		reactions = value
+		if brain != null and fauna != null:
+			brain.profile = value if value != null else fauna.profile
 ## Random numbers for this agent's decisions (seeded with [member decision_seed]).
 var rng := RandomNumberGenerator.new()
 
@@ -82,7 +89,9 @@ var _lie_tween: Tween
 func _enter_tree() -> void:
 	if fauna != null:
 		species = fauna.animal
-		(get_node("FaunaBrain") as FaunaBrain).profile = fauna.profile
+		(get_node("FaunaBrain") as FaunaBrain).profile = (
+			reactions if reactions != null else fauna.profile
+		)
 		var wander := get_node("StateMachine/Wander") as FaunaWanderState
 		wander.radius = fauna.wander_radius
 	if species != null:
