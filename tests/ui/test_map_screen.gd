@@ -303,3 +303,24 @@ func test_island_treasures_found_are_starred_and_the_world_hosts_their_director(
 	assert_bool(world.streamer.is_shaded(open)).is_true()
 	caster.remove_from_group(WorldStreamer.SHADE_GROUP)
 	assert_bool(world.streamer.is_shaded(open)).is_equal(shaded_before)
+
+
+func test_a_companion_left_waiting_is_marked() -> void:
+	var flow := await _playing()
+	var world := flow.world()
+	var map := flow.map_screen()
+	assert_vector(map.companion_mark()).is_equal(Vector3.INF)
+	var fox := world.animal.global_position
+	var deer := world.companions.director.make_agent(load("res://data/fauna/deer.tres"), 1, fox)
+	world.companions.set_physics_process(false)
+	world.companions._take(deer)
+	assert_vector(map.companion_mark()).is_equal(Vector3.INF)  # at the fox's side
+	deer.global_position = fox + Vector3(20, 0, 0)
+	var mark := map.companion_mark()
+	assert_vector(mark).is_equal_approx(
+		GameState.absolute_position(deer.global_position), Vector3.ONE * 0.01
+	)
+	map.open()
+	map.finish_render_now()
+	await get_tree().process_frame
+	map.close()

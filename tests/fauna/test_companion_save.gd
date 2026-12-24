@@ -97,10 +97,12 @@ func _herd_of(coord: Vector2i) -> Array[FaunaAgent]:
 	return _director.agents().duplicate()
 
 
-# A chunk not next to the fox whose herd has young, and the slot of a mother.
+# A chunk whose herd has young, and the slot of a mother: beyond the least spawn distance but
+# within the one animals are removed at (hence the search over seeds, not chunks).
 func _family() -> Array:
-	for x in range(2, 40):
-		var coord := Vector2i(x % 6 + 1, x / 6 + 1)
+	var coord := Vector2i(1, 0)
+	for world_seed in 60:
+		GameState.world_seed = world_seed
 		var spawns := FaunaPlan.roll(
 			coord, 64.0, _director._biome_at(coord), GameState.world_seed, DIRECTOR.herd_spread
 		)

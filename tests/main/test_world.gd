@@ -141,6 +141,10 @@ func test_the_companion_travels_on_in_a_loaded_game() -> void:
 	assert_float(companion.horizontal_distance_to(world.animal.global_position)).is_less(12.0)
 	assert_float(companion.global_position.y).is_equal_approx(world.animal.global_position.y, 4.5)
 	assert_dict(world.collect_save().friendship.companion).is_equal(deer)
+	var life := world.get_node("CompanionLife") as CompanionLife
+	assert_bool(await _until(func() -> bool: return companion.has_node("HeadLook"))).is_true()
+	for part: Node in [life.keeper, life.finds, life.encounters, life.sniffer, life.player]:
+		assert_object(part).is_not_null()
 
 
 func test_save_now_writes_a_game_that_reads_back() -> void:

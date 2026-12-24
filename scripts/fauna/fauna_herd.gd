@@ -64,6 +64,9 @@ func any_adult() -> FaunaAgent:
 func remove(agent: FaunaAgent) -> void:
 	members.erase(agent)
 	_sleepers.erase(agent)
+	var slot: Variant = _slots.find_key(agent)
+	if slot != null:
+		_slots.erase(slot)  # (asked for while the rest of the herd still spawns)
 
 
 ## Live members.

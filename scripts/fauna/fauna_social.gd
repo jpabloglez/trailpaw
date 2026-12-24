@@ -46,7 +46,7 @@ func tick(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	if _agent.companion:
 		definition = _goodbye
-		available = true
+		available = _agent.state_machine.current_state_name() != FaunaDecision.PLAY
 		return
 	if definition == _goodbye:  # it just left
 		_start_over()

@@ -1,6 +1,7 @@
 class_name HeadLook
 extends Node3D
-## Turns the player's head towards what is interesting: the [Interactor]'s current target, else
+## Turns an animal's head towards what is interesting: its [member gaze] if set (a companion's,
+## [CompanionLife]); for the player the [Interactor]'s current target, else
 ## the nearest animal within [member HeadLookSettings.animal_range], else straight ahead. A
 ## [LookAtModifier3D] on the species' head bone does the turning, within the yaw/pitch limits;
 ## this node is its smoothed target. Off (influence fades) in the air, swimming and when running.
@@ -17,6 +18,11 @@ extends Node3D
 @export var model_root: Node3D
 ## Gives the current interaction target (optional).
 @export var interactor: Interactor
+## Look only at [member gaze], and leave the head to the animation without one.
+@export var only_gaze: bool = false
+
+## Where to look before anything else (absolute position); [constant Vector3.INF] for nowhere.
+var gaze: Vector3 = Vector3.INF
 
 var _look: LookAtModifier3D
 var _head := -1
@@ -40,6 +46,8 @@ func _process(delta: float) -> void:
 func looking() -> bool:
 	if movement == null or movement.species == null:
 		return false
+	if only_gaze and gaze == Vector3.INF:
+		return false
 	if movement.swimming or not movement.is_grounded():
 		return false
 	return movement.horizontal_speed() <= movement.species.trot_speed * settings.max_speed_factor
@@ -47,6 +55,10 @@ func looking() -> bool:
 
 ## Where the head wants to look now (world).
 func focus() -> Vector3:
+	if gaze != Vector3.INF:
+		return GameState.local_position(gaze)
+	if only_gaze:
+		return _head_position() - body.global_basis.z * settings.ahead
 	if interactor != null:
 		var target := interactor.current_target()
 		if target != null:

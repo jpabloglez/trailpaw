@@ -66,6 +66,22 @@ func open(journal: AnimalJournal) -> Array[Dictionary]:
 	return out
 
 
+## The true spot (absolute x, z) of the nearest landmark hinted at and not found in
+## [param journal], at most [param within] metres from [param at]; [constant Vector2.INF] if none.
+func nearest(journal: AnimalJournal, at: Vector2, within: float) -> Vector2:
+	var best := Vector2.INF
+	var best_distance := within
+	for key: String in _hints:
+		if journal != null and journal.has_landmark(key):
+			continue
+		var spot := Vector2(_hints[key].x, _hints[key].z)
+		var distance := spot.distance_to(at)
+		if distance <= best_distance:
+			best_distance = distance
+			best = spot
+	return best
+
+
 ## Where a hint circle of [param radius] round the true spot [param at] is drawn: half its
 ## radius away, in a direction fixed per [param key], so the spot is inside but not its middle.
 static func circle_centre(key: String, at: Vector2, radius: float) -> Vector2:

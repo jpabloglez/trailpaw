@@ -37,5 +37,7 @@ func physics_update(delta: float) -> void:
 	movement.sprint = false
 	steer_along((tangent + pull).normalized(), 1.0)
 	ground_tick(delta)
+	if agent().companion:
+		return  # it goes on travelling with the player
 	if _left <= 0.0 and agent().fauna != null and agent().fauna.follows_after_play():
 		brain.start_follow(agent().fauna.follow_seconds)

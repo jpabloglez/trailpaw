@@ -55,3 +55,4 @@ turn_slowdown = 0.6
 jump_height = 0.8
 air_control = 0.3
 max_slope_degrees = 40.0
+head_bone = "Head"

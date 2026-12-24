@@ -233,6 +233,9 @@ func _draw_markers() -> void:
 	for mark in landmark_marks():
 		var centre: Vector3 = mark.at
 		_diamond(_shown.pixel_of(centre.x, centre.z) * scale, r, mark.color)
+	var friend := companion_mark()
+	if friend != Vector3.INF:
+		_heart(_shown.pixel_of(friend.x, friend.z) * scale, r)
 	var tip := _shown.pixel_of(at.x, at.z) * scale
 	var forward := player_direction()
 	var side := Vector2(-forward.y, forward.x)
@@ -316,6 +319,28 @@ func hint_marks() -> Array[Dictionary]:
 			)
 		)
 	return out
+
+
+## Where the companion is (absolute) while it is not with the fox, for example waiting on a
+## shore; [constant Vector3.INF] otherwise.
+func companion_mark() -> Vector3:
+	if world == null or world.companions == null or world.companions.companion() == null:
+		return Vector3.INF
+	var friend := world.companions.companion()
+	if friend.horizontal_distance_to(world.animal.global_position) <= SETTINGS.companion_apart:
+		return Vector3.INF
+	return GameState.absolute_position(friend.global_position)
+
+
+# A heart: the companion.
+func _heart(at: Vector2, r: float) -> void:
+	var shape := PackedVector2Array()
+	for i in 24:
+		var t := TAU * i / 24.0
+		var y := 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+		shape.append(at + Vector2(16.0 * pow(sin(t), 3.0), -y) * r / 16.0)
+	_overlay.draw_colored_polygon(shape, SETTINGS.companion_color)
+	_overlay.draw_polyline(shape + PackedVector2Array([shape[0]]), Color.WHITE, 1.5, true)
 
 
 # A soft circle in [param color] with a "?" in its middle: a landmark is somewhere inside.

@@ -19,9 +19,17 @@ const ARRIVED: float = 0.5
 const SIDE_SWITCH: float = 1.0
 ## By a fox that stopped it stays where it is, unless farther back than this (m).
 const TOO_FAR_BACK: float = 1.0
+## Standing, it turns until what it looks at is this close to straight ahead (degrees; its head
+## does the rest)…
+const POINT_ANGLE: float = 35.0
+## …this fast (degrees per second).
+const POINT_TURN: float = 90.0
 
 ## How it keeps up.
 @export var settings: CompanionSettings
+
+## What it looks towards (absolute; set by [CompanionLife]); [constant Vector3.INF] for nothing.
+var point: Vector3 = Vector3.INF
 
 var _moving: bool = false
 var _waiting: bool = false
@@ -99,12 +107,29 @@ func _follow(seen: FaunaPerception, keep: float) -> void:
 	if not _moving:
 		_set_speed(0.0)
 		stand()
+		_face_point()
 		return
 	var behind := to_place.length()
 	if travelling and to_place.dot(seen.player_forward) < 0.0:
 		behind = -behind
 	var pace := _set_speed(wanted_speed(behind, seen.player_speed))
 	steer_towards(place + seen.player_forward * seen.player_speed * LEAD_SECONDS, pace)
+
+
+# Standing, turns towards what it looks at.
+func _face_point() -> void:
+	if point == Vector3.INF or movement.horizontal_speed() > 0.1:
+		return
+	var body := agent()
+	var to := GameState.local_position(point) - body.global_position
+	if Vector2(to.x, to.z).length() < 0.5:
+		return
+	var wanted := atan2(-to.x, -to.z)
+	var off := angle_difference(body.rotation.y, wanted)
+	var excess := absf(off) - deg_to_rad(POINT_ANGLE)
+	if excess > 0.0:
+		var step := deg_to_rad(POINT_TURN) * get_physics_process_delta_time()
+		body.rotation.y += signf(off) * minf(excess, step)
 
 
 # Whether it can stay [param offset] from a fox that stopped: not behind it, under the camera.
