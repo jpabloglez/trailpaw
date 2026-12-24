@@ -40,6 +40,8 @@
 [ext_resource type="Resource" path="res://data/critters/duck.tres" id="76_duck"]
 [ext_resource type="Resource" path="res://data/critters/frog.tres" id="77_frog"]
 [ext_resource type="Resource" path="res://data/critters/heron.tres" id="82_heron"]
+[ext_resource type="Resource" path="res://data/critters/turtle.tres" id="221_turtle"]
+[ext_resource type="Resource" path="res://data/critters/kingfisher.tres" id="222_kingfisher"]
 [ext_resource type="Resource" path="res://data/critters/hedgehog.tres" id="89_hedge"]
 [ext_resource type="Resource" path="res://data/critters/marmot.tres" id="89_marmot"]
 [ext_resource type="Resource" path="res://data/critters/lizard.tres" id="89_lizard"]
@@ -197,7 +199,7 @@ streamer = NodePath("../WorldStreamer")
 
 [node name="CritterSystem" type="Node3D" parent="." node_paths=PackedStringArray("streamer", "player")]
 script = ExtResource("70_crit")
-kinds = Array[ExtResource("71_critkind")]([ExtResource("72_rabbit"), ExtResource("76_duck"), ExtResource("77_frog"), ExtResource("82_heron"), ExtResource("89_hedge"), ExtResource("90_fish"), ExtResource("89_marmot"), ExtResource("89_lizard"), ExtResource("89_hare")])
+kinds = Array[ExtResource("71_critkind")]([ExtResource("72_rabbit"), ExtResource("76_duck"), ExtResource("77_frog"), ExtResource("82_heron"), ExtResource("221_turtle"), ExtResource("222_kingfisher"), ExtResource("89_hedge"), ExtResource("90_fish"), ExtResource("89_marmot"), ExtResource("89_lizard"), ExtResource("89_hare")])
 settings = ExtResource("73_critset")
 terrain = ExtResource("3_u18in")
 streamer = NodePath("../WorldStreamer")

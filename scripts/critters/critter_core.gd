@@ -4,7 +4,8 @@ extends Node3D
 ## arrays holding one entry per critter (struct of arrays; removal swaps with the last), and the
 ## low-level moves and checks the behaviours share: hops, splashes and plops, where a kind may
 ## stand (ground, banks, water deep enough) and the ground height (from the [HeightSampler]).
-## The behaviours themselves (and the public queries) live in [CritterSystem], which extends it.
+## The behaviours themselves (and the public queries) live in [CritterBirds]
+## (herons, kingfishers) and [CritterSystem] (the others), which extend it in that order.
 
 ## Critter states ([constant DIVE]: leaping into the water; [constant UNDER]: under it, hidden;
 ## [constant LEAP]: a fish out of the water mid-leap; a hidden whistler is [constant UNDER]
@@ -18,9 +19,13 @@ enum Pose { NONE, ON_BACK, ROLLING, CARRYING }
 ## Behaviours of dry land (no splashes, no water checks when rolling).
 const DRY: Array[StringName] = [&"hopper", &"curler", &"whistler"]
 ## Behaviours that plop into the water.
-const PLOPPING: Array[StringName] = [&"amphibian", &"leaper", &"otter", &"beaver"]
+const PLOPPING: Array[StringName] = [&"amphibian", &"leaper", &"otter", &"beaver", &"fisher"]
 ## How far apart the two of a pair glide (m).
 const PAIR_GAP: float = 1.4
+## Behaviours with wings that fold and beat (drawn with [code]shaders/bird.gdshader[/code]).
+const WINGED: Array[StringName] = [&"wader", &"fisher"]
+## How high above the water a fisher's perch is (m).
+const PERCH_HEIGHT: float = 1.1
 ## Behaviours that swim at the surface over water and walk on the banks.
 const SWIM_AND_WALK: Array[StringName] = [&"otter", &"beaver"]
 ## Directions a scared amphibian looks for water in (radians from straight away from the fox,
@@ -54,7 +59,7 @@ var _sampler_seed: int = -1
 var _resolver: BiomeResolver
 var _rng := RandomNumberGenerator.new()
 var _rolled: Dictionary[Vector2i, bool] = {}
-var _pending: Array[Vector2i] = []  # chunks whose amphibians are still to roll (1 per tick)
+var _pending: Array[Vector3i] = []  # chunk x, y and amphibian kind still to roll (1 per tick)
 var _since_tick: float = 0.0
 var _tick_count: int = 0
 var _player_previous := Vector3.INF
@@ -213,6 +218,8 @@ func _beside_partner(i: int, wanted: Vector3, angle: float) -> Vector3:
 func _surface(local: Vector3, kind: CritterKind) -> float:
 	if kind.behaviour == &"swimmer" or kind.behaviour == &"leaper":
 		return GameState.water_level
+	if kind.behaviour == &"fisher":
+		return GameState.water_level + PERCH_HEIGHT
 	var ground := _ground(local)
 	if kind.behaviour in SWIM_AND_WALK and ground < GameState.water_level:
 		return GameState.water_level  # swimming
@@ -229,8 +236,9 @@ func _valid_spot(local: Vector3, kind: CritterKind) -> bool:
 			return _deep(local, kind)
 		&"beaver":
 			return _deep(local, kind) or _on_a_bank(local, kind)
-		&"wader":
-			return _wading(local, kind)
+		&"wader", &"fisher":
+			var fishes := kind.behaviour == &"fisher"
+			return _perch_site(local, kind) if fishes else _wading(local, kind)
 	return _on_a_bank(local, kind)
 
 
@@ -238,6 +246,20 @@ func _valid_spot(local: Vector3, kind: CritterKind) -> bool:
 func _wading(local: Vector3, kind: CritterKind) -> bool:
 	var depth := GameState.water_level - local.y
 	return depth >= kind.wade_depth.x and depth <= kind.wade_depth.y and _gentle(local, kind)
+
+
+# Shallows a perch can stand in ([member CritterKind.wade_depth]), with water to plunge into
+# ([member CritterKind.min_depth]) 2–3.5 m away. ≤ 17 height samples, mostly 1.
+func _perch_site(local: Vector3, kind: CritterKind) -> bool:
+	var depth := GameState.water_level - _ground(local)
+	if depth < kind.wade_depth.x or depth > kind.wade_depth.y:
+		return false
+	for reach: float in [2.0, 3.5]:
+		for d in 8:
+			var spot := local + Vector3.FORWARD.rotated(Vector3.UP, d * TAU / 8.0) * reach
+			if _deep(spot, kind):
+				return true
+	return false
 
 
 # A bank: from just under the waterline up to [member CritterKind.bank_height], gentle, with

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JournalEntry" format=3]
+
+[ext_resource type="Script" path="res://scripts/journal/journal_entry.gd" id="1_je"]
+[ext_resource type="Resource" path="res://data/critters/turtle.tres" id="2_animal"]
+
+[resource]
+script = ExtResource("1_je")
+id = &"turtle"
+display_name = "Pond Turtle"
+blurb = "Suns itself on the bank with its neck stretched out, and slides in when anyone runs by."
+source = 1
+animal = ExtResource("2_animal")
+sight_radius = 5.0

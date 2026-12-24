@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CritterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+
+[resource]
+script = ExtResource("1_ck")
+id = &"turtle"
+shape = &"turtle"
+behaviour = &"amphibian"
+min_depth = 0.1
+bank_height = 0.4
+dive_seconds = Vector2(8, 16)
+hours = Vector2(8, 19)
+biome_counts = Dictionary[StringName, Vector2i]({
+&"lakes": Vector2i(1, 3),
+&"wetland": Vector2i(2, 4)
+})
+chance = 0.75
+scale_range = Vector2(0.85, 1.25)
+group_spread = 2.0
+home_radius = 1.5
+idle_seconds = Vector2(5, 16)
+graze_hop = Vector3(0.25, 0.0, 1.6)
+flee_hop = Vector3(1, 0.05, 0.5)
+zigzag = 15.0
+max_slope = 30.0
+flee_radius = 6.0
+flee_trigger_speed = 2.0
+startle_radius = 1.2
+calm_seconds = 4.0

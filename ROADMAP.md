@@ -451,7 +451,7 @@ make them feel like they live there. One PR per task, in this order.
 - [x] Young with their mothers: some herds bring 1–2 young, smaller, at their mother's side.
 - [x] Drinking at dusk: herds near water walk to the shore, drink and go back.
 - [x] Day and night: daytime herds sleep at night, closer together; running wakes them.
-- [ ] (Optional) Gaps: a procedural critter for the thinnest biomes (wetland turtles, a
+- [x] (Optional) Gaps: a procedural critter for the thinnest biomes (wetland turtles, a
       kingfisher).
 
 **Tests:** young spawn with their herd and keep to their mother; herds go to water only at

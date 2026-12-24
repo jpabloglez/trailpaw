@@ -1,5 +1,5 @@
 class_name CritterSystem
-extends CritterCore
+extends CritterBirds
 ## The critter layer: small animals (rabbits first) that live in packed arrays instead of as
 ## nodes — a light simulation plus one [MultiMeshInstance3D] per kind — so dozens of them cost
 ## less than one [FaunaAgent].
@@ -41,19 +41,13 @@ func _ready() -> void:
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.mesh = ProceduralMeshes.critter(kind.shape)
 		# The bird shader reads a wing beat (custom data) and a tint (colour): set before the count.
-		multimesh.use_custom_data = kind.behaviour == &"wader"
-		multimesh.use_colors = kind.behaviour == &"wader"
+		multimesh.use_custom_data = kind.behaviour in WINGED
+		multimesh.use_colors = kind.behaviour in WINGED
 		multimesh.instance_count = settings.max_total
 		multimesh.visible_instance_count = 0
 		node.multimesh = multimesh
-		if kind.behaviour == &"wader":  # wings folded while wading, beating in flight
-			var wings := ShaderMaterial.new()
-			wings.shader = preload("res://shaders/bird.gdshader")
-			wings.set_shader_parameter(&"flap_rate", 7.0)
-			wings.set_shader_parameter(&"flap_angle", 0.8)
-			wings.set_shader_parameter(&"tuck", 0.05)
-			wings.set_shader_parameter(&"shoulder", Vector2(0.07, 0.7))
-			node.material_override = wings
+		if kind.behaviour in WINGED:  # wings folded while standing, beating in flight
+			node.material_override = wing_material(kind.behaviour)
 		else:
 			var material := StandardMaterial3D.new()
 			material.vertex_color_use_as_albedo = true
@@ -89,6 +83,8 @@ func _ready() -> void:
 		add_child(_whistle)
 	if kinds.any(func(kind: CritterKind) -> bool: return kind.behaviour == &"beaver"):
 		_beaver_parts()
+	if kinds.any(func(kind: CritterKind) -> bool: return kind.behaviour == &"fisher"):
+		_add_perch_view()
 	EventBus.origin_shifted.connect(_on_origin_shifted)
 	if streamer != null:
 		streamer.chunks_changed.connect(sync_from_streamer)
@@ -130,64 +126,72 @@ func sync(lod0_coords: Array[Vector2i]) -> void:
 		i -= 1
 	if _lodges != null:
 		_lodges.keep_only(available)
+	if _perches != null:
+		_perches.keep_only(available)
 	for coord: Vector2i in _rolled.keys():
 		if not available.has(coord):
 			_rolled.erase(coord)  # rolls again (identically) when it comes back
-			_pending.erase(coord)
+	_pending = _pending.filter(
+		func(due: Vector3i) -> bool: return available.has(Vector2i(due.x, due.y))
+	)
 	for coord in lod0_coords:
 		if _rolled.has(coord):
 			continue
 		_rolled[coord] = true
-		_roll(coord, false)
-		_pending.append(coord)
+		var biome := _biome_at(coord)
+		for k in kinds.size():
+			if kinds[k].behaviour == &"amphibian":
+				_pending.append(Vector3i(coord.x, coord.y, k))
+			else:
+				_roll(coord, k, biome)
 
 
-# Spawns the critters of chunk [param coord]: the amphibians (whose banks take many height
-# samples to find, ≈ 0.4 ms a chunk) or every other kind.
-func _roll(coord: Vector2i, amphibians: bool) -> void:
-	var biome := _biome_at(coord)
-	for k in kinds.size():
-		if (kinds[k].behaviour == &"amphibian") != amphibians:
+# Spawns the critters of kind [param k] in chunk [param coord]. Amphibians are rolled one kind and
+# chunk a tick: their banks take many height samples to find (≈ 0.4 ms).
+func _roll(coord: Vector2i, k: int, biome: StringName) -> void:
+	var accept := Callable()
+	if kinds[k].behaviour not in DRY:
+		accept = _livable.bind(kinds[k])
+	# Banks are a narrow strip and deep water is patchy: amphibians and fish look harder
+	# for a group centre (a fish's check is one height sample).
+	var tries := CritterPlan.CENTRE_TRIES
+	if kinds[k].behaviour in PLOPPING:
+		tries = 24
+	if kinds[k].builds_lodge:  # the waterline is a thin strip: look harder
+		accept = _lodge_site.bind(kinds[k])
+		tries = 64
+	var group := CritterPlan.roll_group(
+		coord, terrain.chunk_size, biome, kinds[k], GameState.world_seed, accept, tries
+	)
+	var lodge := Vector3.INF
+	if kinds[k].builds_lodge and group[0] != Vector2.INF:
+		lodge = _build_lodge(coord, group[0])
+	var spots: PackedVector2Array = group[1]
+	for xz in spots:
+		if _kind.size() >= settings.max_total:
+			return
+		var before := _kind.size()
+		_spawn(k, coord, xz)
+		if kinds[k].behaviour == &"fisher" and _kind.size() > before:
+			_give_perches(before, coord)
+		if lodge == Vector3.INF:
 			continue
-		var accept := Callable()
-		if kinds[k].behaviour not in DRY:
-			accept = _livable.bind(kinds[k])
-		# Banks are a narrow strip and deep water is patchy: amphibians and fish look harder
-		# for a group centre (a fish's check is one height sample).
-		var tries := CritterPlan.CENTRE_TRIES
-		if kinds[k].behaviour in PLOPPING:
-			tries = 24
-		if kinds[k].builds_lodge:  # the waterline is a thin strip: look harder
-			accept = _lodge_site.bind(kinds[k])
-			tries = 64
-		var group := CritterPlan.roll_group(
-			coord, terrain.chunk_size, biome, kinds[k], GameState.world_seed, accept, tries
-		)
-		var lodge := Vector3.INF
-		if kinds[k].builds_lodge and group[0] != Vector2.INF:
-			lodge = _build_lodge(coord, group[0])
-		var spots: PackedVector2Array = group[1]
-		for xz in spots:
-			if _kind.size() >= settings.max_total:
-				return
-			var before := _kind.size()
-			_spawn(k, coord, xz)
-			if lodge == Vector3.INF:
-				continue
-			if _kind.size() == before:  # the shallows by the lodge: in its deep water instead
-				_spawn(k, coord, _water_by(lodge, xz, kinds[k]))
-			if _kind.size() > before:
-				_home[before] = lodge
-		if not amphibians and kinds[k].den_family != Vector2i.ZERO:
-			_den_families(k, coord)
+		if _kind.size() == before:  # the shallows by the lodge: in its deep water instead
+			_spawn(k, coord, _water_by(lodge, xz, kinds[k]))
+		if _kind.size() > before:
+			_home[before] = lodge
+	if kinds[k].den_family != Vector2i.ZERO:
+		_den_families(k, coord)
 
 
 ## One decision tick ([param elapsed] seconds since the last one): one chunk's amphibians
-## spawn (they are rolled after the others, spread over ticks), then fleeing, next hops.
+## of a kind spawn (they are rolled after the others, spread over ticks), then fleeing, next hops.
 func tick(elapsed: float) -> void:
 	_tick_count += 1
 	if not _pending.is_empty():
-		_roll(_pending.pop_front(), true)
+		var due: Vector3i = _pending.pop_front()
+		var coord := Vector2i(due.x, due.y)
+		_roll(coord, due.z, _biome_at(coord))
 	var focus := _player()
 	var at := focus.global_position if focus != null else Vector3.INF
 	if focus != null and _player_previous != Vector3.INF and elapsed > 0.0:
@@ -210,6 +214,9 @@ func tick(elapsed: float) -> void:
 			continue
 		if kind.behaviour == &"leaper":
 			_leaper_tick(i, kind)
+			continue
+		if kind.behaviour == &"fisher":
+			_fisher_tick(i, kind, distance, at)
 			continue
 		if kind.behaviour == &"whistler" and _whistler_tick(i, kind, distance):
 			continue
@@ -263,7 +270,7 @@ func draw() -> void:
 			# Low in the water; on its back the flipped body hangs below its origin, so it rises.
 			at.y += (0.17 if _pose[i] == Pose.ON_BACK else -0.08) * _scale[i]
 		_meshes[k].multimesh.set_instance_transform(_counts[k], Transform3D(basis, at))
-		if kinds[k].behaviour == &"wader":
+		if kinds[k].behaviour in WINGED:
 			var flying := 1.0 if is_flying(i) else 0.0
 			_meshes[k].multimesh.set_instance_custom_data(
 				_counts[k], Color(flying, _scale[i] * 40.0, 0.0, 0.0)
@@ -286,6 +293,11 @@ func basis_of(i: int) -> Basis:
 				basis = basis.scaled(Vector3(0.9, 0.8, 0.62))
 		&"leaper":  # nose up leaving the water, nose down diving back
 			basis = basis * Basis(Vector3.RIGHT, lerpf(0.9, -0.9, _t[i]))
+		&"fisher":
+			if _state[i] == State.DIVE:  # plunging: head first
+				basis = basis * Basis(Vector3.RIGHT, lerpf(-0.6, -1.6, _t[i]))
+			elif is_flying(i):  # leaning into its flight
+				basis = basis * Basis(Vector3.RIGHT, -0.8)
 		&"whistler":  # sits up on its haunches now and then, keeping watch
 			var watching := fmod(_time + _scale[i] * 40.0, 7.0) < 3.0
 			if kind.sits_up and _state[i] == State.IDLE and watching:
@@ -338,17 +350,6 @@ func pose_of(i: int) -> int:
 ## Whether critter [param i] is in the water (an otter swimming, or under it).
 func is_swimming(i: int) -> bool:
 	return _to[i].y <= GameState.water_level + 0.01 and not is_inf(GameState.water_level)
-
-
-## Whether critter [param i] is a wader in flight (not just wading a step away).
-func is_flying(i: int) -> bool:
-	var kind := kinds[_kind[i]]
-	return (
-		kind.behaviour == &"wader"
-		and _state[i] == State.FLEE
-		and _t[i] < 1.0
-		and _hop_height[i] >= kind.flee_hop.y * 0.5
-	)
 
 
 ## Lines for the F3 overlay.
@@ -514,26 +515,6 @@ func _dive(i: int, kind: CritterKind, threat: Vector3) -> bool:
 			_state[i] = State.DIVE
 			return true
 	return false
-
-
-# Flies off to shallow water about [member CritterKind.flee_hop] [code]x[/code] metres away,
-# preferring directions away from [param threat], with a splash as it takes off; when none is
-# found it wades a step away instead. ≤ 48 height samples, only when scared.
-func _fly(i: int, kind: CritterKind, threat: Vector3) -> void:
-	var from := _to[i]
-	var away := Vector3(from.x - threat.x, 0.0, from.z - threat.z)
-	if away.length_squared() < 1e-6:
-		away = Vector3(sin(_yaw[i]), 0.0, cos(_yaw[i]))
-	away = away.normalized()
-	for turn: float in DIVE_TURNS:
-		var direction := away.rotated(Vector3.UP, turn)
-		for reach: float in [1.0, 0.7, 1.4, 0.5]:
-			if _hop(i, from, from + direction * kind.flee_hop.x * reach, kind.flee_hop, kind):
-				_splash(from)
-				return
-	var step := away * kind.graze_hop.x
-	if not _hop(i, from, from + step, kind.graze_hop, kind):
-		_t[i] = 1.0
 
 
 # Comes back up on a bank 1.5–8 m from where it dived, out of the fox's reach

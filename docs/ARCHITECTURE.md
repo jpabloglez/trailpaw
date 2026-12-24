@@ -842,8 +842,9 @@ no AnimationTree.
 - **`CritterSystem`** (in `world.tscn` and the terrain sandbox, `data/critters/system.tres`):
   - Since Phase 19 it extends **`CritterCore`**, which holds the kinds, settings and packed
     arrays and the shared low-level moves and checks: hops, splashes and plops, valid spots,
-    ground heights. `CritterSystem` keeps the behaviours and the public queries. The split
-    keeps both files under the 1000-line lint limit.
+    ground heights. **`CritterBirds`** (Phase 22) comes between them with the herons' flight
+    and the kingfishers. `CritterSystem` keeps the other behaviours and the public queries.
+    The split keeps the files under the 1000-line lint limit.
   - Keeps every critter in packed arrays: kind, chunk, home, hop from/to/progress/length/
     height, state (IDLE / HOP / FLEE), timer, yaw, scale, zig-zag sign. Removal swaps with the
     last entry, written out per array, because packed arrays are values in GDScript.
@@ -877,7 +878,7 @@ no AnimationTree.
     hop and resurfacing.
   - The group centre is the first of **24** candidates (`CritterPlan.roll(…, tries)`) that is
     a bank. The group spreads within 2 m and grazes within 1.5 m of home.
-  - **Rolled one chunk per tick**, after the other kinds: finding banks takes ≈ 0.4 ms per
+  - **Rolled one chunk and kind per tick**, after the other kinds: finding banks takes ≈ 0.4 ms per
     chunk (≤ 1.3 ms). A row of chunks turning full-detail at once would otherwise cost
     ~2 ms in one frame; this way frogs appear < 0.2 s after their chunk.
   - **Scared** (the same running-fox rule):
@@ -998,6 +999,18 @@ no AnimationTree.
     and find each other again after fleeing.
   - **Shy:** within 14 m with the fox faster than 1.2 m/s (so even walking), or within 6 m, they
     glide away over the water and never fly.
+- **Pond turtles (Phase 22)** are slow amphibians (`turtle.tres`, mesh in code): wetland (2–4)
+  and lakes (1–3), out 8–19 h. They bask on the banks, crawl 25 cm at a time, slide in when the
+  fox runs up and stay under for 8–16 s.
+- **Kingfishers (Phase 22)** have their own `fisher` behaviour (`kingfisher.tres`, mesh in code
+  with the bird shader's wings): one in 30 % of the wetland, river valley and lakes chunks that
+  have room for its perches, out 6–20 h.
+  - `KingfisherPerches` keeps two bare branches for each bird (one MultiMesh, no colliders), in
+    water 0.1–0.8 m deep with ≥ 0.45 m within 3.5 m, 14–28 m apart. A bird without room for the
+    second does not spawn.
+  - Every 5–14 s it plunges within 4 m (`State.DIVE`, a plop), is hidden for a moment and flies
+    back, or turns to look elsewhere. Scared (9 m and running, or 3 m), it flies to the perch
+    farther from the fox.
 - `CritterSystem.basis_of(i)` is the pose and size of a critter as drawn; `draw()` uses it,
   and tests read it.
 
