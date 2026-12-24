@@ -247,6 +247,13 @@ func _fit_capsule(animal: AnimalSpecies) -> void:
 	holder.position.y = capsule.radius
 
 
+## Calls now, if its species has a voice.
+func call_out() -> void:
+	var voice := get_node_or_null("%Voice") as AnimalVoice
+	if voice != null:
+		voice.call_now()
+
+
 ## What the player can do with this animal now ([FaunaSocial]).
 func social_definition() -> InteractionDefinition:
 	return social.definition if social != null else null

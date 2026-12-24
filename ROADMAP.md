@@ -473,7 +473,8 @@ this order.
 - [x] Trusted animals come closer: they flee later, and friends do not flee from the fox at all.
 - [x] A companion: invite a friend, it keeps up with you, until you say goodbye.
 - [x] The companion is saved with the game.
-- [ ] (Optional) Life together: it plays, answers and looks towards things nearby.
+- [x] (Optional) Life together: it plays, answers a sniff and looks towards things nearby; a
+      heart on the map shows where it waits.
 
 **Tests:** trust is capped per day, never drops and survives save/load and migration; friends
 do not flee; the companion outlives its chunk, keeps up and never doubles.

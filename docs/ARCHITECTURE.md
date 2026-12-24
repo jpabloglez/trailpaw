@@ -849,6 +849,13 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       stands on land with dry ground beside it; saving meanwhile keeps it.
     - No double: while it travels `FaunaDirector.set_away()` leaves its place out when its herd
       is rolled again, and its young get another mother. Goodbye clears it.
+    - Life together: `CompanionLife` (in `world.tscn`, 4 Hz) makes it play once the fox has stood
+      in `Idle` for 20 s (at most once a minute, until the fox moves), and look towards the
+      nearest find (20 m) or, with the fox standing, hinted landmark (`LandmarkHints.nearest()`,
+      1500 m). Standing, it turns its body (`FaunaCompanionState.point`), and a `HeadLook` with
+      `only_gaze` turns its head. When the fox sniffs it sniffs too, calls if it has a voice, and
+      notices finds up to 60 m away for 8 s.
+    - `MapScreen.companion_mark()` draws a heart where it is when over 12 m from the fox.
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip

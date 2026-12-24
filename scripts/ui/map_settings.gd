@@ -34,5 +34,9 @@ extends Resource
 @export var lookout_color: Color = Color(0.45, 0.42, 0.4)
 ## Mark of the home den.
 @export var den_color: Color = Color(0.55, 0.36, 0.2)
+## Heart of a companion that is not with the fox.
+@export var companion_color: Color = Color(0.93, 0.36, 0.42)
+## The companion is marked when farther than this from the fox (m).
+@export_range(0.0, 200.0, 1.0, "suffix:m") var companion_apart: float = 12.0
 ## Marker size on screen (pixels).
 @export_range(4.0, 64.0, 1.0) var marker_size: float = 20.0

@@ -1,6 +1,7 @@
 class_name CompanionSettings
 extends Resource
-## How a companion keeps up with the fox ([FaunaCompanionState], [CompanionKeeper], Phase 23).
+## How a companion keeps up with the fox ([FaunaCompanionState], [CompanionKeeper]) and what it
+## does of its own accord ([CompanionLife]). Phase 23.
 ## Values live in [code]data/fauna/companion.tres[/code].
 
 @export_group("Following")
@@ -27,6 +28,20 @@ extends Resource
 ## Beyond this distance it stands frozen: the ground there may not be solid any more.
 @export_range(10.0, 200.0, 1.0, "suffix:m") var freeze_distance: float = 55.0
 
+@export_group("Life together")
+## It plays once the fox has stood still this long…
+@export_range(1.0, 600.0, 1.0, "suffix:s") var play_after: float = 20.0
+## …and not again for this long.
+@export_range(0.0, 3600.0, 1.0, "suffix:s") var play_every: float = 60.0
+## It looks towards finds this close (m)…
+@export_range(0.0, 200.0, 1.0, "suffix:m") var find_range: float = 20.0
+## …and this close just after the fox sniffed.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var keen_find_range: float = 60.0
+## It looks towards landmarks hinted at this close (m).
+@export_range(0.0, 5000.0, 10.0, "suffix:m") var landmark_range: float = 1500.0
+## How long it looks farther after a sniff.
+@export_range(0.0, 60.0, 0.5, "suffix:s") var keen_seconds: float = 8.0
+
 
 ## Returns human-readable problems with the data; empty when valid.
 func get_validation_errors() -> PackedStringArray:
@@ -35,4 +50,6 @@ func get_validation_errors() -> PackedStringArray:
 		errors.append("arrive_distance and stuck_distance must be < lost_distance")
 	if lost_distance >= freeze_distance:
 		errors.append("lost_distance must be < freeze_distance")
+	if keen_find_range < find_range:
+		errors.append("keen_find_range must not be smaller than find_range")
 	return errors

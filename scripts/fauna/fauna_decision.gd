@@ -105,9 +105,9 @@ static func sleep_choice(current: StringName, next: StringName) -> StringName:
 
 
 ## What an animal travelling with the player does: it stays with it, but for a moment of
-## greeting not over yet.
+## greeting or playing ([CompanionLife]) not over yet.
 static func companion_choice(current: StringName, done: bool) -> StringName:
-	return SOCIAL if current == SOCIAL and not done else COMPANION
+	return current if current in [SOCIAL, PLAY] and not done else COMPANION
 
 
 ## Whether the player perceived is loud enough to wake an animal: near and running.

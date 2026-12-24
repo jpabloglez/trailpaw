@@ -220,3 +220,13 @@ func test_a_young_one_without_its_mother_lives_on_alone() -> void:
 		seen[_state(calf)] = true
 	assert_bool(seen.has(FaunaDecision.TAG_ALONG)).is_false()
 	assert_bool(calf.young).is_true()  # still small
+
+
+func test_a_mother_gone_while_her_herd_spawns_is_not_found() -> void:
+	_floor()
+	var herd := FaunaHerd.new()
+	var mother := _agent(Vector3.ZERO, 1)
+	herd.add(mother, 0)
+	assert_object(herd.member_at(0)).is_same(mother)
+	mother.free()
+	assert_object(herd.member_at(0)).is_null()

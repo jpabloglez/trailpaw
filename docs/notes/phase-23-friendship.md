@@ -100,6 +100,7 @@ A herd alarm still spreads whatever the trust.
 
 - It plays when the fox stands still for a while, answers its call, and looks towards a nearby
   find or hinted landmark. It has its own marker on the map when it is waiting.
+- As built: the fox has no call, so the companion answers its sniff (Q).
 
 ## Budget and risks
 
