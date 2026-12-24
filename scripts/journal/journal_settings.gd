@@ -21,6 +21,14 @@ func entry(id: StringName) -> JournalEntry:
 	return null
 
 
+## The entry of the wild species [param species_id] ([member FaunaSpecies.id]), or null.
+func species_entry(species_id: StringName) -> JournalEntry:
+	for e in entries:
+		if e.source == JournalEntry.Source.FAUNA and (e.animal as FaunaSpecies).id == species_id:
+			return e
+	return null
+
+
 ## Returns human-readable problems with the data; empty when valid.
 func get_validation_errors() -> PackedStringArray:
 	var errors := PackedStringArray()

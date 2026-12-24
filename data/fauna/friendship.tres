@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FriendshipSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/fauna/friendship_settings.gd" id="1_fs"]
+
+[resource]
+script = ExtResource("1_fs")
+greet_points = 5.0
+play_points = 8.0
+daily_cap = 25.0
+familiar_at = 25.0
+friend_at = 70.0

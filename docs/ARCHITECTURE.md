@@ -813,6 +813,13 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
     - Waking: a player within `FaunaProfile.wake_radius` (12 m) moving faster than `wake_speed`
       (5 m/s: running, not trotting; `FaunaPerception.player_speed`), or a member fleeing, gets
       the whole herd up for `awake_minutes` (30 game minutes).
+  - **Friendship (Phase 23, ADR-014):** `Friendship` (pure) keeps 0–100 trust per species, values
+    in `data/fauna/friendship.tres`: a greeting earns 5, playing 8, at most 25 a game day; tiers
+    `FAMILIAR` at 25 and `FRIEND` at 70. It never goes down.
+    - `FriendshipTracker` (in `world.tscn`, off in the attract world) feeds it from
+      `EventBus.animal_greeted` / `animal_played` and announces each new tier once on
+      `EventBus.friendship_tier_reached` (not on loading), which `DiscoveryCard` shows.
+    - The journal's cards of met wild species show it as five hearts (`HeartRow`).
   - **AI LOD** (4 Hz checks): ≤ 40 m full (brain 5 Hz, ground alignment every 4th tick); ≤ 90 m
     brain 2 Hz, behaviour every 3rd tick (`FaunaAgent.tick_stride`), no alignment; beyond,
     frozen (`PROCESS_MODE_DISABLED`). Fauna skip footstep analysis and share one looped clip
@@ -1561,6 +1568,9 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   empty trip, counted from then on (fixture `tests/fixtures/save_v4.json`).
 - **Den (Phase 21, SaveData v6):** see §7.s. `WorldController` saves `DenDirector.home` in
   `SaveData.den` and restores it; `SaveMigrations.v5_to_v6` adds no home.
+- **Friendship (Phase 23, SaveData v7):** see §7 (Friendship). `WorldController` saves
+  `FriendshipTracker.friendship` in `SaveData.friendship` and restores it;
+  `SaveMigrations.v6_to_v7` starts every species as a stranger.
 - **Map screen (Phase 10b):** `MapScreen` (built in code by `GameFlow`, layer 55, values in
   `data/ui/map.tres`) opens with the `map` action (M, remappable) or the pause menu's Map
   button, and pauses the world.

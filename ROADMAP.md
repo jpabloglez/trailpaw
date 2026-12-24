@@ -460,6 +460,28 @@ dusk and only when it is near; herds sleep only at night and wake on a running f
 
 ---
 
+## Phase 23 — Friendship and a companion
+
+The animals remember how you treat them: a species you greet and play with comes to trust you,
+and one of its animals can travel with you (B2 in
+[docs/notes/next-features.md](docs/notes/next-features.md); design and tests in
+[docs/notes/phase-23-friendship.md](docs/notes/phase-23-friendship.md)). One PR per task, in
+this order.
+
+- [x] Trust per species: earned by greeting and playing, saved (SaveData v7, ADR-014), shown as
+      hearts in the journal, with a card for each tier.
+- [ ] Trusted animals come closer: they flee later, and friends do not flee at all.
+- [ ] A companion: invite a friend, it keeps up with you, until you say goodbye.
+- [ ] The companion is saved with the game.
+- [ ] (Optional) Life together: it plays, answers and looks towards things nearby.
+
+**Tests:** trust is capped per day, never drops and survives save/load and migration; friends
+do not flee; the companion outlives its chunk, keeps up and never doubles.
+**Exit:** a player has a favourite animal and can cross a biome with a companion without losing
+it.
+
+---
+
 ## Gamepad support (backlog item)
 
 Play and use every menu with a gamepad (Xbox-style names; Godot's SDL mapping covers other pads).
