@@ -7,7 +7,8 @@ extends Node3D
 ## and a herd spawns whole or not at all (as one [FaunaHerd], so it stays together). Young
 ## (Phase 22) spawn by their mother and are left out when she could not appear. At their
 ## drinking hours ([member FaunaSpecies.drink_hours]: dusk), a herd looks once a day for water
-## near it ([method find_shore]) and, when there is some, goes to drink.
+## near it ([method find_shore]) and, when there is some, goes to drink. Animals react as much as
+## their species trusts the fox ([member friends], Phase 23, [FriendshipEffects]).
 ##
 ## AI LOD by distance to the player: full rate within [member FaunaSettings.full_radius], a
 ## slower brain, movement every [member FaunaSettings.mid_stride] ticks and no ground alignment up
@@ -36,6 +37,8 @@ const CHECK_HZ: float = 4.0
 @export var agent_scene: PackedScene
 ## The player (distances, spawn clearance); defaults to the [code]player[/code] group.
 @export var player: Node3D
+## How much each species trusts the fox (optional: strangers without it).
+@export var friends: FriendshipTracker
 
 var _agents: Array[FaunaAgent] = []
 var _agent_chunk: Dictionary[FaunaAgent, Vector2i] = {}
@@ -44,6 +47,7 @@ var _queue: Array = []
 var _members: Array = []  # [spawn, coord, herd, slot] of the herd being spawned, one per frame
 var _resolver: BiomeResolver
 var _since_check: float = 0.0
+var _reactions: Dictionary[FaunaSpecies, FaunaProfile] = {}  # adapted to its trust
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -51,6 +55,7 @@ func _ready() -> void:
 	_ray.collision_mask = 1
 	if streamer != null:
 		streamer.chunks_changed.connect(sync_from_streamer)
+	EventBus.friendship_tier_reached.connect(_on_tier_reached)
 	add_to_group(WorldStreamer.DEBUG_LINES_GROUP)
 	warm_up()
 
@@ -301,6 +306,7 @@ func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent
 		return null
 	var agent := agent_scene.instantiate() as FaunaAgent
 	agent.fauna = species
+	agent.reactions = _reactions_of(species)
 	agent.decision_seed = spawn[2]
 	(agent.get_node("StateMachine/Drink") as FaunaDrinkState).drink_seconds = settings.drink_seconds
 	if mother != null:
@@ -312,6 +318,28 @@ func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent
 	_agents.append(agent)
 	_agent_chunk[agent] = coord
 	return agent
+
+
+# How [param species] reacts to the fox now (one shared copy per species).
+func _reactions_of(species: FaunaSpecies) -> FaunaProfile:
+	if friends == null:
+		return species.profile
+	if not _reactions.has(species):
+		var friendship := friends.friendship
+		_reactions[species] = FriendshipEffects.adapted(
+			species.profile, friendship.tier(species.id), friendship.settings
+		)
+	return _reactions[species]
+
+
+# A species trusts the fox more: its animals already out change at once.
+func _on_tier_reached(species_id: StringName, _tier: int) -> void:
+	for species: FaunaSpecies in _reactions.keys():
+		if species.id == species_id:
+			_reactions.erase(species)
+	for agent in _agents:
+		if agent.fauna.id == species_id:
+			agent.reactions = _reactions_of(agent.fauna)
 
 
 func _despawn(agent: FaunaAgent) -> void:
