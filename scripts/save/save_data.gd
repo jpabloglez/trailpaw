@@ -39,7 +39,8 @@ var journal: Dictionary = {}
 var travel: Dictionary = {}
 ## The home den ([method DenHome.to_dict]; empty without one).
 var den: Dictionary = {}
-## The species' trust ([method Friendship.to_dict]).
+## The species' trust ([method Friendship.to_dict]) and, as [code]companion[/code], the animal
+## travelling with the fox ([method CompanionKeeper.to_dict]; empty without one).
 var friendship: Dictionary = {}
 
 

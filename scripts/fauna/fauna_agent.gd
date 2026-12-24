@@ -51,6 +51,10 @@ var herd: FaunaHerd
 var young: bool = false
 ## The adult a young one keeps to (null for adults, or once she has gone).
 var mother: FaunaAgent
+## The chunk whose herd it spawned with, and its place in it (−1: none). With them
+## [FaunaPlan] rolls this very animal again.
+var origin_chunk: Vector2i = Vector2i.ZERO
+var origin_slot: int = -1
 ## Whether it travels with the fox ([CompanionKeeper], Phase 23).
 var companion: bool = false
 ## Reactions to use instead of its species' (Phase 23: trust adapts them); null for those.

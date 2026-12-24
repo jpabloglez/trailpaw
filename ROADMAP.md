@@ -472,7 +472,7 @@ this order.
       hearts in the journal, with a card for each tier.
 - [x] Trusted animals come closer: they flee later, and friends do not flee from the fox at all.
 - [x] A companion: invite a friend, it keeps up with you, until you say goodbye.
-- [ ] The companion is saved with the game.
+- [x] The companion is saved with the game.
 - [ ] (Optional) Life together: it plays, answers and looks towards things nearby.
 
 **Tests:** trust is capped per day, never drops and survives save/load and migration; friends

@@ -125,7 +125,7 @@ fog_depth_curve = 1.6
 fog_depth_begin = 90.0
 fog_depth_end = 200.0
 
-[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "animal", "spawner", "biome_tracker", "exploration", "encounters", "travel", "hamlets", "music", "dens", "friends")]
+[node name="World" type="Node3D" node_paths=PackedStringArray("streamer", "animal", "spawner", "biome_tracker", "exploration", "encounters", "travel", "hamlets", "music", "dens", "friends", "companions")]
 script = ExtResource("56_world")
 autosave = ExtResource("57_auto")
 streamer = NodePath("WorldStreamer")
@@ -139,6 +139,7 @@ hamlets = NodePath("HamletDirector")
 music = NodePath("MusicDirector")
 dens = NodePath("DenDirector")
 friends = NodePath("FriendshipTracker")
+companions = NodePath("CompanionKeeper")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_atku0")

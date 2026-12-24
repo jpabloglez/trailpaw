@@ -48,6 +48,8 @@ var _members: Array = []  # [spawn, coord, herd, slot] of the herd being spawned
 var _resolver: BiomeResolver
 var _since_check: float = 0.0
 var _reactions: Dictionary[FaunaSpecies, FaunaProfile] = {}  # adapted to its trust
+var _away_chunk: Vector2i = Vector2i.ZERO  # where the companion comes from…
+var _away_slot: int = -1  # …and its place in that herd (−1: nobody is away)
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -90,8 +92,12 @@ func _process(delta: float) -> void:
 		if not _members.is_empty():
 			var member: Array = _members.pop_front()
 			var herd := member[2] as FaunaHerd
-			var agent := _spawn(member[0], member[1], herd)
+			var agent: FaunaAgent = null
+			if not is_away(member[1], member[3]):
+				agent = _spawn(member[0], member[1], herd)
 			if agent != null:
+				agent.origin_chunk = member[1]
+				agent.origin_slot = member[3]
 				herd.add(agent, member[3])
 	_since_check += delta
 	if _since_check >= 1.0 / CHECK_HZ:
@@ -264,6 +270,34 @@ func adopt(agent: FaunaAgent) -> void:
 	_agent_chunk[agent] = Vector2i(floori(at.x), floori(at.z))
 
 
+## The animal of place [param slot] in the herd of chunk [param coord] is travelling: the herd
+## spawns without it, so there is no double (−1: nobody is away).
+func set_away(coord: Vector2i, slot: int) -> void:
+	_away_chunk = coord
+	_away_slot = slot
+
+
+## Whether the animal of place [param slot] in the herd of chunk [param coord] is travelling.
+func is_away(coord: Vector2i, slot: int) -> bool:
+	return _away_slot >= 0 and slot == _away_slot and coord == _away_chunk
+
+
+## The species of the biomes' tables with [param id], or null.
+func find_species(id: StringName) -> FaunaSpecies:
+	if terrain != null and terrain.biomes != null:
+		for biome in terrain.biomes.biomes:
+			for entry in biome.fauna:
+				if entry.species != null and entry.species.id == id:
+					return entry.species
+	return null
+
+
+## A grown animal of [param species] standing at [param ground] (local), in the world but not
+## among those the director looks after ([method adopt]).
+func make_agent(species: FaunaSpecies, decision_seed: int, ground: Vector3) -> FaunaAgent:
+	return _make(species, decision_seed, ground, null)
+
+
 ## Dry, gentle ground under [param local] (INF when unsuitable or not loaded).
 func ground_at(local: Vector3) -> Vector3:
 	_ray.from = Vector3(local.x, 300.0, local.z)
@@ -323,6 +357,8 @@ func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent
 	var mother: FaunaAgent = null
 	if spawn.size() > 3 and int(spawn[3]) >= 0:
 		mother = herd.member_at(int(spawn[3])) if herd != null else null
+		if mother == null and herd != null and is_away(coord, int(spawn[3])):
+			mother = herd.any_adult()  # hers is travelling with the fox
 		if mother == null:
 			return null  # no young without its mother
 	var absolute_xz: Vector2 = spawn[1]
@@ -335,19 +371,26 @@ func _spawn(spawn: Array, coord: Vector2i, herd: FaunaHerd = null) -> FaunaAgent
 	var ground := ground_at(local)
 	if ground == Vector3.INF:
 		return null
+	var agent := _make(species, spawn[2], ground, mother)
+	_agents.append(agent)
+	_agent_chunk[agent] = coord
+	return agent
+
+
+func _make(
+	species: FaunaSpecies, decision_seed: int, ground: Vector3, mother: FaunaAgent
+) -> FaunaAgent:
 	var agent := agent_scene.instantiate() as FaunaAgent
 	agent.fauna = species
 	agent.reactions = _reactions_of(species)
-	agent.decision_seed = spawn[2]
+	agent.decision_seed = decision_seed
 	(agent.get_node("StateMachine/Drink") as FaunaDrinkState).drink_seconds = settings.drink_seconds
 	if mother != null:
 		agent.young = true
 		agent.mother = mother
 	agent.position = ground + Vector3.UP * 0.1
-	agent.rotation.y = float(spawn[2] % 628) / 100.0
+	agent.rotation.y = float(decision_seed % 628) / 100.0
 	add_child(agent)
-	_agents.append(agent)
-	_agent_chunk[agent] = coord
 	return agent
 
 
