@@ -108,6 +108,7 @@
 [ext_resource type="Script" path="res://scripts/world/den_director.gd" id="210_dens"]
 [ext_resource type="Resource" path="res://data/world/dens.tres" id="211_denset"]
 [ext_resource type="Script" path="res://scripts/ui/den_compass.gd" id="212_compass"]
+[ext_resource type="Script" path="res://scripts/ui/compass_strip.gd" id="223_strip"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k7oal"]
 
@@ -415,6 +416,9 @@ script = ExtResource("212_compass")
 settings = ExtResource("211_denset")
 dens = NodePath("../DenDirector")
 player = NodePath("../Animal")
+
+[node name="CompassStrip" type="CanvasLayer" parent="."]
+script = ExtResource("223_strip")
 
 [node name="FarmLife" type="Node" parent="." node_paths=PackedStringArray("director", "player")]
 script = ExtResource("95_farm")

@@ -10,6 +10,9 @@ extends CanvasLayer
 
 ## Seconds between updates.
 const INTERVAL: float = 0.1
+## Distance to the top of the screen (pixels), alone and under the [CompassStrip].
+const TOP: float = 14.0
+const TOP_UNDER_STRIP: float = 54.0
 ## Colour of the arrow and its text.
 const TINT: Color = Color(1.0, 0.96, 0.88, 0.7)
 
@@ -37,7 +40,7 @@ func _ready() -> void:
 	_box.name = "Compass"
 	_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_box.position.y = 14.0
+	_box.position.y = TOP
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override(&"separation", 2)
 	add_child(_box)
@@ -81,6 +84,7 @@ func update() -> void:
 		_showing = _distance > settings.compass_min_distance
 	_box.visible = _showing
 	if _showing:
+		_box.position.y = TOP_UNDER_STRIP if Settings.compass == &"on" else TOP
 		_arrow.rotation = _angle
 		_label.text = "Home · %s" % TravelPage.distance_text(_distance)
 		_arrow.queue_redraw()

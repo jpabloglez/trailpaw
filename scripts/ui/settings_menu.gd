@@ -232,6 +232,7 @@ func _refresh() -> void:
 	(control("SprintMode") as OptionButton).select(1 if Settings.sprint_toggle else 0)
 	(control("RestMode") as OptionButton).select(1 if Settings.rest_toggle else 0)
 	(control("ShowHints") as CheckBox).set_pressed_no_signal(Settings.hints.enabled)
+	(control("Compass") as CheckBox).set_pressed_no_signal(Settings.compass == &"on")
 	(control("HomeCompass") as CheckBox).set_pressed_no_signal(Settings.home_compass == &"on")
 	(control("NeedEffects") as OptionButton).select(
 		Settings.NEED_EFFECTS.find(Settings.need_effects)
@@ -355,12 +356,19 @@ func _interface_tab() -> Control:
 	hints.toggled.connect(func(on: bool) -> void: Settings.hints.enabled = on)
 	_row(grid, "Show hints", hints)
 	var compass := CheckBox.new()
-	compass.name = "HomeCompass"
-	compass.tooltip_text = "An arrow at the top of the screen pointing to your den"
+	compass.name = "Compass"
+	compass.tooltip_text = "North, east, south and west at the top of the screen"
 	compass.toggled.connect(
+		func(on: bool) -> void: Settings.set_choice(&"compass", &"on" if on else &"off")
+	)
+	_row(grid, "Compass", compass)
+	var home := CheckBox.new()
+	home.name = "HomeCompass"
+	home.tooltip_text = "An arrow at the top of the screen pointing to your den"
+	home.toggled.connect(
 		func(on: bool) -> void: Settings.set_choice(&"home_compass", &"on" if on else &"off")
 	)
-	_row(grid, "Home compass", compass)
+	_row(grid, "Home compass", home)
 	var again := Button.new()
 	again.name = "TeachAgain"
 	again.text = "Teach me again"

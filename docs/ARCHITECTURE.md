@@ -1366,6 +1366,10 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   "Home · 420 m", shown when the den is farther than 60 m. Its angle is
   `DenCompass.bearing(camera forward, fox, den)` on absolute positions, so origin shifts do
   not move it. Settings → Interface → Home compass (`Settings.home_compass`, on / off).
+- **Compass (`CompassStrip`, a CanvasLayer):** N, NE, E… slide past a mark at the top of the
+  screen (180° of horizon, `heading_of(camera forward)`, north is −Z). Settings → Interface →
+  Compass (`Settings.compass`, on / off). The home arrow moves below it while it shows. The map,
+  always north up, has N, E, S and W on its edges (`MapScreen.compass_points()`).
 - **Map:** the home den is a brown dome with a dark mouth. Director disabled (and compass
   freed) in the attract world.
 
@@ -1390,14 +1394,15 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   - The `Windows` material surfaces share one emissive material, which glows warm with the
     darkness (the sky's stars).
   - Houses get chimney smoke (soft-dot `GPUParticles3D`, off on Low).
-  - **Far plumes (Phase 16b):** hamlets that are not built but lie within `plume_radius`
-    (1.2 km) show one tall, slow grey smoke column (`plume_height` 60 m). It is a clue for
+  - **Far plumes (Phase 16b):** hamlets within `plume_radius` (1.2 km)
+    show one tall, slow grey smoke column (`plume_height` 60 m). It is a clue for
     finding them, since hamlets stay rare.
     - The plume is a `GPUParticles3D` of 48 soft dots, 16 m wide and growing as they rise.
       Its material sets `disable_fog`, so it reads above the hazy horizon.
     - It dims at night and is in the floating-origin group (`plume_of(cell)`).
-    - It is freed when the hamlet is built (its chimneys take over) or beyond the radius.
-      There are none on Low.
+    - It stays while the hamlet is built (from 300 m the houses cannot be made out yet) until
+      the fox is within `plume_near` (120 m), where the chimneys take over: it stops and its
+      last smoke drifts away. There are none on Low.
 - **The map** marks the hamlets you have explored with a small house icon
   (`MapScreen.hamlet_marks()`).
 - **`FarmLife`** (both world scenes) populates each hamlet as it's built

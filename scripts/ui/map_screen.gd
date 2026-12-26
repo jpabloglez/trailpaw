@@ -41,6 +41,7 @@ func _ready() -> void:
 	var frame := Control.new()
 	frame.name = "Frame"
 	frame.custom_minimum_size = Vector2.ONE * SETTINGS.display_size
+	frame.clip_contents = true  # the circle of a far hint ends at the map's edge
 	box.add_child(frame)
 	_texture_rect = TextureRect.new()
 	_texture_rect.name = "Image"
@@ -249,6 +250,20 @@ func _draw_markers() -> void:
 	)
 	_overlay.draw_colored_polygon(arrow, SETTINGS.player_color)
 	_overlay.draw_polyline(arrow + PackedVector2Array([arrow[0]]), Color.BLACK, 2.0, true)
+	var points := compass_points(_overlay.size)
+	for letter: String in points:
+		_letter(points[letter], letter)
+
+
+## Where the compass letters go on a map of [param size] (pixels): the middle of each edge.
+static func compass_points(size: Vector2) -> Dictionary[String, Vector2]:
+	var inset := SETTINGS.compass_inset
+	return {
+		"N": Vector2(size.x * 0.5, inset),
+		"E": Vector2(size.x - inset, size.y * 0.5),
+		"S": Vector2(size.x * 0.5, size.y - inset),
+		"W": Vector2(inset, size.y * 0.5),
+	}
 
 
 ## Explored hamlets within the map's span (absolute well positions).
@@ -330,6 +345,17 @@ func companion_mark() -> Vector3:
 	if friend.horizontal_distance_to(world.animal.global_position) <= SETTINGS.companion_apart:
 		return Vector3.INF
 	return GameState.absolute_position(friend.global_position)
+
+
+# A compass letter on a dark disc, so it reads over land, snow and fog alike.
+func _letter(at: Vector2, letter: String) -> void:
+	var tint := CompassStrip.NORTH_TINT if letter == "N" else Color.WHITE
+	var font := ThemeDB.fallback_font
+	var size := roundi(SETTINGS.compass_inset)
+	var width := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_overlay.draw_circle(at, SETTINGS.compass_inset * 0.75, Color(0.1, 0.09, 0.08, 0.65))
+	var corner := at + Vector2(-width * 0.5, size * 0.36)
+	_overlay.draw_string(font, corner, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)
 
 
 # A heart: the companion.

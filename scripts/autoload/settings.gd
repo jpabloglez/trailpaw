@@ -38,11 +38,14 @@ const MUSIC_FREQUENCIES: Array[StringName] = [&"often", &"sometimes", &"never"]
 const NEED_EFFECTS: Array[StringName] = [&"normal", &"gentle", &"off"]
 ## Whether the home compass shows the way to the den ([DenCompass], Phase 21).
 const HOME_COMPASS: Array[StringName] = [&"on", &"off"]
+## Whether the compass shows at the top of the screen ([CompassStrip]).
+const COMPASS: Array[StringName] = [&"on", &"off"]
 ## Settings set with [method set_choice] → their allowed values.
 const CHOICES: Dictionary = {
 	&"music_frequency": MUSIC_FREQUENCIES,
 	&"need_effects": NEED_EFFECTS,
 	&"home_compass": HOME_COMPASS,
+	&"compass": COMPASS,
 }
 ## Gameplay actions the player may rebind (debug keys are fixed).
 const REMAPPABLE: Array[StringName] = [
@@ -102,6 +105,8 @@ var music_frequency: StringName = &"sometimes"
 var need_effects: StringName = &"normal"
 ## Whether the home compass shows ([constant HOME_COMPASS]).
 var home_compass: StringName = &"on"
+## Whether the compass shows ([constant COMPASS]).
+var compass: StringName = &"on"
 ## Sprint: press once to run, again (or stop) to walk — instead of holding the key.
 var sprint_toggle: bool = false
 ## Rest: press once to lie down, again (or move) to get up — instead of holding the key.
@@ -279,6 +284,7 @@ func save_settings() -> Error:
 	config.set_value("controls", "rest_toggle", rest_toggle)
 	config.set_value("interface", "ui_scale", ui_scale)
 	config.set_value("interface", "home_compass", String(home_compass))
+	config.set_value("interface", "compass", String(compass))
 	config.set_value("gameplay", "need_effects", String(need_effects))
 	hints.write(config)
 	for action in REMAPPABLE:
@@ -309,8 +315,10 @@ func load_settings() -> void:
 	music_frequency = frequency if frequency in MUSIC_FREQUENCIES else &"sometimes"
 	var effects := StringName(str(config.get_value("gameplay", "need_effects", "normal")))
 	need_effects = effects if effects in NEED_EFFECTS else &"normal"
-	var compass := StringName(str(config.get_value("interface", "home_compass", "on")))
-	home_compass = compass if compass in HOME_COMPASS else &"on"
+	var home := StringName(str(config.get_value("interface", "home_compass", "on")))
+	home_compass = home if home in HOME_COMPASS else &"on"
+	var points := StringName(str(config.get_value("interface", "compass", "on")))
+	compass = points if points in COMPASS else &"on"
 	mouse_sensitivity = clampf(
 		float(config.get_value("controls", "mouse_sensitivity", 1.0)), 0.2, 3.0
 	)
