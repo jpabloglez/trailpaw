@@ -27,6 +27,7 @@ func after_test() -> void:
 	Settings.set_ui_scale(1.0)
 	Settings.set_choice(&"need_effects", &"normal")
 	Settings.set_choice(&"home_compass", &"on")
+	Settings.set_choice(&"compass", &"on")
 	Settings.config_path = _saved_path
 	if FileAccess.file_exists(TEST_PATH):
 		DirAccess.remove_absolute(TEST_PATH)
@@ -51,6 +52,7 @@ func test_settings_persist_across_a_save_and_a_load() -> void:
 	Settings.set_rest_toggle(true)
 	Settings.set_ui_scale(1.3)
 	Settings.set_choice(&"home_compass", &"off")
+	Settings.set_choice(&"compass", &"off")
 	assert_str(String(Settings.rebind(&"jump", _key(KEY_K)))).is_empty()
 	assert_int(Settings.save_settings()).is_equal(OK)
 	# Forget everything, then read it back.
@@ -65,6 +67,7 @@ func test_settings_persist_across_a_save_and_a_load() -> void:
 	Settings.set_rest_toggle(false)
 	Settings.set_ui_scale(1.0)
 	Settings.set_choice(&"home_compass", &"on")
+	Settings.set_choice(&"compass", &"on")
 	Settings.restore_default_bindings()
 	Settings.load_settings()
 	assert_str(String(Settings.quality.id)).is_equal("low")
@@ -78,6 +81,7 @@ func test_settings_persist_across_a_save_and_a_load() -> void:
 	assert_bool(Settings.rest_toggle).is_true()
 	assert_float(Settings.ui_scale).is_equal_approx(1.3, 1e-4)
 	assert_str(String(Settings.home_compass)).is_equal("off")
+	assert_str(String(Settings.compass)).is_equal("off")
 	assert_float(get_tree().root.content_scale_factor).is_equal_approx(1.3, 1e-4)
 	assert_bool(InputMap.action_has_event(&"jump", _key(KEY_K))).is_true()
 	assert_bool(InputMap.action_has_event(&"jump", _key(KEY_SPACE))).is_false()

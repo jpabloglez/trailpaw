@@ -324,3 +324,20 @@ func test_a_companion_left_waiting_is_marked() -> void:
 	map.finish_render_now()
 	await get_tree().process_frame
 	map.close()
+
+
+func test_the_compass_letters_lie_north_up() -> void:
+	var points := MapScreen.compass_points(Vector2(640, 640))
+	var renderer := _renderer(1000.0)
+	var here := renderer.pixel_of(SPAWN.x, SPAWN.y)
+	var north := renderer.pixel_of(SPAWN.x, SPAWN.y - 100.0) - here
+	var east := renderer.pixel_of(SPAWN.x + 100.0, SPAWN.y) - here
+	var middle := Vector2(320, 320)
+	assert_float((points["N"] - middle).normalized().dot(north.normalized())).is_equal_approx(
+		1, 1e-3
+	)
+	assert_float((points["E"] - middle).normalized().dot(east.normalized())).is_equal_approx(
+		1, 1e-3
+	)
+	assert_vector(points["S"] - middle).is_equal_approx(middle - points["N"], Vector2.ONE * 0.01)
+	assert_vector(points["W"] - middle).is_equal_approx(middle - points["E"], Vector2.ONE * 0.01)

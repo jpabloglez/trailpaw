@@ -5,9 +5,9 @@ extends Node3D
 ## houses, the well and fences), windows that glow at night and chimney smoke (off on Low).
 ## A hamlet is one node in the floating-origin group, its pieces placed relative to its well.
 ## [br][br]
-## Hamlets farther away, up to [member HamletSettings.plume_radius], show only a tall, slow smoke
+## Hamlets up to [member HamletSettings.plume_radius] away also show a tall, slow smoke
 ## plume above their roofs: a clue seen across the land (it ignores the distance fog, so it reads
-## above the hazy horizon). It hands over to the chimneys when the hamlet is built.
+## above the hazy horizon). It hands over to the chimneys close by.
 ## [br][br]
 ## Budget: hamlets are looked up once a second (cached per cell); building is spread over frames,
 ## ≤ 1 piece per frame; the window glow is one shared material updated once a second.
@@ -234,17 +234,18 @@ func _smoke(at: Vector3) -> GPUParticles3D:
 	return smoke
 
 
-# Plumes for hamlets within plume_radius that are not built; none on the Low preset.
+# Plumes for hamlets between plume_near and plume_radius away; none on the Low preset. They stay
+# while the hamlet is built: its houses are not made out from the build radius.
 func _refresh_plumes(at: Vector3) -> void:
 	var settings := terrain.hamlets
 	var wanted := {}
 	if Settings.quality == null or Settings.quality.motion_effects:
 		for hamlet in hamlets_near(at, settings.plume_radius):
-			if not _built.has(hamlet.cell) and not _is_close(hamlet, at):
+			if not _is_close(hamlet, at):
 				wanted[hamlet.cell] = hamlet
 	for cell: Vector2i in _plumes.keys():
 		if not wanted.has(cell):
-			_plumes[cell].queue_free()
+			_let_drift_away(_plumes[cell])
 			_plumes.erase(cell)
 	for cell: Vector2i in wanted:
 		if _plumes.has(cell):
@@ -259,7 +260,18 @@ func _refresh_plumes(at: Vector3) -> void:
 
 
 func _is_close(hamlet: HamletLayout, at: Vector3) -> bool:
-	return Vector2(hamlet.centre.x - at.x, hamlet.centre.z - at.z).length() <= build_radius
+	return (
+		Vector2(hamlet.centre.x - at.x, hamlet.centre.z - at.z).length()
+		<= terrain.hamlets.plume_near
+	)
+
+
+# Stops [param plume]: its last smoke rises and thins out rather than vanishing at once.
+func _let_drift_away(plume: GPUParticles3D) -> void:
+	plume.emitting = false
+	var tween := plume.create_tween()
+	tween.tween_interval(plume.lifetime)
+	tween.tween_callback(plume.queue_free)
 
 
 # A tall, slow column of pale smoke rising [param height] metres (a plume seen from afar).

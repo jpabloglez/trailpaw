@@ -38,5 +38,8 @@ extends Resource
 @export var companion_color: Color = Color(0.93, 0.36, 0.42)
 ## The companion is marked when farther than this from the fox (m).
 @export_range(0.0, 200.0, 1.0, "suffix:m") var companion_apart: float = 12.0
+## The compass letters (N, E, S, W) sit this far inside the map's edges; also their size
+## (pixels).
+@export_range(8.0, 64.0, 1.0) var compass_inset: float = 22.0
 ## Marker size on screen (pixels).
 @export_range(4.0, 64.0, 1.0) var marker_size: float = 20.0

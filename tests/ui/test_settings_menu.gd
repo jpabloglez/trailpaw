@@ -20,6 +20,7 @@ func after_test() -> void:
 	Settings.set_volume(&"SFX", 1.0)
 	Settings.set_choice(&"need_effects", &"normal")
 	Settings.set_choice(&"home_compass", &"on")
+	Settings.set_choice(&"compass", &"on")
 	Settings.config_path = _saved_path
 	if FileAccess.file_exists(TEST_PATH):
 		DirAccess.remove_absolute(TEST_PATH)
@@ -55,6 +56,10 @@ func test_controls_change_the_settings_at_once() -> void:
 	assert_bool(compass.button_pressed).is_true()
 	compass.button_pressed = false
 	assert_str(String(Settings.home_compass)).is_equal("off")
+	var points := menu.control("Compass") as CheckBox
+	assert_bool(points.button_pressed).is_true()
+	points.button_pressed = false
+	assert_str(String(Settings.compass)).is_equal("off")
 
 
 func test_capturing_a_new_key_for_an_action() -> void:

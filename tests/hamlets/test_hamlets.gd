@@ -193,7 +193,7 @@ func test_a_site_by_the_water_or_on_a_slope_is_refused() -> void:
 	assert_bool(flat).is_false()
 
 
-func test_a_far_hamlet_shows_a_smoke_plume_until_it_is_built() -> void:
+func test_a_far_hamlet_shows_a_smoke_plume_until_the_fox_is_near() -> void:
 	var hamlet: HamletLayout = (
 		HamletPlan.near(0, 0, 2000, TERRAIN.hamlets, _sampler, SEED, TERRAIN.sea_level)[0]
 	)
@@ -217,9 +217,15 @@ func test_a_far_hamlet_shows_a_smoke_plume_until_it_is_built() -> void:
 	assert_bool(look.disable_fog).is_true()  # it reads above the hazy horizon
 	var grow := (plume.process_material as ParticleProcessMaterial).scale_curve as CurveTexture
 	assert_float(grow.curve.sample(1.0)).is_greater(2.0)  # spreads as it rises (not clamped at 1)
+	player.global_position = GameState.local_position(hamlet.centre + Vector3(200, 0, 0))
+	director.refresh()  # built, but its houses are hard to make out from here: it still guides
+	assert_array(director.built_cells()).contains([hamlet.cell])
+	assert_object(director.plume_of(hamlet.cell)).is_same(plume)
 	player.global_position = GameState.local_position(hamlet.centre + Vector3(30, 0, 0))
-	director.refresh()  # close: the hamlet is built and its chimneys take over
+	director.refresh()  # close: its chimneys take over
 	assert_object(director.plume_of(hamlet.cell)).is_null()
+	assert_bool(is_instance_valid(plume) and not plume.is_queued_for_deletion()).is_true()
+	assert_bool(plume.emitting).is_false()  # the last smoke drifts away
 	player.global_position = GameState.local_position(hamlet.centre + Vector3(3000, 0, 0))
 	director.refresh()  # far beyond the plume radius
 	assert_object(director.plume_of(hamlet.cell)).is_null()
