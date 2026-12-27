@@ -483,6 +483,23 @@ it.
 
 ---
 
+## Phase 24 — Living flora
+
+Plants answer the fox: food in every biome, grass that parts, tall grass to hide in (B3 in
+[docs/notes/next-features.md](docs/notes/next-features.md); design and tests in
+[docs/notes/phase-24-living-flora.md](docs/notes/phase-24-living-flora.md)). One PR per task, in
+this order.
+
+- [x] Food in every biome: desert, savanna, hills, lakes and mountains had none.
+- [ ] Grass bends around the fox and nearby animals.
+- [ ] Tall grass to hide in: animals notice a hidden fox later.
+- [ ] (Optional) Small answers: bushes shake, seeds fly.
+
+**Exit:** a hungry fox finds food in any biome, and a player crosses tall grass on purpose to get
+close to a herd.
+
+---
+
 ## Gamepad support (backlog item)
 
 Play and use every menu with a gamepad (Xbox-style names; Godot's SDL mapping covers other pads).
