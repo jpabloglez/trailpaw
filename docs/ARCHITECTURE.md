@@ -608,6 +608,15 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
       each oak. Drops are seeded per (seed, chunk, type, parent index), LOD 0 only, never under
       water; their meshes (low-poly sphere clusters, plain material) are built by
       `VegetationLibrary`.
+    - **Food in every biome (Phase 24):** the bands that had none grow their own, each with its
+      own drop id and interaction: prickly pears (desert, +15 hunger and +8 thirst; plant
+      `cactus_prickly`), marula under the paler plateau trees (savanna), blackberries (hills),
+      cloudberries near the shore (lakes) and bilberries below the snow line (mountains).
+      `VegetationDrop.slots` puts drops at evenly spaced places, one each, so the prickly
+      pears sit on the pads.
+    - **Adding a plant moves no old one:** a type's number in the `VegetationScatterer` seeds
+      where it grows. Give a new type the next `VegetationType.added_round`: rounds are
+      numbered in order, so older plants keep their numbers and saved worlds their trees.
     - Each LOD 0 chunk gives every edible instance in the player's diet
       (`WorldStreamer.edible_kinds()`) a sphere in its `FoodArea` (shape owners, no nodes —
       see `docs/notes/terrain-streaming-perf.md`); the chunk is the provider. Eating hides the

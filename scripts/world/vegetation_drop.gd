@@ -34,6 +34,9 @@ enum Shape { BERRY_CLUSTER, FRUIT }
 @export_range(0.0, 10.0, 0.005) var height_min: float = 0.0
 ## Height above the parent's origin for ON_PARENT (model units).
 @export_range(0.0, 10.0, 0.005) var height_max: float = 0.0
+## Evenly spaced places around the parent it can take, one drop each (the pads of a prickly
+## pear); 0 = anywhere around it.
+@export_range(0, 16) var slots: int = 0
 ## What interacting with it does, usually eating (null = decorative).
 @export var interaction: InteractionDefinition
 
@@ -51,6 +54,8 @@ func get_validation_errors() -> PackedStringArray:
 		errors.append("radius_min must be <= radius_max")
 	if placement == Placement.ON_PARENT and height_min > height_max:
 		errors.append("height_min must be <= height_max")
+	if slots > 0 and count_max > slots:
+		errors.append("count_max must be <= slots")
 	if interaction != null and not interaction.is_valid():
 		errors.append("interaction: %s" % ", ".join(interaction.get_validation_errors()))
 	return errors

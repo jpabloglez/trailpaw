@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="VegetationType" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/vegetation_type.gd" id="2_vtype"]
+[ext_resource type="Script" path="res://scripts/world/vegetation_drop.gd" id="3_vdrop"]
+[ext_resource type="Resource" path="res://data/interactions/cloudberries.tres" id="4_food"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("3_vdrop")
+id = &"cloudberries"
+shape = 0
+color = Color(0.96, 0.58, 0.16, 1)
+size = 0.13
+count_min = 3
+count_max = 5
+placement = 0
+radius_min = 0.46
+radius_max = 0.54
+height_min = 0.25
+height_max = 0.5
+interaction = ExtResource("4_food")
+
+[resource]
+script = ExtResource("2_vtype")
+id = &"cloudberry_bush"
+procedural_shape = &"bush"
+procedural_color = Color(0.47, 0.55, 0.27, 1)
+scale_min = 0.7
+scale_max = 0.95
+align_to_ground = 0.3
+visibility_range = 60.0
+added_round = 1
+drop = SubResource("Resource_drop")

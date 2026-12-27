@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/vegetation/grass_leafs.tres" id="9_0gulg"]
 [ext_resource type="Resource" path="res://data/vegetation/plant_bushSmall.tres" id="10_ankxw"]
 [ext_resource type="Resource" path="res://data/vegetation/den_log.tres" id="51_den"]
+[ext_resource type="Resource" path="res://data/vegetation/blackberry_bush.tres" id="70_blackberry_bush"]
 [ext_resource type="Script" path="res://scripts/fauna/fauna_entry.gd" id="60_fentry"]
 [ext_resource type="Resource" path="res://data/fauna/alpaca.tres" id="61_alpaca"]
 [ext_resource type="Resource" path="res://data/fauna/stag.tres" id="61_stag"]
@@ -98,6 +99,15 @@ min_height = 0.5
 max_height = 60.0
 cluster = 0.3
 
+[sub_resource type="Resource" id="Resource_blackberry_bush"]
+script = ExtResource("2_8dl78")
+type = ExtResource("70_blackberry_bush")
+density = 0.14
+max_slope_degrees = 32.0
+min_height = 0.5
+max_height = 90.0
+cluster = 0.6
+
 [sub_resource type="Resource" id="Resource_fauna_alpaca"]
 script = ExtResource("60_fentry")
 species = ExtResource("61_alpaca")
@@ -128,7 +138,7 @@ height_offset = 10.0
 continental_scale = 1.8
 detail_scale = 1.0
 ridged_scale = 2.4
-vegetation = Array[ExtResource("2_8dl78")]([SubResource("Resource_106pq"), SubResource("Resource_ymyuc"), SubResource("Resource_uhtki"), SubResource("Resource_807ui"), SubResource("Resource_hyghp"), SubResource("Resource_j23hn"), SubResource("Resource_1o3ts"), SubResource("Resource_n7isi"), SubResource("Resource_den_log")])
+vegetation = Array[ExtResource("2_8dl78")]([SubResource("Resource_106pq"), SubResource("Resource_ymyuc"), SubResource("Resource_uhtki"), SubResource("Resource_807ui"), SubResource("Resource_hyghp"), SubResource("Resource_j23hn"), SubResource("Resource_1o3ts"), SubResource("Resource_n7isi"), SubResource("Resource_den_log"), SubResource("Resource_blackberry_bush")])
 ground_color_a = Color(0.66, 0.6, 0.34, 1)
 ground_color_b = Color(0.56, 0.42, 0.3, 1)
 fauna_chance = 0.19
