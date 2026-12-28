@@ -76,6 +76,10 @@ One food per biome that has none, built from the existing `VegetationType` + `Ve
   Quaternius' Stylized Nature MegaKit (CC0) in the game's greens; the other biomes do not change.
 - Plants stay where they were and keep their size, collision, shade and fruit (`VegetationLook`).
 - The trial showed that trees are nearly all the cost, so distant chunks use lighter ones.
+- Measured on Windows (GTX 1050, Forward+, 1080p, Medium; `--perf-probe`, 500 m of meadow, two
+  runs each): frame time p50 5.4 → 6.4 ms and p95 6.9 → 8.2 ms, against a budget of 16.6 ms.
+  Triangles stay about the same; the rest is the see-through leaf cards. A forest has many more
+  trees: measure before giving it a look like this.
 - **Tests:** only the drawing changes, a pooled chunk changes look with its biome, distant trees
   are lighter, sizes match the models they replace.
 
