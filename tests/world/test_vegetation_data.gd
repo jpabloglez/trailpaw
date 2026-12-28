@@ -45,13 +45,14 @@ func test_every_type_is_valid_and_points_at_a_model_or_a_procedural_shape() -> v
 
 func test_procedural_meshes_stand_on_their_origin_and_have_their_size() -> void:
 	# Footprint across (m): bushes and fruit ≈ 1 m (scaled per instance), reed tufts narrower,
-	# lily pads ≈ 0.5 m.
+	# lily pads ≈ 0.5 m, the prickly pear ≈ 0.8 m.
 	var across := {
 		&"reeds": Vector2(0.3, 0.9),
 		&"cattails": Vector2(0.3, 0.9),
 		&"water_lily": Vector2(0.4, 0.6),
 		&"water_lily_flower": Vector2(0.4, 0.6),
 		&"dry_grass": Vector2(0.2, 0.9),
+		&"prickly_pear": Vector2(0.7, 0.9),
 	}
 	for shape: StringName in ProceduralMeshes.SHAPES:
 		var aabb := ProceduralMeshes.build(shape).get_aabb()

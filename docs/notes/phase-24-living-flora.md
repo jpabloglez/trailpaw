@@ -1,0 +1,87 @@
+# Phase 24 plan: living flora
+
+Status: **approved on 2026-12-27.** It develops B3 of
+[next-features.md](next-features.md); progress will be in [ROADMAP.md](../../ROADMAP.md).
+
+**Goal:** plants answer the fox. Grass parts as it passes, tall grass hides it, and every biome
+has something of its own to eat.
+
+**Exit:** a hungry fox finds food in any biome, and a player crosses tall grass on purpose to get
+close to a herd.
+
+## What exists and what is missing
+
+| Today | Gap |
+|---|---|
+| Berries, apples and mushrooms are emptied, grow back after 3–5 game hours and are saved (`ChunkDeltaStore`) | Nothing to build: this part of B3 is done |
+| Plant food in forest, meadow, river valley and wetland | **Desert, savanna, hills, lakes and mountains have none the fox can eat** |
+| `foliage.gdshader` sways plants with the wind | Plants ignore the fox and the animals |
+| The tallest meadow grass is about 0.5 m, evenly mixed | No tall patches to hide in |
+| `FaunaPerception` knows distance and speed | It does not know whether the fox is hidden |
+
+## Tasks (one PR each, in this order)
+
+### 1. Food in every biome (M)
+
+One food per biome that has none, built from the existing `VegetationType` + `VegetationDrop`:
+
+| Biome | Food | Kind in the diet | Notes |
+|---|---|---|---|
+| Desert | Prickly pears | `fruit` | Also a little water, like the apple |
+| Savanna | Marula fruit under some plateau trees | `fruit` | On the ground, seen from afar by its tree |
+| Hills | Blackberries | `berries` | Bush, dark clusters |
+| Lakes | Cloudberries near the shore | `berries` | Low bush, amber clusters |
+| Mountains | Bilberries below the snow line | `berries` | Low bush, blue clusters |
+
+- As built: the desert has its own prickly pear plant instead of fruit on the tall cactus, whose
+  tops are out of the fox's reach. New plants are numbered after the old ones
+  (`VegetationType.added_round`), so nothing moves in saved worlds.
+- New plant and interaction `.tres` files and entries in the five biomes. The diet does not
+  change, so sniffing (Q) finds them already.
+- Density: food within a few minutes' trot, scarcer than in the meadow. First guess, to balance.
+- **Tests:** every biome has a plant the fox can eat; over many seeds there is food within a set
+  distance on land; eaten food grows back; existing saves load.
+
+### 2. Grass bends (S–M)
+
+- A global shader uniform with the positions of the fox and up to three nearby animals (the
+  companion first), updated once per frame. Plants with `sway` lean away within about 1 m and
+  come back up behind.
+- Trees do not bend: a per-type `bend` value, 0 by default.
+- Must be right after origin shifts. In Low quality only the fox bends the grass.
+- **Tests:** the nearest animals are chosen, the uniform follows an origin shift, only grass-like
+  types bend.
+
+### 3. Tall grass to hide in (M)
+
+- A new tall grass (about 0.9 m) in clear patches, in meadow, river valley and savanna; reeds and
+  cattails count as cover too.
+- The fox is hidden when it is inside a patch and not running. Animals then notice it from half
+  as far. Running gives it away.
+- Feedback: a soft rustle, and a first-time hint. No meter on screen.
+- Cover must not hide the fox from the player: plants close to the camera fade.
+- **Tests:** cover only inside patches; flee distance halves when hidden and not when running;
+  trust effects still combine; no per-frame allocation.
+
+### 4. Optional: small answers (S)
+
+- Bushes shake and drop a few leaves when brushed; seeds fly from the flowers at a run.
+
+## Budget and risks
+
+- **Performance:** grass is the most repeated thing on screen, so task 2 adds vertex cost to every
+  blade. Target: under 0.3 ms at 1080p Medium on the GTX 1050. It has to be measured on Windows;
+  WSL figures do not count.
+- **Biggest risk:** tall grass in front of a low camera. Task 3 starts with captures of that alone.
+- **Save:** no new version expected; the new food uses the existing records.
+- **Only a playtest can tell:** whether food is now too easy, and whether hiding is noticed.
+
+## Decisions (approved with the plan)
+
+1. Hiding makes animals notice the fox later; it never makes it invisible.
+2. Food appears in all five biomes, the desert included, but scarcer than in the meadow.
+3. Seasons (B4) stay out: they are larger and need their own ADR.
+
+## Out of scope
+
+Planting, crops, carrying food, crafting, fire and seasons.

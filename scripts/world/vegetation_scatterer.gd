@@ -55,7 +55,7 @@ var _max_height: Array[PackedFloat32Array] = []
 var _cluster: Array[PackedFloat32Array] = []
 var _biome_index: Dictionary = {}
 ## Per type: drop id (&"" = none) and its parameters
-## [count_min, count_max, placement, radius_min, radius_max, height_min, height_max, size].
+## [count_min, count_max, placement, radius_min, radius_max, height_min, height_max, size, slots].
 var _drop_ids: Array[StringName] = []
 var _drop_params: Array[PackedFloat32Array] = []
 var _cluster_frequency: float = 0.035
@@ -63,19 +63,17 @@ var _cluster_frequency: float = 0.035
 
 func _init(table: BiomeTable) -> void:
 	var type_index := {}
-	for biome in table.biomes:
-		for entry in biome.vegetation:
-			if not type_index.has(entry.type.id):
-				type_index[entry.type.id] = _type_ids.size()
-				_type_ids.append(entry.type.id)
-				_scale_min.append(entry.type.scale_min)
-				_scale_max.append(entry.type.scale_max)
-				_align.append(entry.type.align_to_ground)
-				_near_only.append(entry.type.near_only)
-				_floats.append(entry.type.float_on_water)
-				_tall.append(entry.type.collision_radius > 0.0)
-				_max_density.append(0.0)
-				_snapshot_drop(entry.type.drop)
+	for type in _types_in_order(table):
+		type_index[type.id] = _type_ids.size()
+		_type_ids.append(type.id)
+		_scale_min.append(type.scale_min)
+		_scale_max.append(type.scale_max)
+		_align.append(type.align_to_ground)
+		_near_only.append(type.near_only)
+		_floats.append(type.float_on_water)
+		_tall.append(type.collision_radius > 0.0)
+		_max_density.append(0.0)
+		_snapshot_drop(type.drop)
 	var n := _type_ids.size()
 	for b in table.biomes.size():
 		var biome := table.biomes[b]
@@ -100,6 +98,25 @@ func _init(table: BiomeTable) -> void:
 		_min_height.append(lo)
 		_max_height.append(hi)
 		_cluster.append(cluster)
+
+
+# Every type once, by round of additions and then as the biomes list them: its place here seeds
+# where it grows.
+static func _types_in_order(table: BiomeTable) -> Array[VegetationType]:
+	var rounds: Dictionary[int, Array] = {}
+	var seen := {}
+	for biome in table.biomes:
+		for entry in biome.vegetation:
+			if seen.has(entry.type.id):
+				continue
+			seen[entry.type.id] = true
+			rounds.get_or_add(entry.type.added_round, []).append(entry.type)
+	var order := rounds.keys()
+	order.sort()
+	var types: Array[VegetationType] = []
+	for added_round: int in order:
+		types.append_array(rounds[added_round])
+	return types
 
 
 ## Vegetation type ids in stable order.
@@ -230,6 +247,7 @@ func _snapshot_drop(drop: VegetationDrop) -> void:
 					drop.height_min,
 					drop.height_max,
 					drop.size,
+					drop.slots,
 				]
 			)
 		)
@@ -253,8 +271,10 @@ func _derive_drops(
 		var o := parent * stride
 		rng.seed = HeightSampler.layer_seed(base_seed, parent + 1)
 		var count := rng.randi_range(int(p[0]), int(p[1]))
+		var slots := int(p[8])
+		var first := rng.randi_range(0, slots - 1) if slots > 0 else 0
 		for d in count:
-			var angle := rng.randf() * TAU
+			var angle := (first + d) * TAU / slots if slots > 0 else rng.randf() * TAU
 			var radius := lerpf(p[3], p[4], rng.randf())
 			var height := 0.0 if on_ground else lerpf(p[5], p[6], rng.randf())
 			var yaw := rng.randf() * TAU

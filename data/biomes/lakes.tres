@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/vegetation/grass_leafs.tres" id="15_grass_leafs"]
 [ext_resource type="Resource" path="res://data/vegetation/plant_bushSmall.tres" id="16_plant_bushSmall"]
 [ext_resource type="Resource" path="res://data/vegetation/reeds.tres" id="17_reeds"]
+[ext_resource type="Resource" path="res://data/vegetation/cloudberry_bush.tres" id="70_cloudberry_bush"]
 [ext_resource type="Script" path="res://scripts/fauna/fauna_entry.gd" id="60_fentry"]
 [ext_resource type="Resource" path="res://data/fauna/deer.tres" id="61_deer"]
 [ext_resource type="Resource" path="res://data/fauna/stag.tres" id="62_stag"]
@@ -86,6 +87,15 @@ min_height = -0.5
 max_height = 0.3
 cluster = 0.5
 
+[sub_resource type="Resource" id="Resource_cloudberry_bush"]
+script = ExtResource("2_entry")
+type = ExtResource("70_cloudberry_bush")
+density = 0.25
+max_slope_degrees = 28.0
+min_height = 0.4
+max_height = 6.0
+cluster = 0.5
+
 [sub_resource type="Resource" id="Resource_fauna_deer"]
 script = ExtResource("60_fentry")
 species = ExtResource("61_deer")
@@ -108,7 +118,7 @@ detail_scale = 0.8
 ridged_scale = 0.3
 island_scale = 1.1
 water_clarity = 0.85
-vegetation = Array[ExtResource("2_entry")]([SubResource("Resource_tree_pineTallA"), SubResource("Resource_tree_pineSmallA"), SubResource("Resource_tree_thin"), SubResource("Resource_rock_smallFlatA"), SubResource("Resource_rock_smallA"), SubResource("Resource_grass_leafs"), SubResource("Resource_plant_bushSmall"), SubResource("Resource_reeds")])
+vegetation = Array[ExtResource("2_entry")]([SubResource("Resource_tree_pineTallA"), SubResource("Resource_tree_pineSmallA"), SubResource("Resource_tree_thin"), SubResource("Resource_rock_smallFlatA"), SubResource("Resource_rock_smallA"), SubResource("Resource_grass_leafs"), SubResource("Resource_plant_bushSmall"), SubResource("Resource_reeds"), SubResource("Resource_cloudberry_bush")])
 ground_color_a = Color(0.56, 0.64, 0.4, 1)
 ground_color_b = Color(0.78, 0.74, 0.6, 1)
 fauna_chance = 0.14

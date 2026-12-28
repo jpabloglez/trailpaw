@@ -1,8 +1,8 @@
 class_name ProceduralMeshes
 extends RefCounted
 ## Low-poly meshes built in code where the CC0 packs have nothing suitable: a round berry bush,
-## berry clusters, fallen fruit and tufts of reeds or dry grass. Each stands on its origin and
-## is about 1 m across (scaled per instance).
+## a prickly pear, berry clusters, fallen fruit and tufts of reeds or dry grass. Each stands on
+## its origin and is about 1 m across (scaled per instance).
 
 ## Known shapes (see [member VegetationType.procedural_shape]).
 const SHAPES: Array[StringName] = [
@@ -14,9 +14,18 @@ const SHAPES: Array[StringName] = [
 	&"water_lily",
 	&"water_lily_flower",
 	&"dry_grass",
+	&"prickly_pear",
 ]
 ## Shapes whose colours are in the vertex colours (the foliage material multiplies them in).
-const COLOURED: Array[StringName] = [&"cattails", &"water_lily", &"water_lily_flower"]
+const COLOURED: Array[StringName] = [
+	&"cattails",
+	&"water_lily",
+	&"water_lily_flower",
+	&"prickly_pear",
+]
+## Outer pads of the prickly pear, evenly spaced around it: its fruit sits on their tops
+## ([member VegetationDrop.slots]).
+const PRICKLY_PEAR_PADS: int = 6
 
 
 ## Mesh for [param shape] (no material).
@@ -32,6 +41,8 @@ static func build(shape: StringName) -> ArrayMesh:
 			return _lily_pad(false)
 		&"water_lily_flower":
 			return _lily_pad(true)
+		&"prickly_pear":
+			return _prickly_pear()
 		&"bush":
 			return spheres(
 				[
@@ -81,6 +92,25 @@ static func lodge() -> ArrayMesh:
 		var colour := Color(0.42 * shade, 0.31 * shade, 0.2 * shade)
 		sticks.append([at, Vector3(0.035, 0.035, rng.randf_range(0.5, 0.9)), basis, colour])
 	return turned_ellipsoids(sticks, 6, 3)
+
+
+## A prickly pear (Phase 24): a few upright pads in the middle and a ring of
+## [constant PRICKLY_PEAR_PADS] leaning out, their tops ≈ 0.38 m from the centre and 0.6 m up.
+static func _prickly_pear() -> ArrayMesh:
+	var old := Color(0.36, 0.47, 0.3)
+	var young := Color(0.46, 0.6, 0.36)
+	var parts: Array = []
+	for i in 3:
+		var turned := Basis(Vector3.UP, i * PI / 3.0)
+		parts.append([Vector3(0.0, 0.34, 0.0), Vector3(0.22, 0.34, 0.06), turned, old])
+	for i in PRICKLY_PEAR_PADS:
+		var angle := i * TAU / PRICKLY_PEAR_PADS
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var along := Vector3(-sin(angle), 0.0, cos(angle))
+		var up := Vector3.UP.rotated(-along, deg_to_rad(25.0))
+		var pad := Basis(along, up, along.cross(up))
+		parts.append([out * 0.29 + Vector3.UP * 0.4, Vector3(0.15, 0.23, 0.045), pad, young])
+	return turned_ellipsoids(parts, 8, 5)
 
 
 ## A kingfisher's perch (Phase 22): a bare branch, its top at the origin

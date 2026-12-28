@@ -34,6 +34,9 @@ extends Resource
 @export_range(0.0, 5.0, 0.01) var collision_radius: float = 0.0
 ## Collision cylinder height in model units.
 @export_range(0.0, 10.0, 0.01) var collision_height: float = 0.0
+## Round of additions it came in. Plants are placed by their number in the table, and later
+## rounds are numbered last, so a new plant given a new round moves nothing in saved worlds.
+@export_range(0, 100) var added_round: int = 0
 ## What interacting with an instance does (null = none): eating it, resting by it. Such
 ## instances in full-detail chunks become interaction targets.
 @export var interaction: InteractionDefinition
