@@ -14,4 +14,5 @@ align_to_ground = 0.8
 visibility_range = 40.0
 near_only = true
 sway = 1.0
+bend = 0.8
 interaction = ExtResource("9_grass")

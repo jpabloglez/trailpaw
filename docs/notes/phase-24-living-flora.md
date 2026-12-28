@@ -49,6 +49,10 @@ One food per biome that has none, built from the existing `VegetationType` + `Ve
   come back up behind.
 - Trees do not bend: a per-type `bend` value, 0 by default.
 - Must be right after origin shifts. In Low quality only the fox bends the grass.
+- As built: one uniform per animal (`bender_0`…`bender_3`), since a global shader uniform cannot
+  be an array. Plants come back up as the animal leaves, without a trail behind it. On WSL
+  (Compatibility renderer, 1080p, 9 meadow chunks at High density) the difference was about
+  0.03 ms, within the noise; Forward+ on Windows is still to be measured.
 - **Tests:** the nearest animals are chosen, the uniform follows an origin shift, only grass-like
   types bend.
 

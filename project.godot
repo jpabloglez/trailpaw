@@ -211,6 +211,22 @@ world_origin_offset={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+bender_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+bender_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+bender_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+bender_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [rendering]
 

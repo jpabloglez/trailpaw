@@ -491,7 +491,7 @@ Plants answer the fox: food in every biome, grass that parts, tall grass to hide
 this order.
 
 - [x] Food in every biome: desert, savanna, hills, lakes and mountains had none.
-- [ ] Grass bends around the fox and nearby animals.
+- [x] Grass bends around the fox and nearby animals.
 - [ ] Tall grass to hide in: animals notice a hidden fox later.
 - [ ] (Optional) Small answers: bushes shake, seeds fly.
 

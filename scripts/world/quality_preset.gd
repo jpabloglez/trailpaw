@@ -13,6 +13,8 @@ extends Resource
 @export var motion_effects: bool = true
 ## How thick the morning mist gets ([Mist]; 1 = as designed).
 @export_range(0.0, 1.0, 0.05) var mist: float = 1.0
+## How many animals besides the fox bend the grass ([GrassBender]).
+@export_range(0, 3) var bending_animals: int = 3
 
 
 ## Returns human-readable problems with the data; empty when valid.

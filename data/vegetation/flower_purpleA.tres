@@ -13,3 +13,4 @@ align_to_ground = 0.5
 visibility_range = 40.0
 near_only = true
 sway = 1.0
+bend = 0.7
