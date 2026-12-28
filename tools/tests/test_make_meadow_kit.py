@@ -83,6 +83,16 @@ def test_only_trees_get_a_far_mesh_and_everything_is_scaled() -> None:
     assert list(meshes(Plant("bush", "x", 1.0), [card(0.0, 1.0)])) == ["bush"]
 
 
+def test_small_plants_lose_the_detail_below_their_grid() -> None:
+    """Stems and petals have their own grid; without one nothing changes."""
+    detailed = together(card(0.0, 4.0, "Leaves"), card(0.0, 0.1))
+    petals = together(card(0.0, 4.0, "Flowers"), card(0.0, 0.1))
+    built = meshes(Plant("red", "x", 1.0, grid=1.0), [detailed, petals])["red"]
+    assert [len(s.indices) for s in built] == [6, 12]
+    built = meshes(Plant("red", "x", 1.0, petal_grid=1.0), [detailed, petals])["red"]
+    assert [len(s.indices) for s in built] == [12, 6]
+
+
 def test_flowers_take_their_own_drawing_and_size() -> None:
     """Only the petals move on the sheet and grow."""
     plant = Plant("red", "x", 1.0, flower_shift=(0.5, 0.0), flower_growth=2.0)

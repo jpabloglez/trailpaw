@@ -17,6 +17,9 @@ extends Resource
 @export_range(-20.0, 200.0, 0.05, "suffix:m") var max_height: float = 0.0
 ## Clumping (0 = even spread, 1 = strong patches with bare ground between).
 @export_range(0.0, 1.0, 0.05) var cluster: float = 0.0
+## Share of the ground left bare. Every plant of a biome keeps to the same places, so grass and
+## flowers stand together (0 = grows everywhere, only thinner where [member cluster] says).
+@export_range(0.0, 0.95, 0.05) var bare_ground: float = 0.0
 
 
 ## Returns human-readable problems with the data; empty when valid.

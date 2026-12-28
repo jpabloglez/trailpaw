@@ -91,8 +91,7 @@ func test_wind_uniform_is_declared_and_packed() -> void:
 	assert_str(code).contains("world_origin_offset")
 
 
-func test_vegetation_fades_out_at_its_range() -> void:
-	var library := VegetationLibrary.new(_settings.biomes)
+func _meadow_chunk(library: VegetationLibrary) -> TerrainChunk:
 	var chunk: TerrainChunk = auto_free(load(CHUNK_SCENE).instantiate())
 	add_child(chunk)
 	var data := ChunkGenerator.generate_with(
@@ -104,13 +103,46 @@ func test_vegetation_fades_out_at_its_range() -> void:
 		SEED
 	)
 	chunk.apply(data, load("res://data/world/terrain_material.tres"), library)
-	var node := chunk.vegetation_node(&"grass")
+	return chunk
+
+
+func test_large_vegetation_fades_out_at_its_range() -> void:
+	var library := VegetationLibrary.new(_settings.biomes)
+	var node := _meadow_chunk(library).vegetation_node(&"berry_bush")
 	assert_int(node.visibility_range_fade_mode).is_equal(
 		GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	)
+	assert_float(node.visibility_range_end).is_equal(library.visibility_range(&"berry_bush"))
 	assert_float(node.visibility_range_end_margin).is_equal_approx(
-		library.visibility_range(&"grass") * TerrainChunk.FADE_MARGIN, 1e-4
+		library.visibility_range(&"berry_bush") * TerrainChunk.FADE_MARGIN, 1e-4
 	)
+
+
+func test_small_plants_shrink_one_by_one_within_their_range() -> void:
+	# The engine measures to the middle of the chunk: the node must outlast its farthest corner.
+	var library := VegetationLibrary.new(_settings.biomes)
+	var chunk := _meadow_chunk(library)
+	var corner := _settings.chunk_size * sqrt(0.5)
+	for id: StringName in [&"grass", &"grass_large", &"flower_redA", &"flower_yellowA"]:
+		var distance := library.visibility_range(id)
+		assert_bool(library.shrinks_away(id)).is_true()
+		assert_float(chunk.vegetation_node(id).visibility_range_end).is_greater(distance + corner)
+		for look: StringName in [&"", &"meadow"]:
+			var mesh := library.mesh_for(id, look)
+			for s in mesh.get_surface_count():
+				var mat := mesh.surface_get_material(s) as ShaderMaterial
+				assert_float(mat.get_shader_parameter("draw_distance")).is_equal(distance)
+
+
+func test_plants_are_gone_before_the_next_chunk_has_to_be_there() -> void:
+	var library := VegetationLibrary.new(_settings.biomes)
+	for biome in _settings.biomes.biomes:
+		for entry in biome.vegetation:
+			var id := entry.type.id
+			assert_bool(library.shrinks_away(id)).is_equal(entry.type.near_only)
+			if entry.type.near_only:
+				assert_float(library.visibility_range(id)).is_less(_settings.chunk_size)
+				assert_bool(library.casts_shadows(id)).is_false()  # shadows have another camera
 
 
 func test_sandbox_uses_wind_and_natural_palette() -> void:

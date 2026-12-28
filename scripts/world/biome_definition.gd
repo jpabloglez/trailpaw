@@ -60,6 +60,8 @@ extends Resource
 @export_group("Vegetation")
 ## What grows in this biome and where (see [VegetationEntry]).
 @export var vegetation: Array[VegetationEntry] = []
+## Plants that grow together in shapes, on top of the scattered ones.
+@export var patches: Array[VegetationPatch] = []
 ## Models it draws its plants with, instead of the common ones (null = the common ones).
 @export var look: VegetationLook
 
@@ -107,9 +109,28 @@ func get_validation_errors() -> PackedStringArray:
 			continue
 		for problem: String in vegetation[i].get_validation_errors():
 			errors.append("vegetation[%d]: %s" % [i, problem])
+	errors.append_array(_patch_errors())
 	return errors
 
 
 ## Returns [code]true[/code] when [method get_validation_errors] finds no problems.
 func is_valid() -> bool:
 	return get_validation_errors().is_empty()
+
+
+func _patch_errors() -> PackedStringArray:
+	var errors := PackedStringArray()
+	var growing := {}
+	for entry in vegetation:
+		if entry != null and entry.type != null:
+			growing[entry.type.id] = true
+	for i in patches.size():
+		if patches[i] == null:
+			errors.append("patches[%d] is null" % i)
+			continue
+		for problem: String in patches[i].get_validation_errors():
+			errors.append("patches[%d]: %s" % [i, problem])
+		for type in patches[i].types:
+			if type != null and not growing.has(type.id):
+				errors.append("patches[%d]: %s is not in the vegetation" % [i, type.id])
+	return errors

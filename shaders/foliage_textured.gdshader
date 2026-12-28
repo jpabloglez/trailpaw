@@ -25,7 +25,7 @@ void vertex() {
 	// Neighbours differ a little; smooth over the ground, so an origin shift changes nothing.
 	vec2 place = MODEL_MATRIX[3].xz + world_origin_offset.xz;
 	tone = 1.0 + 0.08 * sin(dot(place, vec2(1.7, 2.3)));
-	VERTEX = moved_by_wind_and_animals(VERTEX, MODEL_MATRIX, TIME);
+	VERTEX = moved_by_wind_and_animals(VERTEX, MODEL_MATRIX, TIME, CAMERA_POSITION_WORLD);
 }
 
 void fragment() {

@@ -7,6 +7,7 @@ puts the chosen ones in one file, one mesh per vegetation type and named after i
 * scaled to the size of the model they replace, so instance scales, collision, shade and fruit
   stay as they are,
 * without the small branches that the leaves hide,
+* with fewer triangles in grass and flowers, which grow by the hundred,
 * with a ``<type>_far`` version of the trees for distant chunks: a coarser trunk and fewer,
   bigger leaf cards,
 * with small textures; the grass has none (the look gives its colour).
@@ -67,6 +68,10 @@ class Plant:
     flower_growth: float = 1.0
     #: Branches shorter than this (m, in the kit's size) are left out.
     min_branch: float = 0.0
+    #: Grid its vertices snap to (m, in the kit's size; 0 = as they are), for small plants that
+    #: grow by the hundred: stems and blades, and petals.
+    grid: float = 0.0
+    petal_grid: float = 0.0
     #: Whether it also gets a far version.
     far: bool = False
 
@@ -75,13 +80,27 @@ PLANTS = (
     Plant("tree_oak", "CommonTree_1", 0.176, min_branch=1.0, far=True),
     Plant("tree_default", "CommonTree_3", 0.18, min_branch=1.0, far=True),
     Plant("berry_bush", "Bush_Common", 0.625),
-    Plant("grass", "Grass_Wispy_Short", 0.35),
+    Plant("grass", "Grass_Wispy_Short", 0.35, grid=0.08),
     Plant("grass_large", "Grass_Common_Short", 0.31),
     Plant("plant_bushSmall", "Bush_Common", 0.2),
     Plant("rock_smallA", "Rock_Medium_2", 0.15),
-    Plant("flower_yellowA", "Flower_4_Single", 0.123),
-    Plant("flower_redA", "Flower_3_Single", 0.137, flower_shift=(-0.31, 0.24), flower_growth=1.7),
-    Plant("flower_purpleA", "Flower_3_Single", 0.137, flower_shift=(0.25, -0.3), flower_growth=1.7),
+    Plant("flower_yellowA", "Flower_4_Single", 0.123, grid=0.08, petal_grid=0.2),
+    Plant(
+        "flower_redA",
+        "Flower_3_Single",
+        0.137,
+        flower_shift=(-0.31, 0.24),
+        flower_growth=1.7,
+        grid=0.12,
+    ),
+    Plant(
+        "flower_purpleA",
+        "Flower_3_Single",
+        0.137,
+        flower_shift=(0.25, -0.3),
+        flower_growth=1.7,
+        grid=0.12,
+    ),
 )
 
 #: Texture of each material and its size in the game; the others are drawn plain.
@@ -199,6 +218,12 @@ def fewer_cards(surface: Surface, step: int, growth: float) -> Surface:
     return out
 
 
+def lighter(surface: Surface, plant: Plant) -> Surface:
+    """Return the surface with the detail the plant asks for."""
+    grid = plant.petal_grid if surface.material == "Flowers" else plant.grid
+    return coarser(surface, grid) if grid > 0.0 else surface
+
+
 def far_version(surface: Surface) -> Surface:
     """Return a tree's surface as seen from afar."""
     if surface.material.startswith("Leaves"):
@@ -233,7 +258,7 @@ def meshes(plant: Plant, source: list[Surface]) -> dict[str, list[Surface]]:
         without_small_parts(s, plant.min_branch) if s.material.startswith("Bark") else s
         for s in source
     ]
-    out = {plant.name: [moved(s, plant) for s in near]}
+    out = {plant.name: [moved(lighter(s, plant), plant) for s in near]}
     if plant.far:
         out[plant.name + "_far"] = [moved(far_version(s), plant) for s in near]
     return out

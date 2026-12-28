@@ -495,6 +495,8 @@ this order.
 - [ ] ~~Tall grass to hide in~~: built and dropped, its look did not convince.
 - [x] Fuller plants in the meadow: trees with leaves and bark, bushes, rocks, grass and flowers
       from Quaternius' MegaKit, with lighter trees far away.
+- [x] Meadow in groups: open ground, grass clumps and flowers in drifts, rings, ribbons, spirals
+      and fields; small plants grow in one by one with distance, in every biome.
 - [ ] (Optional) Small answers: bushes shake, seeds fly.
 
 **Exit:** a hungry fox finds food in any biome, and the meadow's plants look alive up close.

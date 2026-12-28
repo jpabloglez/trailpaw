@@ -23,6 +23,9 @@ extends Node3D
 
 ## Fraction of a vegetation type's draw distance used to fade it out.
 const FADE_MARGIN: float = 0.1
+## Distance from the middle of a chunk to its farthest corner, in chunk sizes (√2 / 2 plus room
+## for the ground's relief).
+const CORNER_DISTANCE: float = 0.8
 ## Radius of a food target sphere (m).
 const FOOD_SHAPE_RADIUS: float = 0.3
 ## Height of the food target above the instance origin (m).
@@ -335,10 +338,7 @@ func _apply_vegetation(data: ChunkData, library: VegetationLibrary) -> void:
 			var multimesh := MultiMesh.new()
 			multimesh.transform_format = MultiMesh.TRANSFORM_3D
 			node.multimesh = multimesh
-			node.visibility_range_end = library.visibility_range(id)
-			# Dithered fade over the last 10 % (Forward+; Compatibility cuts instead).
-			node.visibility_range_end_margin = library.visibility_range(id) * FADE_MARGIN
-			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			_set_draw_distance(node, id, library, data)
 			node.cast_shadow = (
 				GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				if library.casts_shadows(id)
@@ -359,6 +359,24 @@ func _apply_vegetation(data: ChunkData, library: VegetationLibrary) -> void:
 			node.multimesh.instance_count = count
 		node.multimesh.buffer = buffer
 		node.visible = true
+
+
+# The engine measures the distance to the middle of the chunk, not to each plant. Small plants
+# shrink one by one in their shader and drops are tiny, so their node only has to last until the
+# farthest corner of the chunk is out of range.
+func _set_draw_distance(
+	node: MultiMeshInstance3D, id: StringName, library: VegetationLibrary, data: ChunkData
+) -> void:
+	var distance := library.visibility_range(id)
+	if library.shrinks_away(id) or library.drop_ids().has(id):
+		node.visibility_range_end = (
+			distance + data.step * float(data.resolution - 1) * CORNER_DISTANCE
+		)
+		return
+	node.visibility_range_end = distance
+	# Dithered fade over the last 10 % (Forward+; Compatibility cuts instead).
+	node.visibility_range_end_margin = distance * FADE_MARGIN
+	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 ## Upright collision cylinders for trees and large rocks, in LOD 0 chunks only (the player

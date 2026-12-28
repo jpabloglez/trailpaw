@@ -12,9 +12,13 @@ const FOLIAGE_SHADER: Shader = preload("res://shaders/foliage.gdshader")
 const TEXTURED_SHADER: Shader = preload("res://shaders/foliage_textured.gdshader")
 ## Draw distance cap of drops (small props).
 const DROP_RANGE: float = 45.0
+## Draw distance cap of plants that only full-detail chunks have. Those reach at least one chunk
+## (64 m) around the player; the rest is time to load the next ones.
+const NEAR_RANGE: float = 56.0
 
 var _meshes: Dictionary[StringName, Mesh] = {}
 var _ranges: Dictionary[StringName, float] = {}
+var _shrinks: Dictionary[StringName, bool] = {}
 var _shadows: Dictionary[StringName, bool] = {}
 var _collision: Dictionary[StringName, Vector2] = {}
 var _sway: Dictionary[StringName, float] = {}
@@ -41,7 +45,9 @@ func _init(table: BiomeTable, palette: VegetationPalette = null) -> void:
 				)
 				root.free()
 			_sway[type.id] = type.sway
-			_ranges[type.id] = type.visibility_range
+			_ranges[type.id] = _range_of(type)
+			if type.near_only:
+				_shrinks[type.id] = true
 			# Small near-only plants skip shadows: many instances, little visual gain.
 			_shadows[type.id] = not type.near_only
 			if type.has_collision():
@@ -67,6 +73,12 @@ func mesh_for(id: StringName, look: StringName = &"", far: bool = false) -> Mesh
 ## Draw distance of type [param id] (m).
 func visibility_range(id: StringName) -> float:
 	return _ranges.get(id, 0.0)
+
+
+## Whether each plant of type [param id] shrinks away by itself before its draw distance, instead
+## of its whole chunk fading at once.
+func shrinks_away(id: StringName) -> bool:
+	return _shrinks.has(id)
 
 
 ## Whether instances of type [param id] cast shadows.
@@ -115,6 +127,15 @@ static func drop_mesh(drop: VegetationDrop) -> ArrayMesh:
 	return mesh
 
 
+static func _range_of(type: VegetationType) -> float:
+	return minf(type.visibility_range, NEAR_RANGE) if type.near_only else type.visibility_range
+
+
+# Only plants without shadows shrink: the shadow pass has another camera.
+static func _shrink_distance(type: VegetationType) -> float:
+	return _range_of(type) if type.near_only else 0.0
+
+
 ## Copy of [param source] whose surfaces use foliage materials.
 static func _foliage_mesh(source: Mesh, type: VegetationType, palette: VegetationPalette) -> Mesh:
 	var mesh := source.duplicate() as Mesh
@@ -130,6 +151,7 @@ static func _foliage_mesh(source: Mesh, type: VegetationType, palette: Vegetatio
 		mat.set_shader_parameter("albedo", color)
 		mat.set_shader_parameter("sway", type.sway)
 		mat.set_shader_parameter("bend", type.bend)
+		mat.set_shader_parameter("draw_distance", _shrink_distance(type))
 		mat.set_shader_parameter("model_height", height)
 		mesh.surface_set_material(s, mat)
 	return mesh
@@ -170,6 +192,7 @@ static func _textured_mesh(source: Mesh, type: VegetationType, look: VegetationL
 		mat.set_shader_parameter("cutout", look.cutout.has(id))
 		mat.set_shader_parameter("sway", type.sway)
 		mat.set_shader_parameter("bend", type.bend)
+		mat.set_shader_parameter("draw_distance", _shrink_distance(type))
 		mat.set_shader_parameter("model_height", maxf(source.get_aabb().end.y, 0.01))
 		mesh.surface_set_material(s, mat)
 	return mesh
@@ -194,6 +217,7 @@ static func _procedural_foliage(type: VegetationType) -> Mesh:
 	mat.set_shader_parameter("albedo", type.procedural_color)
 	mat.set_shader_parameter("sway", type.sway)
 	mat.set_shader_parameter("bend", type.bend)
+	mat.set_shader_parameter("draw_distance", _shrink_distance(type))
 	mat.set_shader_parameter("model_height", maxf(mesh.get_aabb().end.y, 0.01))
 	mat.set_shader_parameter("vertex_colors", ProceduralMeshes.COLOURED.has(type.procedural_shape))
 	mesh.surface_set_material(0, mat)

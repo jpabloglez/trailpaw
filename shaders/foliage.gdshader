@@ -14,7 +14,7 @@ uniform float roughness_value : hint_range(0.0, 1.0) = 0.9;
 uniform bool vertex_colors = false;
 
 void vertex() {
-	VERTEX = moved_by_wind_and_animals(VERTEX, MODEL_MATRIX, TIME);
+	VERTEX = moved_by_wind_and_animals(VERTEX, MODEL_MATRIX, TIME, CAMERA_POSITION_WORLD);
 }
 
 void fragment() {

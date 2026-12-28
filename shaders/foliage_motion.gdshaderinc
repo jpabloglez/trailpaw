@@ -20,6 +20,20 @@ uniform float sway = 0.0;
 uniform float bend = 0.0;
 // Model height (model units) the sway is normalised by.
 uniform float model_height = 1.0;
+// Distance from the camera at which the plant has shrunk to nothing (m, 0 = never shrinks). Each
+// plant has its own, so a meadow grows in bit by bit and not chunk by chunk.
+uniform float draw_distance = 0.0;
+
+// Size (0..1) of the plant whose foot is at `origin` (scene), seen from `camera`.
+float size_at_distance(vec3 origin, vec3 camera) {
+	if (draw_distance <= 0.0) {
+		return 1.0;
+	}
+	vec2 place = floor((origin.xz + world_origin_offset.xz) * 4.0 + 0.5);
+	float own = fract(sin(dot(mod(place, 1024.0), vec2(12.9898, 78.233))) * 43758.5453);
+	float gone = draw_distance * mix(0.8, 1.0, own);
+	return 1.0 - smoothstep(gone * 0.7, gone, distance(origin, camera));
+}
 
 // Push (XZ, length 0..1) that one animal gives a blade at `at` (its own XZ at the height of the
 // plant's foot, so a tuft under the animal opens to all sides). Nothing beyond its reach up or
@@ -33,8 +47,12 @@ vec2 push_from(vec4 bender, vec3 at) {
 	return away.xz / max(length(away.xz), 0.05) * reach;
 }
 
-// `vertex` (model space) moved by the wind and by the animals near it.
-vec3 moved_by_wind_and_animals(vec3 vertex, mat4 model, float time) {
+// `vertex` (model space) moved by the wind and by the animals near it, and shrunk with distance.
+vec3 moved_by_wind_and_animals(vec3 vertex, mat4 model, float time, vec3 camera) {
+	float size = size_at_distance(model[3].xyz, camera);
+	if (size <= 0.0) {
+		return vec3(0.0);
+	}
 	if (sway > 0.0 || bend > 0.0) {
 		float h = clamp(vertex.y / model_height, 0.0, 1.0);
 		vec3 origin = model[3].xyz;
@@ -56,5 +74,5 @@ vec3 moved_by_wind_and_animals(vec3 vertex, mat4 model, float time) {
 		}
 		vertex += inverse(mat3(model)) * (world_offset * h * h);
 	}
-	return vertex;
+	return vertex * size;
 }
