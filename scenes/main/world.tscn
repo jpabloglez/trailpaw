@@ -109,6 +109,8 @@
 [ext_resource type="Resource" path="res://data/world/dens.tres" id="211_denset"]
 [ext_resource type="Script" path="res://scripts/ui/den_compass.gd" id="212_compass"]
 [ext_resource type="Script" path="res://scripts/ui/compass_strip.gd" id="223_strip"]
+[ext_resource type="Script" path="res://scripts/world/grass_bender.gd" id="240_bender"]
+[ext_resource type="Resource" path="res://data/world/grass_bend.tres" id="241_bendset"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k7oal"]
 
@@ -263,6 +265,13 @@ finds = NodePath("../FindDirector")
 encounters = NodePath("../EncounterTracker")
 sniffer = NodePath("../Animal/Sniffer")
 player = NodePath("../Animal")
+
+[node name="GrassBender" type="Node" parent="." node_paths=PackedStringArray("player", "director", "keeper")]
+script = ExtResource("240_bender")
+settings = ExtResource("241_bendset")
+player = NodePath("../Animal")
+director = NodePath("../FaunaDirector")
+keeper = NodePath("../CompanionKeeper")
 
 [node name="HintDirector" type="CanvasLayer" parent="." node_paths=PackedStringArray("body", "movement", "needs", "sniffer", "state_machine", "spawner")]
 script = ExtResource("60_hints")

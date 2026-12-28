@@ -12,3 +12,4 @@ scale_max = 1.4
 visibility_range = 70.0
 near_only = true
 sway = 0.5
+bend = 0.7

@@ -119,6 +119,7 @@ static func _foliage_mesh(source: Mesh, type: VegetationType, palette: Vegetatio
 		mat.resource_name = original.resource_name if original != null else "foliage"
 		mat.set_shader_parameter("albedo", color)
 		mat.set_shader_parameter("sway", type.sway)
+		mat.set_shader_parameter("bend", type.bend)
 		mat.set_shader_parameter("model_height", height)
 		mesh.surface_set_material(s, mat)
 	return mesh
@@ -142,6 +143,7 @@ static func _procedural_foliage(type: VegetationType) -> Mesh:
 	mat.resource_name = String(type.procedural_shape)
 	mat.set_shader_parameter("albedo", type.procedural_color)
 	mat.set_shader_parameter("sway", type.sway)
+	mat.set_shader_parameter("bend", type.bend)
 	mat.set_shader_parameter("model_height", maxf(mesh.get_aabb().end.y, 0.01))
 	mat.set_shader_parameter("vertex_colors", ProceduralMeshes.COLOURED.has(type.procedural_shape))
 	mesh.surface_set_material(0, mat)

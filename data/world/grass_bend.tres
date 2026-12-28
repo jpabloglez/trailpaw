@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GrassBendSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/grass_bend_settings.gd" id="1_bend"]
+
+[resource]
+script = ExtResource("1_bend")
+radius = 1.2
+animal_range = 25.0
+fade_seconds = 0.3

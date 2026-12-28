@@ -30,6 +30,9 @@ extends Resource
 @export var float_on_water: bool = false
 ## Wind sway strength (0 = rigid).
 @export_range(0.0, 2.0, 0.05) var sway: float = 0.0
+## How far it leans out of the way of the fox and other animals ([GrassBender]; 0 = not at all,
+## e.g. trees and bushes; 1 = almost to the ground).
+@export_range(0.0, 1.0, 0.05) var bend: float = 0.0
 ## Collision cylinder radius in model units (0 = no collision).
 @export_range(0.0, 5.0, 0.01) var collision_radius: float = 0.0
 ## Collision cylinder height in model units.
@@ -61,6 +64,8 @@ func get_validation_errors() -> PackedStringArray:
 		errors.append("visibility_range must be > 0")
 	if collision_radius > 0.0 and collision_height <= 0.0:
 		errors.append("collision_height must be > 0 when collision_radius is set")
+	if bend > 0.0 and collision_radius > 0.0:
+		errors.append("a plant with collision cannot bend")
 	if interaction != null and not interaction.is_valid():
 		errors.append("interaction: %s" % ", ".join(interaction.get_validation_errors()))
 	if drop != null:

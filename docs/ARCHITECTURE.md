@@ -312,6 +312,13 @@ Y is never shifted. This avoids needing a custom double-precision engine build (
   coordinates and a coherent world wind direction. Wind is the `wind` global uniform (set from
   `data/world/wind.tres` by `WorldStreamer`, ready for weather). Each type fades over the last
   10 % of its range (`VISIBILITY_RANGE_FADE_SELF`: dithered in Forward+, a cut in Compatibility).
+- Bending (Phase 24): grass, flowers, reeds and other soft plants (`VegetationType.bend` > 0;
+  never one with collision) lean away from the fox and up to three animals near it, the companion
+  first. `GrassBender` sends their positions as the global uniforms `bender_0`…`bender_3` (xyz in
+  the scene, w = reach in m; 0 = nobody) every frame and again right after an origin shift, and
+  fades those who come and go. Each blade leans by its own position, so a tuft under an animal
+  opens to all sides. Reach and fading: `data/world/grass_bend.tres`; how many animals:
+  `QualityPreset.bending_animals` (Low: only the fox).
 - Quality: `Settings.quality` (a `QualityPreset`, default `data/quality/medium.tres`) scales
   every vegetation density (Low 0.4 / Medium 0.7 / High 1.0, §10). On `quality_changed`,
   `WorldStreamer.refresh()` bumps a generation counter and regenerates every chunk in place
