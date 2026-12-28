@@ -97,6 +97,8 @@ One food per biome that has none, built from the existing `VegetationType` + `Ve
   grass eaten in an old save may show at another place until it grows back.
 - More plants are drawn, so grass and flower models lost detail that cannot be seen (grass 494 →
   196 triangles, yellow flower 642 → 179, the others 285 → 126).
+- Measured on Windows (as in 3b, two runs each): frame time p50 6.3 → 6.7 ms and p95 8.1 →
+  8.5 ms; longest frame 14.5 ms, against a budget of 16.6 ms.
 - **Tests:** shapes repeat exactly and stay in reach, chunk borders see the same patches, flowers
   stand together with open ground between, other plants do not move, near-only plants are gone
   before the next chunk has to be loaded.
