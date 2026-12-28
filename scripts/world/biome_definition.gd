@@ -60,6 +60,8 @@ extends Resource
 @export_group("Vegetation")
 ## What grows in this biome and where (see [VegetationEntry]).
 @export var vegetation: Array[VegetationEntry] = []
+## Models it draws its plants with, instead of the common ones (null = the common ones).
+@export var look: VegetationLook
 
 @export_group("Fauna")
 ## Chance that a full-detail chunk of this biome hosts a herd.
@@ -96,6 +98,9 @@ func get_validation_errors() -> PackedStringArray:
 		errors.append("edge_relief must be within [0, 1]")
 	if warmth < -2.0 or warmth > 2.0:
 		errors.append("warmth must be within [-2, 2]")
+	if look != null:
+		for problem: String in look.get_validation_errors():
+			errors.append("look: %s" % problem)
 	for i in vegetation.size():
 		if vegetation[i] == null:
 			errors.append("vegetation[%d] is null" % i)

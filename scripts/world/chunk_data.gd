@@ -34,6 +34,9 @@ var water_level: float = 0.0
 ## How clear the chunk's water looks and its clear colour (its biome at the centre; Phase 19).
 var water_clarity: float = 0.0
 var water_tint: Color = Color.WHITE
+## Biome at the chunk's centre, whose [VegetationLook] draws the plants (&"" = common models).
+var look: StringName = &""
+
 ## Closed outline of the chunk surface border (local positions), for debug gizmos.
 var border := PackedVector3Array()
 ## Vegetation instances: type id → [PackedFloat32Array] in [member MultiMesh.buffer]

@@ -3,10 +3,13 @@ extends RefCounted
 ## Meshes and render settings for every [VegetationType] in a biome table, extracted once on
 ## the main thread and shared by all chunks' MultiMeshes (one mesh resource per type). Each
 ## surface gets a foliage [ShaderMaterial] (wind sway) with the imported colour, optionally
-## recoloured by a [VegetationPalette].
+## recoloured by a [VegetationPalette]. A biome with its own [VegetationLook] has a second set of
+## meshes for its chunks.
 
 ## Foliage shader used for every vegetation surface.
 const FOLIAGE_SHADER: Shader = preload("res://shaders/foliage.gdshader")
+## Shader of the meshes that come from a [VegetationLook].
+const TEXTURED_SHADER: Shader = preload("res://shaders/foliage_textured.gdshader")
 ## Draw distance cap of drops (small props).
 const DROP_RANGE: float = 45.0
 
@@ -18,6 +21,8 @@ var _sway: Dictionary[StringName, float] = {}
 var _interactions: Dictionary[StringName, InteractionDefinition] = {}
 var _drops: Array[StringName] = []
 var _shade: Dictionary[StringName, float] = {}
+## Biome id → type id → [near mesh, far mesh], for biomes with a [VegetationLook].
+var _looks: Dictionary[StringName, Dictionary] = {}
 
 
 func _init(table: BiomeTable, palette: VegetationPalette = null) -> void:
@@ -47,10 +52,15 @@ func _init(table: BiomeTable, palette: VegetationPalette = null) -> void:
 				_interactions[type.id] = type.interaction
 			if type.drop != null:
 				_add_drop(type.drop, type.visibility_range)
+		if biome.look != null:
+			_looks[biome.id] = _look_meshes(biome)
 
 
-## Mesh shared by every instance of type [param id].
-func mesh_for(id: StringName) -> Mesh:
+## Mesh shared by every instance of type [param id]: the one of biome [param look] when it has
+## its own ([param far]: for distant chunks), else the common one.
+func mesh_for(id: StringName, look: StringName = &"", far: bool = false) -> Mesh:
+	if _looks.has(look) and _looks[look].has(id):
+		return _looks[look][id][1 if far else 0]
 	return _meshes.get(id)
 
 
@@ -121,6 +131,46 @@ static func _foliage_mesh(source: Mesh, type: VegetationType, palette: Vegetatio
 		mat.set_shader_parameter("sway", type.sway)
 		mat.set_shader_parameter("bend", type.bend)
 		mat.set_shader_parameter("model_height", height)
+		mesh.surface_set_material(s, mat)
+	return mesh
+
+
+## The meshes that [param biome]'s look has for its plants: type id → [near, far].
+static func _look_meshes(biome: BiomeDefinition) -> Dictionary:
+	var found := {}
+	var root := biome.look.scene.instantiate()
+	for entry in biome.vegetation:
+		var type := entry.type
+		var near := root.find_child(String(type.id), true, false) as MeshInstance3D
+		if near == null:
+			continue
+		var far := (
+			root.find_child(String(type.id) + VegetationLook.FAR_SUFFIX, true, false)
+			as MeshInstance3D
+		)
+		var mesh := _textured_mesh(near.mesh, type, biome.look)
+		found[type.id] = [mesh, _textured_mesh(far.mesh, type, biome.look) if far != null else mesh]
+	root.free()
+	return found
+
+
+## Copy of [param source] whose surfaces use the textured foliage shader, tinted by [param look].
+static func _textured_mesh(source: Mesh, type: VegetationType, look: VegetationLook) -> Mesh:
+	var mesh := source.duplicate() as Mesh
+	for s in mesh.get_surface_count():
+		var original := source.surface_get_material(s) as BaseMaterial3D
+		var id := original.resource_name
+		var mat := ShaderMaterial.new()
+		mat.shader = TEXTURED_SHADER
+		mat.resource_name = id
+		mat.set_shader_parameter("albedo_texture", original.albedo_texture)
+		mat.set_shader_parameter("low_color", look.low_colors.get(id, Color.WHITE))
+		mat.set_shader_parameter("top_color", look.top_colors.get(id, Color.WHITE))
+		mat.set_shader_parameter("outline_only", look.outline_only.has(id))
+		mat.set_shader_parameter("cutout", look.cutout.has(id))
+		mat.set_shader_parameter("sway", type.sway)
+		mat.set_shader_parameter("bend", type.bend)
+		mat.set_shader_parameter("model_height", maxf(source.get_aabb().end.y, 0.01))
 		mesh.surface_set_material(s, mat)
 	return mesh
 

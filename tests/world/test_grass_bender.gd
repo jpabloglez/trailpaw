@@ -200,7 +200,7 @@ func test_leaving_the_world_leaves_no_bent_grass() -> void:
 
 
 func test_the_uniforms_are_declared() -> void:
-	var code := (VegetationLibrary.FOLIAGE_SHADER as Shader).code
+	var code := (load("res://shaders/foliage_motion.gdshaderinc") as ShaderInclude).code
 	for param in GrassBender.PARAMS:
 		var entry: Dictionary = ProjectSettings.get_setting("shader_globals/%s" % param)
 		assert_str(entry["type"]).is_equal("vec4")

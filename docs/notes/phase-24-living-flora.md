@@ -67,6 +67,18 @@ One food per biome that has none, built from the existing `VegetationType` + `Ve
 - **Tests:** cover only inside patches; flee distance halves when hidden and not when running;
   trust effects still combine; no per-frame allocation.
 
+- **Dropped on 2026-12-28:** built, but the look did not convince. Also, herds only flee from
+  something closing in at more than 5 m/s, so hiding changed little.
+
+### 3b. Fuller plants in the meadow (M)
+
+- Chosen after a visual trial inside the game. The meadow draws its plants with models from
+  Quaternius' Stylized Nature MegaKit (CC0) in the game's greens; the other biomes do not change.
+- Plants stay where they were and keep their size, collision, shade and fruit (`VegetationLook`).
+- The trial showed that trees are nearly all the cost, so distant chunks use lighter ones.
+- **Tests:** only the drawing changes, a pooled chunk changes look with its biome, distant trees
+  are lighter, sizes match the models they replace.
+
 ### 4. Optional: small answers (S)
 
 - Bushes shake and drop a few leaves when brushed; seeds fly from the flowers at a run.

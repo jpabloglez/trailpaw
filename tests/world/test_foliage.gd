@@ -86,7 +86,7 @@ func test_wind_uniform_is_declared_and_packed() -> void:
 	var packed := wind.as_uniform()
 	assert_float(Vector2(packed.x, packed.y).length()).is_equal_approx(1.0, 1e-5)
 	assert_float(packed.z).is_greater(0.0)
-	var code := (VegetationLibrary.FOLIAGE_SHADER as Shader).code
+	var code := (load("res://shaders/foliage_motion.gdshaderinc") as ShaderInclude).code
 	assert_str(code).contains("global uniform vec4 wind")
 	assert_str(code).contains("world_origin_offset")
 

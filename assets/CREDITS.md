@@ -27,6 +27,7 @@ Every third-party asset in `assets/` must be listed here (see CLAUDE.md §1).
 | `tree_detailed` | `assets/environment/nature/tree_detailed.glb` | Kenney (kenney.nl), Nature Kit 2.1 | CC0 1.0 | https://kenney.nl/assets/nature-kit |
 | `tree_oak` | `assets/environment/nature/tree_oak.glb` | Kenney (kenney.nl), Nature Kit 2.1 | CC0 1.0 | https://kenney.nl/assets/nature-kit |
 | `tree_thin` | `assets/environment/nature/tree_thin.glb` | Kenney (kenney.nl), Nature Kit 2.1 | CC0 1.0 | https://kenney.nl/assets/nature-kit |
+| `meadow_kit` | `assets/environment/meadow/meadow_kit.glb` (+ 6 texture PNGs) | Quaternius, Stylized Nature MegaKit (free version); built by `tools/make_meadow_kit.py` (scaled, small branches left out, lighter far trees, smaller textures) | CC0 1.0 | https://quaternius.com |
 | `cactus_tall` | `assets/environment/nature/cactus_tall.glb` | Kenney (kenney.nl), Nature Kit 2.1 | CC0 1.0 | https://kenney.nl/assets/nature-kit |
 | `cactus_short` | `assets/environment/nature/cactus_short.glb` | Kenney (kenney.nl), Nature Kit 2.1 | CC0 1.0 | https://kenney.nl/assets/nature-kit |
 | `tree_plateau` | `assets/environment/nature/tree_plateau.glb` | Kenney (kenney.nl), Nature Kit 2.1 | CC0 1.0 | https://kenney.nl/assets/nature-kit |

@@ -334,7 +334,6 @@ func _apply_vegetation(data: ChunkData, library: VegetationLibrary) -> void:
 			node.name = "Vegetation_" + String(id)
 			var multimesh := MultiMesh.new()
 			multimesh.transform_format = MultiMesh.TRANSFORM_3D
-			multimesh.mesh = library.mesh_for(id)
 			node.multimesh = multimesh
 			node.visibility_range_end = library.visibility_range(id)
 			# Dithered fade over the last 10 % (Forward+; Compatibility cuts instead).
@@ -347,6 +346,10 @@ func _apply_vegetation(data: ChunkData, library: VegetationLibrary) -> void:
 			)
 			add_child(node)
 			_vegetation[id] = node
+		# A pooled chunk may come back in another biome, or nearer.
+		var mesh := library.mesh_for(id, data.look, data.lod > 0)
+		if node.multimesh.mesh != mesh:
+			node.multimesh.mesh = mesh
 		if String(id).begins_with("flower"):
 			_flower_buffers.append(buffer)  # a reference, not a copy
 		elif WATER_PLANTS.has(id):

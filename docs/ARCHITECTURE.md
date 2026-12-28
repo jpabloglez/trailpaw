@@ -312,6 +312,17 @@ Y is never shifted. This avoids needing a custom double-precision engine build (
   coordinates and a coherent world wind direction. Wind is the `wind` global uniform (set from
   `data/world/wind.tres` by `WorldStreamer`, ready for weather). Each type fades over the last
   10 % of its range (`VISIBILITY_RANGE_FADE_SELF`: dithered in Forward+, a cut in Compatibility).
+- A biome's own models (Phase 24): `BiomeDefinition.look` (`VegetationLook`,
+  `data/vegetation_looks/`) draws that biome's plants with other meshes; the meadow uses
+  `assets/environment/meadow/meadow_kit.glb`. **Only the drawing changes:** the meshes are named
+  after the vegetation types and are in the size of the common models, so placement, collision,
+  shade, fruit and saves do not know about it. `ChunkData.look` is the biome at the chunk's
+  centre, so the change happens per chunk; types without a mesh in the look keep the common one.
+  Chunks beyond LOD 0 use the `<id>_far` meshes (trees: ≈ 3,400 → 650 triangles). Materials use
+  `shaders/foliage_textured.gdshader` (texture or only its outline, tinted from foot to top by the
+  look; see-through leaf cards). Both foliage shaders move plants with
+  `shaders/foliage_motion.gdshaderinc`. `tools/make_meadow_kit.py` builds the file from the CC0
+  MegaKit. Landmarks still use the common models.
 - Bending (Phase 24): grass, flowers, reeds and other soft plants (`VegetationType.bend` > 0;
   never one with collision) lean away from the fox and up to three animals near it, the companion
   first. `GrassBender` sends their positions as the global uniforms `bender_0`…`bender_3` (xyz in
