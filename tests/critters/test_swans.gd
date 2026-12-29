@@ -126,6 +126,6 @@ func test_the_journal_has_the_swan_and_the_mesh_its_size() -> void:
 	assert_object(entry).is_not_null()
 	assert_object(entry.animal).is_equal(SWAN)
 	assert_array(entry.biome_ids(TERRAIN.biomes)).contains([&"lakes"])
-	var size := ProceduralMeshes.critter(&"swan").get_aabb().size
+	var size := CritterModel.mesh_of(SWAN).get_aabb().size
 	assert_float(size.z).is_between(0.9, 1.1)  # beak to tail
-	assert_float(size.y).is_between(0.6, 0.8)  # the head held high
+	assert_float(size.y).is_between(0.8, 0.95)  # feet under water to the head held high

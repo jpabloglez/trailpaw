@@ -226,12 +226,6 @@ static func ellipsoids(parts: Array, radial_segments: int = 7, rings: int = 5) -
 ## A small animal facing −Z, standing on its origin (≈ its real size in metres).
 static func critter(shape: StringName) -> ArrayMesh:
 	match shape:
-		&"heron":
-			return _heron()
-		&"owl":
-			return _owl()
-		&"kingfisher":
-			return _kingfisher()
 		&"turtle":  # a pond turtle ≈ 30 cm long: a domed dark shell, yellow stripes on its neck
 			var shell := Color(0.25, 0.28, 0.16)
 			var ridge := Color(0.36, 0.38, 0.2)
@@ -255,25 +249,6 @@ static func critter(shape: StringName) -> ArrayMesh:
 					[Vector3(-0.1, 0.02, 0.1), Vector3(0.04, 0.016, 0.03), skin],
 					[Vector3(0.1, 0.02, 0.1), Vector3(0.04, 0.016, 0.03), skin],
 					[Vector3(0, 0.03, 0.17), Vector3(0.01, 0.01, 0.035), skin],
-				]
-			)
-		&"chicken":
-			var white := Color(0.95, 0.93, 0.88)
-			var red := Color(0.85, 0.15, 0.12)
-			var yellow := Color(0.95, 0.72, 0.2)
-			var dark := Color(0.05, 0.04, 0.03)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.16, 0.01), Vector3(0.08, 0.075, 0.11), white],
-					[Vector3(0, 0.2, 0.11), Vector3(0.045, 0.06, 0.04), white],  # the tail
-					[Vector3(0, 0.27, -0.08), Vector3(0.045, 0.05, 0.045), white],
-					[Vector3(0, 0.325, -0.08), Vector3(0.012, 0.025, 0.03), red],  # the comb
-					[Vector3(0, 0.24, -0.125), Vector3(0.01, 0.02, 0.01), red],  # the wattle
-					[Vector3(0, 0.265, -0.13), Vector3(0.012, 0.01, 0.022), yellow],  # the beak
-					[Vector3(-0.03, 0.285, -0.11), Vector3(0.008, 0.008, 0.008), dark],
-					[Vector3(0.03, 0.285, -0.11), Vector3(0.008, 0.008, 0.008), dark],
-					[Vector3(-0.03, 0.05, 0.0), Vector3(0.008, 0.05, 0.008), yellow],
-					[Vector3(0.03, 0.05, 0.0), Vector3(0.008, 0.05, 0.008), yellow],
 				]
 			)
 		&"lizard":  # slim and low, a long tapering tail and four splayed legs
@@ -336,86 +311,13 @@ static func critter(shape: StringName) -> ArrayMesh:
 					[Vector3(0.042, 0.02, 0.03), Vector3(0.018, 0.014, 0.04), skin],
 				]
 			)
-		&"swan":  # large and white, a long curving neck, an orange beak with a black knob
-			var white := Color(0.97, 0.97, 0.95)
-			var orange := Color(0.95, 0.5, 0.15)
-			var black := Color(0.06, 0.05, 0.05)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.14, 0.05), Vector3(0.24, 0.15, 0.42), white],
-					[Vector3(0, 0.24, 0.33), Vector3(0.14, 0.1, 0.16), white],  # the raised tail
-					[Vector3(-0.17, 0.2, 0.08), Vector3(0.07, 0.08, 0.3), white],  # folded wings
-					[Vector3(0.17, 0.2, 0.08), Vector3(0.07, 0.08, 0.3), white],
-					[Vector3(0, 0.27, -0.3), Vector3(0.06, 0.1, 0.06), white],  # the neck, rising…
-					[Vector3(0, 0.42, -0.36), Vector3(0.05, 0.1, 0.05), white],
-					[Vector3(0, 0.57, -0.36), Vector3(0.045, 0.09, 0.045), white],  # …curving
-					[Vector3(0, 0.69, -0.33), Vector3(0.05, 0.05, 0.06), white],  # the head
-					[Vector3(0, 0.67, -0.41), Vector3(0.022, 0.018, 0.05), orange],  # the beak
-					[Vector3(0, 0.69, -0.37), Vector3(0.02, 0.022, 0.018), black],  # its knob
-					[Vector3(-0.035, 0.7, -0.35), Vector3(0.008, 0.008, 0.008), black],
-					[Vector3(0.035, 0.7, -0.35), Vector3(0.008, 0.008, 0.008), black],
-				]
-			)
-		&"duck":
-			var eye := Color(0.05, 0.05, 0.05)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.05, 0.02), Vector3(0.085, 0.055, 0.14), Color(0.56, 0.5, 0.42)],
-					[Vector3(0, 0.08, 0.15), Vector3(0.04, 0.03, 0.05), Color(0.3, 0.27, 0.24)],
-					[Vector3(0, 0.11, -0.08), Vector3(0.036, 0.02, 0.036), Color(0.95, 0.95, 0.92)],
-					[Vector3(0, 0.15, -0.1), Vector3(0.045, 0.045, 0.05), Color(0.12, 0.38, 0.22)],
-					[Vector3(0, 0.145, -0.155), Vector3(0.022, 0.01, 0.03), Color(0.92, 0.7, 0.2)],
-					[Vector3(-0.034, 0.165, -0.12), Vector3(0.009, 0.009, 0.009), eye],
-					[Vector3(0.034, 0.165, -0.12), Vector3(0.009, 0.009, 0.009), eye],
-				]
-			)
 	return ellipsoids([[Vector3(0, 0.1, 0), Vector3(0.1, 0.1, 0.1), Color.WHITE]])
 
 
-## A small songbird facing −Z, ≈ 20 cm long and 30 cm across the wings, standing on its origin.
-## The two wings are flat triangles whose vertices carry their distance from the body in
-## [code]UV.x[/code] (negative on the left, 0 on the body), so a shader can flap them
-## ([code]shaders/bird.gdshader[/code]).
-static func bird() -> ArrayMesh:
-	var plumage := Color(1, 1, 1)  # tinted per flock (instance colour)
-	var belly := Color(0.92, 0.88, 0.8)
-	var parts := [
-		[Vector3(0, 0.07, 0.0), Vector3(0.035, 0.035, 0.07), plumage],
-		[Vector3(0, 0.06, -0.01), Vector3(0.03, 0.028, 0.05), belly],
-		[Vector3(0, 0.1, -0.06), Vector3(0.026, 0.026, 0.028), plumage],
-		[Vector3(0, 0.098, -0.092), Vector3(0.007, 0.007, 0.014), Color(0.85, 0.65, 0.2)],
-		[Vector3(0, 0.08, 0.085), Vector3(0.02, 0.006, 0.04), plumage],
-	]
-	var sphere := SphereMesh.new()
-	sphere.radial_segments = 6
-	sphere.rings = 4
-	var source := sphere.get_mesh_arrays()
-	var unit_vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
-	var unit_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_uv(Vector2.ZERO)
-	for part: Array in parts:
-		tool.set_color(part[2])
-		for index in unit_indices:
-			tool.add_vertex(
-				(part[0] as Vector3) + unit_vertices[index] * 2.0 * (part[1] as Vector3)
-			)
-	tool.set_color(plumage)
-	for side: float in [-1.0, 1.0]:
-		var root_front := Vector3(0.025 * side, 0.08, -0.025)
-		var root_back := Vector3(0.025 * side, 0.08, 0.035)
-		var tip := Vector3(0.16 * side, 0.08, 0.03)
-		for corner in [root_front, tip, root_back]:
-			tool.set_uv(Vector2(absf(corner.x) * side, 0.0))
-			tool.add_vertex(corner)
-	tool.generate_normals()
-	return tool.commit()
-
-
 ## A butterfly ≈ 9 cm across, facing −Z, centred on its origin: a slim body and two pairs of
-## wings whose vertices carry their distance from the body in [code]UV.x[/code] like the bird's,
-## so the same shader flaps them (faster). Tinted by the instance colour.
+## wings whose vertices carry their distance from the body in [code]UV.x[/code]
+## (negative on the left), so [code]shaders/bird.gdshader[/code] flaps them. Tinted
+## by the instance colour.
 static func butterfly() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -439,150 +341,6 @@ static func butterfly() -> ArrayMesh:
 				var point := Vector3(corner.x * side, corner.y, corner.z)
 				tool.set_uv(Vector2(absf(point.x) * side, 0.0))
 				tool.add_vertex(point)
-	tool.generate_normals()
-	return tool.commit()
-
-
-# A tawny owl ≈ 35 cm tall, facing −Z, perching on its origin: a round body, a big head with a
-# pale facial disc and dark eyes. Its wings (≈ 0.8 m across) carry their distance from the body
-# in UV.x, like the heron's, so shaders/bird.gdshader folds or beats them.
-static func _owl() -> ArrayMesh:
-	var brown := Color(0.48, 0.34, 0.22)
-	var pale := Color(0.82, 0.72, 0.58)
-	var dark := Color(0.05, 0.04, 0.03)
-	var parts := [
-		[Vector3(0, 0.13, 0.0), Vector3(0.09, 0.12, 0.08), brown],
-		[Vector3(0, 0.11, -0.03), Vector3(0.07, 0.09, 0.06), pale],
-		[Vector3(0, 0.27, -0.01), Vector3(0.085, 0.075, 0.075), brown],
-		[Vector3(0, 0.265, -0.05), Vector3(0.065, 0.055, 0.035), pale],
-		[Vector3(-0.025, 0.275, -0.08), Vector3(0.014, 0.014, 0.01), dark],
-		[Vector3(0.025, 0.275, -0.08), Vector3(0.014, 0.014, 0.01), dark],
-		[Vector3(0, 0.25, -0.085), Vector3(0.008, 0.012, 0.01), Color(0.75, 0.62, 0.3)],
-		[Vector3(-0.03, 0.01, -0.02), Vector3(0.015, 0.012, 0.025), Color(0.6, 0.55, 0.4)],
-		[Vector3(0.03, 0.01, -0.02), Vector3(0.015, 0.012, 0.025), Color(0.6, 0.55, 0.4)],
-	]
-	var sphere := SphereMesh.new()
-	sphere.radial_segments = 7
-	sphere.rings = 5
-	var source := sphere.get_mesh_arrays()
-	var unit_vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
-	var unit_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_uv(Vector2.ZERO)
-	for part: Array in parts:
-		tool.set_color(part[2])
-		for index in unit_indices:
-			tool.add_vertex(
-				(part[0] as Vector3) + unit_vertices[index] * 2.0 * (part[1] as Vector3)
-			)
-	tool.set_color(Color(0.42, 0.3, 0.2))
-	for side: float in [-1.0, 1.0]:
-		for corner: Vector3 in [
-			Vector3(0.06 * side, 0.22, -0.05),
-			Vector3(0.4 * side, 0.2, 0.06),
-			Vector3(0.06 * side, 0.22, 0.09),
-		]:
-			tool.set_uv(Vector2(absf(corner.x) * side, 0.0))
-			tool.add_vertex(corner)
-	tool.generate_normals()
-	return tool.commit()
-
-
-# A kingfisher ≈ 20 cm tall, facing −Z, perching on its origin: a blue back and crown, an orange
-# breast, a white throat and a long dagger of a bill. Its wings carry their distance from the body
-# in UV.x like the owl's.
-static func _kingfisher() -> ArrayMesh:
-	var blue := Color(0.05, 0.45, 0.68)
-	var bright := Color(0.2, 0.72, 0.88)
-	var orange := Color(0.9, 0.45, 0.13)
-	var white := Color(0.95, 0.93, 0.88)
-	var dark := Color(0.06, 0.05, 0.06)
-	var parts := [
-		[Vector3(0, 0.08, 0.005), Vector3(0.042, 0.06, 0.048), blue],
-		[Vector3(0, 0.07, -0.014), Vector3(0.037, 0.052, 0.042), orange],
-		[Vector3(0, 0.09, 0.035), Vector3(0.015, 0.05, 0.022), bright],  # down its back
-		[Vector3(0, 0.03, 0.06), Vector3(0.018, 0.012, 0.03), blue],  # a stub of a tail
-		[Vector3(0, 0.155, -0.012), Vector3(0.042, 0.036, 0.046), blue],
-		[Vector3(0, 0.135, -0.035), Vector3(0.024, 0.016, 0.022), white],
-		[Vector3(-0.034, 0.148, -0.018), Vector3(0.014, 0.012, 0.022), orange],
-		[Vector3(0.034, 0.148, -0.018), Vector3(0.014, 0.012, 0.022), orange],
-		[Vector3(-0.03, 0.163, -0.038), Vector3(0.008, 0.008, 0.008), dark],
-		[Vector3(0.03, 0.163, -0.038), Vector3(0.008, 0.008, 0.008), dark],
-		[Vector3(0, 0.15, -0.09), Vector3(0.008, 0.009, 0.048), dark],  # the bill
-		[Vector3(0, 0.012, -0.012), Vector3(0.018, 0.012, 0.016), Color(0.85, 0.3, 0.15)],
-	]
-	var sphere := SphereMesh.new()
-	sphere.radial_segments = 7
-	sphere.rings = 5
-	var source := sphere.get_mesh_arrays()
-	var unit_vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
-	var unit_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_uv(Vector2.ZERO)
-	for part: Array in parts:
-		tool.set_color(part[2])
-		for index in unit_indices:
-			tool.add_vertex(
-				(part[0] as Vector3) + unit_vertices[index] * 2.0 * (part[1] as Vector3)
-			)
-	tool.set_color(Color(0.06, 0.4, 0.6))
-	for side: float in [-1.0, 1.0]:
-		for corner: Vector3 in [
-			Vector3(0.03 * side, 0.11, -0.04),
-			Vector3(0.18 * side, 0.11, 0.04),
-			Vector3(0.03 * side, 0.11, 0.07),
-		]:
-			tool.set_uv(Vector2(absf(corner.x) * side, 0.0))
-			tool.add_vertex(corner)
-	tool.generate_normals()
-	return tool.commit()
-
-
-# A grey heron ≈ 1 m tall, facing −Z, standing on its origin on long legs, its neck in an S.
-# The wings (≈ 1.5 m across) carry their distance from the body in UV.x like the bird's, so
-# shaders/bird.gdshader folds them along the body or beats them in flight.
-static func _heron() -> ArrayMesh:
-	var grey := Color(0.56, 0.59, 0.63)
-	var pale := Color(0.86, 0.87, 0.86)
-	var dark := Color(0.15, 0.15, 0.17)
-	var parts := [
-		[Vector3(0, 0.64, 0.02), Vector3(0.09, 0.1, 0.2), grey],
-		[Vector3(0, 0.6, 0.0), Vector3(0.075, 0.08, 0.16), pale],
-		[Vector3(0, 0.62, 0.23), Vector3(0.06, 0.03, 0.07), grey],
-		[Vector3(0, 0.78, -0.13), Vector3(0.035, 0.09, 0.035), pale],
-		[Vector3(0, 0.9, -0.16), Vector3(0.03, 0.07, 0.03), pale],
-		[Vector3(0, 0.97, -0.19), Vector3(0.04, 0.035, 0.05), pale],
-		[Vector3(0, 0.99, -0.16), Vector3(0.014, 0.012, 0.055), dark],
-		[Vector3(0, 0.965, -0.28), Vector3(0.011, 0.011, 0.07), Color(0.86, 0.7, 0.3)],
-		[Vector3(-0.035, 0.27, 0.03), Vector3(0.012, 0.27, 0.012), Color(0.45, 0.4, 0.3)],
-		[Vector3(0.035, 0.27, 0.03), Vector3(0.012, 0.27, 0.012), Color(0.45, 0.4, 0.3)],
-	]
-	var sphere := SphereMesh.new()
-	sphere.radial_segments = 7
-	sphere.rings = 5
-	var source := sphere.get_mesh_arrays()
-	var unit_vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
-	var unit_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_uv(Vector2.ZERO)
-	for part: Array in parts:
-		tool.set_color(part[2])
-		for index in unit_indices:
-			tool.add_vertex(
-				(part[0] as Vector3) + unit_vertices[index] * 2.0 * (part[1] as Vector3)
-			)
-	tool.set_color(Color(0.5, 0.53, 0.58))
-	for side: float in [-1.0, 1.0]:
-		for corner: Vector3 in [
-			Vector3(0.07 * side, 0.7, -0.1),
-			Vector3(0.75 * side, 0.7, 0.14),
-			Vector3(0.07 * side, 0.7, 0.18),
-		]:
-			tool.set_uv(Vector2(absf(corner.x) * side, 0.0))
-			tool.add_vertex(corner)
 	tool.generate_normals()
 	return tool.commit()
 

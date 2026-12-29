@@ -21,6 +21,7 @@ class Limb(IntEnum):
     EAR = 3
     TAIL = 4
     SPINE = 5
+    WING = 6
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,43 @@ class Part:
     #: Thickness sideways, up and front to back (1 is round).
     flat: Vec = (1.0, 1.0, 1.0)
     limb: Limb = Limb.BODY
+    #: Takes the colour of its flock (songbirds).
+    tinted: bool = False
+
+
+@dataclass(frozen=True)
+class Stick:
+    """A thin cone apart from the skin: a leg, a toe or a bill (which follows the head)."""
+
+    a: Vec
+    b: Vec
+    radius_a: float
+    radius_b: float
+    colour: Vec
+    mirrored: bool = False
+    limb: Limb = Limb.BODY
+    #: Height next to its width (1 is round).
+    flat: float = 1.0
+
+
+@dataclass(frozen=True)
+class Feathers:
+    """An open wing (one side; both are built) or a tail: a two-sided sheet of feathers.
+
+    ``rows`` go outwards for a wing and backwards for a tail. Each is (distance, start, end,
+    height): for a wing X, front Z, back Z and Y; for a tail Z, 0, half its width and Y.
+    """
+
+    rows: list[tuple[float, float, float, float]]
+    front: Vec
+    back: Vec
+    under: Vec
+    #: Colour of the end of the wing or tail.
+    tip: Vec
+    #: Spread feathers at the end of a wing, and their length (m).
+    fingers: int = 0
+    finger: float = 0.0
+    tinted: bool = False
 
 
 @dataclass(frozen=True)
@@ -87,6 +125,11 @@ class Animal:
         default_factory=lambda: {Limb.FORE: 0.05, Limb.HIND: 0.05, Limb.EAR: 0.03}
     )
     spines: Spines | None = None
+    sticks: list[Stick] = field(default_factory=list)
+    wing: Feathers | None = None
+    tail: Feathers | None = None
+    #: Nothing of the skin goes below this (m); water birds have a keel under the water.
+    lowest: float = 0.0
 
 
 DARK = (0.035, 0.028, 0.025)

@@ -1,11 +1,24 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/duck.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"duck"
-shape = &"duck"
+model = ExtResource("2_model")
+winged = true
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 26.0,
+&"flap": Vector2(0.75, 0.4),
+&"raised": 0.25,
+&"shoulder": Vector3(0.04, 0.095, 0),
+&"fly_pitch": -0.25,
+&"leg_trail": 0.3,
+&"look_turn": 0.5,
+&"nibble_dip": 0.55,
+&"neck": Vector2(0.085, -0.085)
+})
 behaviour = &"swimmer"
 min_depth = 0.4
 biome_counts = Dictionary[StringName, Vector2i]({

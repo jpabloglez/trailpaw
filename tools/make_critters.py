@@ -12,6 +12,10 @@ What ``shaders/critter.gdshader`` needs to move them travels in the vertices:
   for a spine, how high the vertex stands on the skin in metres),
 * the alpha of ``COLOR_0``: 1 minus how much it follows the head.
 
+Birds (:mod:`tools.bird_shapes`, moved by ``shaders/winged.gdshader``) also have open wings, a
+tail, legs and a bill apart from the skin. On a wing, how much a vertex follows it is how far out
+along the wing it is; on the body, whether it takes the colour of its flock.
+
 Animals face -Z and stand on their origin, in metres. Plain Python, no Blender needed::
 
     python -m tools.make_critters [id ...]
@@ -28,7 +32,19 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from tools.critter_shapes import ANIMALS, GLINT, Animal, Ball, Limb, Part, Spines, Vec
+from tools.bird_shapes import BIRDS
+from tools.critter_shapes import (
+    ANIMALS,
+    GLINT,
+    Animal,
+    Ball,
+    Feathers,
+    Limb,
+    Part,
+    Spines,
+    Stick,
+    Vec,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "assets/critters"
@@ -47,7 +63,7 @@ def both_sides(parts: list[Part]) -> list[Part]:
             a = (part.a[0] * side, part.a[1], part.a[2])
             b = (part.b[0] * side, part.b[1], part.b[2])
             values = (part.radius_a, part.radius_b, part.colour, part.blend, False)
-            out.append(Part(a, b, *values, part.flat, part.limb))
+            out.append(Part(a, b, *values, part.flat, part.limb, part.tinted))
     return out
 
 
@@ -97,13 +113,13 @@ def outward(parts: list[Part], p: Vec) -> Vec:
     return (n[0] / length, n[1] / length, n[2] / length)
 
 
-def onto_skin(parts: list[Part], p: Vec) -> Vec:
-    """Return ``p`` moved onto the skin, not under the ground."""
+def onto_skin(parts: list[Part], p: Vec, lowest: float = 0.0) -> Vec:
+    """Return ``p`` moved onto the skin, not below ``lowest`` (the ground)."""
     for _ in range(3):
         d, n = skin(parts, p), slope(parts, p)
         step = 0.9 * d / max(0.1, _dot(n, n))
         p = tuple(c - step * m for c, m in zip(p, n, strict=True))
-    return (p[0], max(0.0, p[1]), p[2])
+    return (p[0], max(lowest, p[1]), p[2])
 
 
 def surface_net(parts: list[Part], cell: float) -> tuple[list[Vec], list[Triangle]]:
@@ -304,6 +320,8 @@ def dressed(animal: Animal, parts: list[Part], points: list[Vec], faces: list[Tr
         if owner.limb != Limb.BODY:
             limb, joint = owner.limb, animal.joints[owner.limb]
             follow = ramp(math.dist(joint, p[1:]) / animal.reach[limb])
+        elif any(part.tinted for part in parts):
+            follow = sum(w * part.tinted for w, part in zip(weights, parts, strict=True)) / total
         if limb == Limb.EAR and animal.inner_ear:
             inside = ramp((-normal[2] - 0.45) / 0.3) * ramp(follow * 1.5 - 0.5)
             colour = [c + (i - c) * inside for c, i in zip(colour, animal.inner_ear, strict=True)]
@@ -398,6 +416,147 @@ def add_spines(mesh: Mesh, spines: Spines, parts: list[Part], share: int) -> Non
             mesh.triangles.append((first, first + 1, first + 2))
 
 
+def add_stick(mesh: Mesh, stick: Stick, joints: dict[Limb, tuple[float, float]], n: int) -> None:
+    """Add ``stick`` to ``mesh`` as a cone with ``n`` sides, closed at its end."""
+    joint = joints.get(stick.limb, (0.0, 0.0))
+    limb = (float(stick.limb), 1.0 if stick.limb != Limb.BODY else 0.0)
+    colour = (*stick.colour, 0.0 if stick.limb == Limb.BODY else 1.0)
+    for side in (-1.0, 1.0) if stick.mirrored else (1.0,):
+        a = (stick.a[0] * side, stick.a[1], stick.a[2])
+        b = (stick.b[0] * side, stick.b[1], stick.b[2])
+        ahead = _unit(_minus(b, a))
+        across = _unit(_cross(ahead, (0.0, 1.0, 0.0)) if abs(ahead[1]) < 0.9 else (1.0, 0.0, 0.0))
+        up = _cross(across, ahead)
+        first = len(mesh.vertices)
+        for end, radius in ((a, stick.radius_a), (b, stick.radius_b)):
+            for i in range(n):
+                turn = math.tau * i / n
+                c, s = math.cos(turn), math.sin(turn) * stick.flat
+                out = tuple(x * c + y * s for x, y in zip(across, up, strict=True))
+                mesh.vertices.append((_along(end, out, radius), _unit(out), colour, joint, limb))
+        tip = len(mesh.vertices)
+        mesh.vertices.append((_along(b, ahead, stick.radius_b * 0.6), ahead, colour, joint, limb))
+        for i in range(n):
+            j = (i + 1) % n
+            p, q, r, s = first + i, first + j, first + n + i, first + n + j
+            mesh.triangles += [(p, q, r), (q, s, r), (r, s, tip)]
+
+
+def add_sheet(
+    mesh: Mesh, corners: list[tuple[Vec, Vec, Vec]], faces: list[Triangle], limb: tuple
+) -> None:
+    """Add a two-sided sheet: ``corners`` are (position, colour above, colour below).
+
+    ``limb`` is the limb, its joint, its length (0: nothing follows) and the follow it gives.
+    """
+    which, joint, reach, follow = limb
+    normals = [[0.0, 0.0, 0.0] for _ in corners]
+    points = [c[0] for c in corners]
+    turned = []
+    for face in faces:
+        n = face_normal(points, face)
+        if n[1] < 0.0:
+            face, n = (face[0], face[2], face[1]), tuple(-c for c in n)
+        turned.append(face)
+        for corner in face:
+            for axis in range(3):
+                normals[corner][axis] += n[axis]
+    for up in (1.0, -1.0):
+        first = len(mesh.vertices)
+        for (p, above, below), n in zip(corners, normals, strict=True):
+            out = tuple(c * up for c in _unit(tuple(n)))
+            far = min(1.0, abs(p[0]) / reach) if reach else follow
+            colour = (*(above if up > 0.0 else below), 1.0)
+            mesh.vertices.append((p, out, colour, joint, (float(which), far)))
+        for a, b, c in turned:
+            face = (a, b, c) if up > 0.0 else (a, c, b)
+            mesh.triangles.append(tuple(first + i for i in face))
+
+
+def _row_at(rows: list[tuple[float, float, float, float]], t: float) -> tuple[float, ...]:
+    """Return the row at ``t`` (0 the first, 1 the last), between the given ones."""
+    place = t * (len(rows) - 1)
+    i = min(int(place), len(rows) - 2)
+    return tuple(a + (b - a) * (place - i) for a, b in zip(rows[i], rows[i + 1], strict=True))
+
+
+def _mix(a: Vec, b: Vec, t: float) -> Vec:
+    return tuple(x + (y - x) * t for x, y in zip(a, b, strict=True))
+
+
+def add_wings(mesh: Mesh, wing: Feathers, joint: tuple[float, float], near: bool) -> None:
+    """Add both open wings: coverts in front, flight feathers behind, a notched back edge."""
+    count = 13 if near else 5
+    span = wing.rows[-1][0] + wing.finger
+    for side in (-1.0, 1.0):
+        corners, faces = [], []
+        for i in range(count):
+            t = i / (count - 1)
+            x, front, back, y = _row_at(wing.rows, t)
+            chord = back - front
+            notch = 0.07 * chord if near and i % 2 else 0.0
+            dark = ramp((t - 0.7) / 0.3)
+            for at, colour, rise in (
+                (0.0, wing.front, 0.0),
+                (0.45, wing.front, 0.06),
+                (0.55, wing.back, 0.055),
+                (1.0, wing.back, 0.0),
+            ):
+                p = (x * side, y + rise * chord, front + at * chord - (notch if at == 1.0 else 0))
+                under = _mix(wing.under, wing.back, 0.0 if at < 0.5 else 0.6)
+                corners.append((p, _mix(colour, wing.tip, dark), _mix(under, wing.tip, dark)))
+        for i in range(count - 1):
+            for k in range(3):
+                a, b = i * 4 + k, i * 4 + k + 1
+                faces += [(a, a + 4, b), (b, a + 4, b + 4)]
+        x, front, back, y = wing.rows[-1]
+        for f in range(wing.fingers):
+            t = (f + 0.5) / wing.fingers
+            root, half = front + (back - front) * t, 0.42 * (back - front) / wing.fingers
+            turn = -0.25 + 1.15 * t  # fanning backwards
+            reach = wing.finger * (1.0 - 0.35 * abs(t - 0.35))
+            end = (x + reach * math.cos(turn), root + reach * math.sin(turn))
+            first = len(corners)
+            for px, pz in (
+                (x - 0.12 * reach, root - half),
+                (x - 0.12 * reach, root + half),
+                (_between(x, end[0], 0.75), _between(root, end[1], 0.75) - half * 0.8),
+                (_between(x, end[0], 0.75), _between(root, end[1], 0.75) + half * 0.8),
+                (end[0], end[1]),
+            ):
+                lift = 0.12 * (px - x)
+                corners.append(((px * side, y + lift, pz), wing.tip, wing.tip))
+            faces += [(first + a, first + b, first + c) for a, b, c in ((0, 1, 2), (1, 3, 2))]
+            faces.append((first + 2, first + 3, first + 4))
+        add_sheet(mesh, corners, faces, (Limb.WING, joint, span, 0.0))
+
+
+def _between(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+
+def add_tail(mesh: Mesh, tail: Feathers, near: bool) -> None:
+    """Add the tail: a slightly arched fan with a notched end."""
+    across = 8 if near else 4
+    corners, faces = [], []
+    for i, (z, _, half, y) in enumerate(tail.rows):
+        last = i == len(tail.rows) - 1
+        for k in range(across + 1):
+            u = 2.0 * k / across - 1.0
+            back = z
+            if last:
+                length = z - tail.rows[0][0]
+                back -= 0.10 * length * u * u + (0.05 * length if near and k % 2 else 0.0)
+            above = tail.tip if last else tail.front if i == 0 else tail.back
+            p = (half * u, y - 0.22 * half * u * u, back)
+            corners.append((p, above, tail.tip if last else tail.under))
+    for i in range(len(tail.rows) - 1):
+        for k in range(across):
+            a, b = i * (across + 1) + k, (i + 1) * (across + 1) + k
+            faces += [(a, a + 1, b), (a + 1, b + 1, b)]
+    add_sheet(mesh, corners, faces, (Limb.BODY, (0.0, 0.0), 0.0, float(tail.tinted)))
+
+
 def _along(start: Vec, direction: Vec, reach: float) -> Vec:
     return tuple(a + b * reach for a, b in zip(start, direction, strict=True))
 
@@ -411,17 +570,23 @@ def build(animal: Animal) -> tuple[Mesh, Mesh]:
     """Return the animal's near and far meshes."""
     parts = both_sides(animal.parts)
     points, faces = surface_net(parts, animal.cell)
-    points = [onto_skin(parts, p) for p in points]
+    points = [onto_skin(parts, p, animal.lowest) for p in points]
     balls = [b for ball in animal.balls for b in placed(ball, parts)]
     out = []
     for count, near in zip(animal.triangles, (True, False), strict=True):
-        points, faces = lighter(points, faces, count, lambda p: onto_skin(parts, p))
+        points, faces = lighter(points, faces, count, lambda p: onto_skin(parts, p, animal.lowest))
         mesh = dressed(animal, parts, points, list(faces))
         for ball in balls:
             if near or ball.colour != GLINT:
                 add_ball(mesh, ball, *((8, 5) if near else (4, 2)))
         if animal.spines:
             add_spines(mesh, animal.spines, parts, 1 if near else 4)
+        for stick in animal.sticks:
+            add_stick(mesh, stick, animal.joints, 6 if near else 3)
+        if animal.wing:
+            add_wings(mesh, animal.wing, animal.joints[Limb.WING], near)
+        if animal.tail:
+            add_tail(mesh, animal.tail, near)
         out.append(mesh)
     return out[0], out[1]
 
@@ -491,8 +656,9 @@ def glb(named: dict[str, Mesh]) -> bytes:
 def main(argv: list[str]) -> int:
     """Build the animals named in ``argv`` (all of them by default)."""
     TARGET.mkdir(parents=True, exist_ok=True)
-    for name in argv or list(ANIMALS):
-        near, far = build(ANIMALS[name]())
+    animals = ANIMALS | BIRDS
+    for name in argv or list(animals):
+        near, far = build(animals[name]())
         path = TARGET / f"{name}.glb"
         path.write_bytes(glb({name: near, f"{name}_far": far}))
         print(f"{path.name}: {len(near.triangles)} and {len(far.triangles)} triangles")

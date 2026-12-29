@@ -8,6 +8,7 @@ from dataclasses import replace
 import pytest
 
 from tools import make_critters as critters
+from tools.bird_shapes import BIRDS, songbird
 from tools.critter_shapes import ANIMALS, GLINT, Ball, Limb, Part, hedgehog, rabbit
 from tools.make_critters import Mesh
 
@@ -72,9 +73,10 @@ def test_limbs_follow_their_joints(built: tuple[Mesh, Mesh]) -> None:
 
 def test_every_animal_describes_its_joints() -> None:
     """Every limb used by an animal's parts has a joint, and both sides are built."""
-    for make in ANIMALS.values():
+    for make in (ANIMALS | BIRDS).values():
         animal = make()
-        used = {part.limb for part in animal.parts} - {Limb.BODY}
+        used = {part.limb for part in [*animal.parts, *animal.sticks]} - {Limb.BODY}
+        used |= {Limb.WING} if animal.wing else set()
         assert used == set(animal.joints)
         mirrored = sum(1 for part in animal.parts if part.mirrored)
         assert len(critters.both_sides(animal.parts)) == len(animal.parts) + mirrored
@@ -106,3 +108,21 @@ def test_spines_stand_out_of_the_back_only() -> None:
         else:
             assert abs(out) < 0.006
             assert position[1] > animal.spines.lowest - 0.012
+
+
+def test_a_bird_has_two_sided_wings_and_takes_its_flocks_colour() -> None:
+    """Wings are alike on both sides and show from above and below; belly and eyes keep theirs."""
+    near, far = critters.build(replace(songbird(), cell=0.008, triangles=(400, 150)))
+    for mesh in (near, far):
+        wing = [v for v in mesh.vertices if v[4][0] == float(Limb.WING)]
+        assert min(v[0][0] for v in wing) == pytest.approx(-max(v[0][0] for v in wing))
+        assert max(v[4][1] for v in wing) == pytest.approx(1.0)
+        assert sum(v[1][1] > 0 for v in wing) == sum(v[1][1] < 0 for v in wing) == len(wing) // 2
+        for a, b, c in mesh.triangles:
+            corners = [mesh.vertices[i] for i in (a, b, c)]
+            if corners[0][4][0] == float(Limb.WING):
+                facing = critters.face_normal([v[0] for v in corners], (0, 1, 2))
+                assert critters._dot(facing, corners[0][1]) > 0.0
+    body = [v for v in near.vertices if v[4][0] == float(Limb.BODY)]
+    assert max(body, key=lambda v: v[0][1])[4][1] > 0.9  # the crown is tinted
+    assert min(v[4][1] for v in body) == pytest.approx(0.0, abs=0.05)

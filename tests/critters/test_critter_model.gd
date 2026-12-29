@@ -13,6 +13,22 @@ const OTTER: CritterKind = preload("res://data/critters/otter.tres")
 const BEAVER: CritterKind = preload("res://data/critters/beaver.tres")
 const MODELLED: Array[CritterKind] = [RABBIT, HARE, MARMOT, HEDGEHOG, SQUIRREL, OTTER, BEAVER]
 const FROG: CritterKind = preload("res://data/critters/frog.tres")
+const SEED: int = 12345
+
+var _saved_seed: int
+var _saved_water: float
+
+
+func before_test() -> void:
+	_saved_seed = GameState.world_seed
+	_saved_water = GameState.water_level
+	GameState.world_seed = SEED
+	GameState.water_level = TERRAIN.sea_level
+
+
+func after_test() -> void:
+	GameState.world_seed = _saved_seed
+	GameState.water_level = _saved_water
 
 
 func _triangles(mesh: Mesh) -> int:

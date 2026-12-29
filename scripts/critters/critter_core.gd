@@ -22,8 +22,6 @@ const DRY: Array[StringName] = [&"hopper", &"curler", &"whistler"]
 const PLOPPING: Array[StringName] = [&"amphibian", &"leaper", &"otter", &"beaver", &"fisher"]
 ## How far apart the two of a pair glide (m).
 const PAIR_GAP: float = 1.4
-## Behaviours with wings that fold and beat (drawn with [code]shaders/bird.gdshader[/code]).
-const WINGED: Array[StringName] = [&"wader", &"fisher"]
 ## How high above the water a fisher's perch is (m).
 const PERCH_HEIGHT: float = 1.1
 ## Behaviours that swim at the surface over water and walk on the banks.
@@ -110,14 +108,33 @@ func _scared(kind: CritterKind, distance: float) -> bool:
 # strong the move is, whether it swims and its mood move its limbs.
 func _draw_model(model: CritterModel, i: int, place: Transform3D) -> void:
 	var kind := kinds[_kind[i]]
-	var swims := kind.behaviour in SWIM_AND_WALK and is_swimming(i)
-	_mood[i] = move_toward(_mood[i], _mood_of(i, kind, swims), _frame * CritterModel.MOOD_RATE)
-	var strength := 1.0 if _state[i] in [State.FLEE, State.DIVE] else CritterModel.CALM_HOP
 	var far := (
 		player != null
 		and place.origin.distance_to(player.global_position) > settings.light_model_distance
 	)
-	model.add(place, CritterModel.motion(_t[i], strength, _scale[i] * 40.0, swims, _mood[i]), far)
+	var phase := _scale[i] * 40.0
+	if kind.winged:
+		_mood[i] = move_toward(_mood[i], _wings_of(i, kind), _frame * CritterModel.MOOD_RATE)
+		var floats := kind.behaviour == &"swimmer"
+		var step := _t[i] if kind.behaviour != &"fisher" else -1.0
+		model.add(place, CritterModel.flight(_mood[i], phase, floats, step), far)
+		return
+	var swims := kind.behaviour in SWIM_AND_WALK and is_swimming(i)
+	_mood[i] = move_toward(_mood[i], _mood_of(i, kind, swims), _frame * CritterModel.MOOD_RATE)
+	var strength := 1.0 if _state[i] in [State.FLEE, State.DIVE] else CritterModel.CALM_HOP
+	model.add(place, CritterModel.motion(_t[i], strength, phase, swims, _mood[i]), far)
+
+
+# How open the wings of bird [param i] should be: flying, or scared on the water (it flaps along).
+func _wings_of(i: int, kind: CritterKind) -> float:
+	if kind.behaviour == &"swimmer":
+		return 1.0 if _state[i] == State.FLEE and _t[i] < 1.0 else 0.0
+	return 1.0 if is_flying(i) else 0.0
+
+
+## Whether critter [param i] is a bird in flight (see [CritterBirds]).
+func is_flying(_i: int) -> bool:
+	return false
 
 
 # What critter [param i] feels like: 1 scared, −1 sitting up (a marmot keeping watch, a beaver

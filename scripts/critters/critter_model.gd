@@ -3,6 +3,7 @@ extends RefCounted
 ## Draws one [CritterKind] that has a model ([member CritterKind.model]) instead of a mesh built
 ## in code: one skin whose legs, ears and head move ([code]shaders/critter.gdshader[/code]). Two
 ## [MultiMesh]es per kind: the full model near the player and a lighter one farther away.
+## Birds use [code]shaders/winged.gdshader[/code] instead: wings that open and beat.
 ## [br][br]
 ## The model file ([code]tools/make_critters.py[/code]) holds two meshes: [code]<id>[/code] and
 ## [code]<id>_far[/code].
@@ -18,26 +19,62 @@ const MOOD_RATE: float = 5.0
 var near: MultiMesh
 var far: MultiMesh
 
+var _views: Array[MultiMeshInstance3D] = []
 var _near_count: int = 0
 var _far_count: int = 0
 
 
+## Draws up to [param most] of the animal in [param scene] under [param parent], moved by
+## [param material] ([method material_of], [method wings]).
+func _init(scene: PackedScene, material: Material, most: int, parent: Node3D) -> void:
+	near = _add_view(mesh_in(scene), most, parent, material)
+	far = _add_view(mesh_in(scene, true), most, parent, material)
+
+
 ## Draws up to [param most] of [param kind] under [param parent].
-func _init(kind: CritterKind, most: int, parent: Node3D) -> void:
+static func of_kind(kind: CritterKind, most: int, parent: Node3D) -> CritterModel:
+	return CritterModel.new(kind.model, material_of(kind), most, parent)
+
+
+## What moves the model of [param kind].
+static func material_of(kind: CritterKind) -> ShaderMaterial:
+	if kind.winged:
+		return wings(kind.model_motion)
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/critter.gdshader")
 	material.set_shader_parameter(&"neck", kind.model_neck)
 	for setting: StringName in kind.model_motion:
 		material.set_shader_parameter(setting, kind.model_motion[setting])
-	near = _add_view(mesh_of(kind), most, parent, material)
-	far = _add_view(mesh_of(kind, true), most, parent, material)
+	return material
+
+
+## What moves a bird: [param motion] are values for [code]shaders/winged.gdshader[/code], and
+## [param tints] the colours its flocks may have.
+static func wings(
+	motion: Dictionary[StringName, Variant], tints: Array[Color] = []
+) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/winged.gdshader")
+	for setting: StringName in motion:
+		material.set_shader_parameter(setting, motion[setting])
+	if not tints.is_empty():
+		var colours := PackedVector3Array()
+		for tint in tints:
+			colours.append(Vector3(tint.r, tint.g, tint.b))
+		material.set_shader_parameter(&"tints", colours)
+	return material
 
 
 ## The mesh of [param kind]: from its model (the lighter one with [param light]) or built in code.
 static func mesh_of(kind: CritterKind, light: bool = false) -> Mesh:
 	if kind.model == null:
 		return ProceduralMeshes.critter(kind.shape)
-	var scene := kind.model.instantiate()
+	return mesh_in(kind.model, light)
+
+
+## The mesh in the model file [param from] (the lighter one with [param light]).
+static func mesh_in(from: PackedScene, light: bool = false) -> Mesh:
+	var scene := from.instantiate()
 	var found: Mesh = null
 	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		if String(node.name).ends_with("_far") == light:
@@ -67,6 +104,27 @@ static func motion(progress: float, strong: float, phase: float, swims: bool, mo
 	return Color(progress, strong if progress < 1.0 else 0.0, own + (1.0 if swims else 0.0), mood)
 
 
+## The per-instance data of a bird: how [param open] its wings are (0 … 1), its own [param phase],
+## whether it swims, how far through a [param step] it is (negative: it stays put and does not
+## peck) and the index of its flock's [param colour].
+static func flight(
+	open: float, phase: float, swims: bool = false, step: float = 0.0, colour: int = 0
+) -> Color:
+	return Color(open, fposmod(phase, 1.0) * 0.99 + (1.0 if swims else 0.0), step, colour)
+
+
+## How open the wings are at [param t] (0 … 1) of a flight of [param seconds]: they open as it
+## takes off and fold as it lands.
+static func wings_at(t: float, seconds: float) -> float:
+	return clampf(minf(t, 1.0 - t) * seconds / 0.15, 0.0, 1.0) if t < 1.0 else 0.0
+
+
+## Keeps these from casting shadows (small birds, birds high above).
+func without_shadows() -> void:
+	for view in _views:
+		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## Shows the critters added since the last call.
 func show_added() -> void:
 	near.visible_instance_count = _near_count
@@ -89,4 +147,5 @@ func _add_view(mesh: Mesh, most: int, parent: Node3D, material: Material) -> Mul
 	node.multimesh = multimesh
 	node.material_override = material
 	parent.add_child(node)
+	_views.append(node)
 	return multimesh

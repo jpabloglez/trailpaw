@@ -30,19 +30,6 @@ func is_flying(i: int) -> bool:
 	)
 
 
-## The wings of a winged [param behaviour]: folded or beating ([code]shaders/bird.gdshader[/code]),
-## the kingfisher's small and quick, the heron's long and slow.
-static func wing_material(behaviour: StringName) -> ShaderMaterial:
-	var small := behaviour == &"fisher"
-	var wings := ShaderMaterial.new()
-	wings.shader = preload("res://shaders/bird.gdshader")
-	wings.set_shader_parameter(&"flap_rate", 26.0 if small else 7.0)
-	wings.set_shader_parameter(&"flap_angle", 0.9 if small else 0.8)
-	wings.set_shader_parameter(&"tuck", 0.12 if small else 0.05)
-	wings.set_shader_parameter(&"shoulder", Vector2(0.03, 0.11) if small else Vector2(0.07, 0.7))
-	return wings
-
-
 func _add_perch_view() -> void:
 	_perches = KingfisherPerches.new()
 	_perches.name = "Perches"
