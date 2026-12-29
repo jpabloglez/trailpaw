@@ -276,24 +276,6 @@ static func critter(shape: StringName) -> ArrayMesh:
 					[Vector3(0.03, 0.05, 0.0), Vector3(0.008, 0.05, 0.008), yellow],
 				]
 			)
-		&"squirrel":
-			var fur := Color(0.62, 0.33, 0.16)
-			var belly := Color(0.86, 0.72, 0.55)
-			var dark := Color(0.06, 0.04, 0.03)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.07, 0.0), Vector3(0.045, 0.05, 0.075), fur],
-					[Vector3(0, 0.06, -0.02), Vector3(0.035, 0.04, 0.05), belly],
-					[Vector3(0, 0.11, -0.07), Vector3(0.035, 0.034, 0.04), fur],
-					[Vector3(-0.018, 0.145, -0.07), Vector3(0.008, 0.016, 0.008), fur],
-					[Vector3(0.018, 0.145, -0.07), Vector3(0.008, 0.016, 0.008), fur],
-					[Vector3(-0.02, 0.12, -0.1), Vector3(0.006, 0.006, 0.006), dark],
-					[Vector3(0.02, 0.12, -0.1), Vector3(0.006, 0.006, 0.006), dark],
-					[Vector3(0, 0.1, 0.09), Vector3(0.035, 0.05, 0.04), fur],  # the tail, curled up
-					[Vector3(0, 0.17, 0.07), Vector3(0.04, 0.05, 0.035), fur],
-					[Vector3(0, 0.2, 0.03), Vector3(0.03, 0.03, 0.03), fur],
-				]
-			)
 		&"lizard":  # slim and low, a long tapering tail and four splayed legs
 			var scales := Color(0.66, 0.56, 0.36)
 			var back := Color(0.48, 0.38, 0.24)
@@ -315,93 +297,6 @@ static func critter(shape: StringName) -> ArrayMesh:
 				6,
 				4
 			)
-		&"otter":  # long and sleek, a thick tapering tail, a small round head, pale throat
-			var fur := Color(0.36, 0.25, 0.16)
-			var throat := Color(0.68, 0.58, 0.46)
-			var dark := Color(0.08, 0.06, 0.05)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.12, 0.0), Vector3(0.09, 0.08, 0.26), fur],
-					[Vector3(0, 0.13, -0.24), Vector3(0.07, 0.07, 0.1), fur],  # the neck
-					[Vector3(0, 0.11, -0.22), Vector3(0.055, 0.05, 0.09), throat],
-					[Vector3(0, 0.16, -0.33), Vector3(0.06, 0.055, 0.065), fur],  # the head
-					[Vector3(0, 0.145, -0.39), Vector3(0.035, 0.03, 0.035), throat],  # muzzle
-					[Vector3(0, 0.15, -0.425), Vector3(0.012, 0.01, 0.01), dark],  # the nose
-					[Vector3(-0.03, 0.18, -0.37), Vector3(0.009, 0.009, 0.009), dark],
-					[Vector3(0.03, 0.18, -0.37), Vector3(0.009, 0.009, 0.009), dark],
-					[Vector3(-0.05, 0.2, -0.31), Vector3(0.014, 0.012, 0.008), fur],  # ears
-					[Vector3(0.05, 0.2, -0.31), Vector3(0.014, 0.012, 0.008), fur],
-					[Vector3(0, 0.1, 0.3), Vector3(0.05, 0.045, 0.12), fur],  # the tail, thick…
-					[Vector3(0, 0.085, 0.43), Vector3(0.025, 0.022, 0.08), fur],  # …tapering
-					[Vector3(-0.06, 0.04, -0.14), Vector3(0.025, 0.04, 0.03), dark],  # paws
-					[Vector3(0.06, 0.04, -0.14), Vector3(0.025, 0.04, 0.03), dark],
-					[Vector3(-0.06, 0.04, 0.14), Vector3(0.028, 0.04, 0.035), dark],
-					[Vector3(0.06, 0.04, 0.14), Vector3(0.028, 0.04, 0.035), dark],
-				]
-			)
-		&"beaver":  # stout and brown, a flat dark paddle of a tail, little ears, orange teeth
-			var fur := Color(0.4, 0.27, 0.16)
-			var pale := Color(0.55, 0.42, 0.3)
-			var dark := Color(0.12, 0.09, 0.07)
-			var teeth := Color(0.9, 0.55, 0.2)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.15, 0.0), Vector3(0.13, 0.12, 0.2), fur],
-					[Vector3(0, 0.12, -0.05), Vector3(0.1, 0.09, 0.15), pale],
-					[Vector3(0, 0.18, -0.21), Vector3(0.08, 0.075, 0.08), fur],  # the head
-					[Vector3(0, 0.16, -0.28), Vector3(0.045, 0.04, 0.04), pale],  # the muzzle
-					[Vector3(0, 0.135, -0.31), Vector3(0.018, 0.016, 0.008), teeth],
-					[Vector3(0, 0.175, -0.315), Vector3(0.014, 0.01, 0.01), dark],  # the nose
-					[Vector3(-0.04, 0.21, -0.27), Vector3(0.01, 0.01, 0.01), dark],
-					[Vector3(0.04, 0.21, -0.27), Vector3(0.01, 0.01, 0.01), dark],
-					[Vector3(-0.06, 0.25, -0.18), Vector3(0.016, 0.014, 0.01), fur],  # ears
-					[Vector3(0.06, 0.25, -0.18), Vector3(0.016, 0.014, 0.01), fur],
-					[Vector3(0, 0.06, 0.3), Vector3(0.08, 0.018, 0.15), dark],  # the paddle
-					[Vector3(-0.08, 0.04, -0.1), Vector3(0.03, 0.04, 0.035), dark],  # paws
-					[Vector3(0.08, 0.04, -0.1), Vector3(0.03, 0.04, 0.035), dark],
-					[Vector3(-0.09, 0.04, 0.1), Vector3(0.035, 0.04, 0.045), dark],
-					[Vector3(0.09, 0.04, 0.1), Vector3(0.035, 0.04, 0.045), dark],
-				]
-			)
-		&"marmot":  # chubby, brown with a paler belly and a dark short tail
-			var fur := Color(0.52, 0.4, 0.27)
-			var belly := Color(0.72, 0.6, 0.44)
-			var dark := Color(0.2, 0.15, 0.1)
-			var eye := Color(0.04, 0.03, 0.03)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.11, 0.02), Vector3(0.1, 0.095, 0.15), fur],
-					[Vector3(0, 0.09, -0.02), Vector3(0.08, 0.075, 0.12), belly],
-					[Vector3(0, 0.17, -0.14), Vector3(0.065, 0.06, 0.07), fur],
-					[Vector3(0, 0.155, -0.2), Vector3(0.035, 0.03, 0.035), belly],  # the muzzle
-					[Vector3(-0.045, 0.22, -0.13), Vector3(0.015, 0.015, 0.01), dark],
-					[Vector3(0.045, 0.22, -0.13), Vector3(0.015, 0.015, 0.01), dark],
-					[Vector3(-0.033, 0.19, -0.19), Vector3(0.009, 0.009, 0.009), eye],
-					[Vector3(0.033, 0.19, -0.19), Vector3(0.009, 0.009, 0.009), eye],
-					[Vector3(0, 0.12, 0.18), Vector3(0.03, 0.03, 0.06), dark],  # the tail
-				]
-			)
-		&"hedgehog":
-			var spines := Color(0.33, 0.27, 0.22)
-			var tips := Color(0.62, 0.55, 0.45)
-			var face := Color(0.72, 0.62, 0.5)
-			var dark := Color(0.05, 0.04, 0.04)
-			var parts := [
-				[Vector3(0, 0.07, 0.01), Vector3(0.08, 0.065, 0.1), spines],
-				[Vector3(0, 0.05, 0.0), Vector3(0.065, 0.045, 0.09), face],
-				[Vector3(0, 0.05, -0.1), Vector3(0.035, 0.03, 0.045), face],
-				[Vector3(0, 0.045, -0.145), Vector3(0.009, 0.009, 0.009), dark],
-				[Vector3(-0.022, 0.065, -0.11), Vector3(0.006, 0.006, 0.006), dark],
-				[Vector3(0.022, 0.065, -0.11), Vector3(0.006, 0.006, 0.006), dark],
-			]
-			for row in 3:  # tufts of spines along the back, pale-tipped
-				for side in 3:
-					var x := (side - 1) * 0.04
-					var z := -0.04 + row * 0.05
-					parts.append(
-						[Vector3(x, 0.115 - absf(x) * 0.6, z), Vector3(0.018, 0.022, 0.03), tips]
-					)
-			return ellipsoids(parts, 5, 4)
 		&"fish":
 			var scales := Color(0.72, 0.76, 0.78)
 			return ellipsoids(

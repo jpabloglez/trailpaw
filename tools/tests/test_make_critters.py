@@ -8,13 +8,14 @@ from dataclasses import replace
 import pytest
 
 from tools import make_critters as critters
-from tools.make_critters import Limb, Mesh, Part
+from tools.critter_shapes import ANIMALS, GLINT, Ball, Limb, Part, hedgehog, rabbit
+from tools.make_critters import Mesh
 
 
 @pytest.fixture(scope="module")
-def rabbit() -> tuple[Mesh, Mesh]:
+def built() -> tuple[Mesh, Mesh]:
     """Return a rabbit's meshes, built coarser to be quick."""
-    return critters.build(replace(critters.rabbit(), cell=0.013, triangles=(900, 380)))
+    return critters.build(replace(rabbit(), cell=0.013, triangles=(900, 380)))
 
 
 def _open_edges(triangles: list[critters.Triangle]) -> int:
@@ -46,18 +47,18 @@ def test_a_lighter_mesh_stays_closed_and_faces_outwards() -> None:
         assert critters._dot(critters.face_normal(points, triangle), out) > 0.0
 
 
-def test_the_rabbit_stands_on_its_origin(rabbit: tuple[Mesh, Mesh]) -> None:
+def test_the_rabbit_stands_on_its_origin(built: tuple[Mesh, Mesh]) -> None:
     """Both meshes stand on the ground, are as tall as a rabbit and look the same size."""
-    for mesh in rabbit:
+    for mesh in built:
         heights = [v[0][1] for v in mesh.vertices]
         assert min(heights) == pytest.approx(0.0, abs=0.004)
         assert max(heights) == pytest.approx(0.325, abs=0.02)
-    assert len(rabbit[1].triangles) < 450
+    assert len(built[1].triangles) < 450
 
 
-def test_limbs_follow_their_joints(rabbit: tuple[Mesh, Mesh]) -> None:
+def test_limbs_follow_their_joints(built: tuple[Mesh, Mesh]) -> None:
     """Feet and ear tips move with their limb, the back stays with the body, eyes with the head."""
-    vertices = rabbit[0].vertices
+    vertices = built[0].vertices
     lowest = [v for v in vertices if v[0][1] < 0.01]
     assert {v[4][0] for v in lowest} == {float(Limb.FORE), float(Limb.HIND)}
     assert all(v[4][1] > 0.6 for v in lowest)
@@ -71,9 +72,37 @@ def test_limbs_follow_their_joints(rabbit: tuple[Mesh, Mesh]) -> None:
 
 def test_every_animal_describes_its_joints() -> None:
     """Every limb used by an animal's parts has a joint, and both sides are built."""
-    for make in critters.ANIMALS.values():
+    for make in ANIMALS.values():
         animal = make()
         used = {part.limb for part in animal.parts} - {Limb.BODY}
         assert used == set(animal.joints)
         mirrored = sum(1 for part in animal.parts if part.mirrored)
         assert len(critters.both_sides(animal.parts)) == len(animal.parts) + mirrored
+
+
+def test_eyes_sit_on_the_skin_with_a_glint() -> None:
+    """A ball on the skin is sunk a third into it, and an eye's glint is nearer the viewer."""
+    head = [Part((0, 0.1, 0), (0, 0.12, 0), 0.05, 0.05, (1, 1, 1))]
+    eye, glint = critters.placed(
+        Ball((0.06, 0.12, 0), 0.01, (0, 0, 0), on_skin=True, eye=True), head
+    )
+    assert critters.skin(head, eye.centre) == pytest.approx(0.003, abs=5e-4)
+    assert glint.colour == GLINT
+    assert critters.skin(head, glint.centre) > critters.skin(head, eye.centre)
+
+
+def test_spines_stand_out_of_the_back_only() -> None:
+    """Every spine is rooted on the skin, ends outside it and leaves face and belly free."""
+    animal = hedgehog()
+    parts = critters.both_sides(animal.parts)
+    mesh = Mesh([], [])
+    critters.add_spines(mesh, animal.spines, parts, 6)
+    assert len(mesh.triangles) >= 60
+    for position, _, _, _, (limb, height) in mesh.vertices:
+        assert limb == float(Limb.SPINE)
+        out = critters.skin(parts, position)
+        if height > 0.0:
+            assert out > 0.008
+        else:
+            assert abs(out) < 0.006
+            assert position[1] > animal.spines.lowest - 0.012

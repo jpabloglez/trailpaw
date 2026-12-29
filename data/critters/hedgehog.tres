@@ -1,11 +1,23 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/hedgehog.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"hedgehog"
-shape = &"hedgehog"
+model = ExtResource("2_model")
+model_neck = Vector2(0.055, -0.045)
+model_motion = Dictionary[StringName, Variant]({
+&"walks": true,
+&"strides": Vector2(2, 2),
+&"fore_swing": 0.7,
+&"hind_swing": 0.7,
+&"nibble_dip": 0.22,
+&"curl_centre": Vector2(0.062, 0.008),
+&"curl_radius": 0.064,
+&"curl_colour": Color(0.4, 0.34, 0.29, 1)
+})
 behaviour = &"curler"
 hours = Vector2(20.5, 5.5)
 biome_counts = Dictionary[StringName, Vector2i]({

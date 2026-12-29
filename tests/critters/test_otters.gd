@@ -224,7 +224,7 @@ func test_the_journal_has_the_otter_of_the_lakes() -> void:
 	assert_object(entry).is_not_null()
 	assert_object(entry.animal).is_equal(OTTER)
 	assert_array(entry.biome_ids(TERRAIN.biomes)).contains([&"lakes"])
-	assert_str(String(ProceduralMeshes.critter(&"otter").resource_name)).is_not_null()
-	var size := ProceduralMeshes.critter(&"otter").get_aabb().size
+	assert_str(String(CritterModel.mesh_of(OTTER).resource_name)).is_not_null()
+	var size := CritterModel.mesh_of(OTTER).get_aabb().size
 	assert_float(size.z).is_between(0.8, 1.1)  # nose to tail tip ≈ 1 m
 	assert_float(size.y).is_less(0.3)  # long and low
