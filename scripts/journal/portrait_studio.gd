@@ -140,7 +140,7 @@ static func figure_for(shown: JournalEntry) -> Node3D:
 			var kind := shown.animal as CritterKind
 			if kind.winged:
 				return _bird_figure(kind.model, kind.model_motion)
-			return _mesh_figure(CritterModel.mesh_of(kind))
+			return _mesh_figure(kind.model)
 		JournalEntry.Source.FARM:
 			var farm := shown.animal as FarmAnimalKind
 			var animal: Node3D = farm.scene.instantiate()
@@ -157,28 +157,26 @@ static func figure_for(shown: JournalEntry) -> Node3D:
 			return _bird_figure(soarer.model, soarer.model_motion)
 		JournalEntry.Source.FLITTER:
 			var kind := shown.animal as FlitterKind
-			var mesh := (
-				ProceduralMeshes.dragonfly()
-				if kind.shape == &"dragonfly"
-				else ProceduralMeshes.butterfly()
-			)
-			return _mesh_figure(mesh, kind.palette[0] if kind.palette.size() > 0 else Color.WHITE)
-	var firefly := _mesh_figure(ProceduralMeshes.firefly())
+			var open := kind.model_motion.duplicate()
+			open.merge({&"soars": true, &"flap": Vector2.ZERO}, true)
+			return _bird_figure(kind.model, open, kind.palette)
+	var firefly := _mesh_figure((shown.animal as SmallLifeSettings).firefly_model)
 	var glow := MeshInstance3D.new()
 	var bulb := SphereMesh.new()
-	bulb.radius = 0.0035
-	bulb.height = 0.007
+	bulb.radius = 0.0026
+	bulb.height = 0.0052
 	glow.mesh = bulb
 	var lit := StandardMaterial3D.new()
 	lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	lit.albedo_color = (shown.animal as SmallLifeSettings).firefly_color
 	glow.material_override = lit
-	glow.position = Vector3(0.0, 0.001, 0.013)  # the tip of the abdomen
+	glow.position = Vector3(0.0, 0.0018, 0.0125)  # the tip of the abdomen
 	firefly.add_child(glow)
 	return firefly
 
 
-# A bird standing still with its wings folded (or spread, if it soars).
+# A bird standing still with its wings folded (or spread, if it soars), or an insect with
+# its wings open.
 static func _bird_figure(
 	model: PackedScene, motion: Dictionary[StringName, Variant], tints: Array[Color] = []
 ) -> Node3D:
@@ -190,14 +188,12 @@ static func _bird_figure(
 	return node
 
 
-static func _mesh_figure(mesh: Mesh, tint: Color = Color.WHITE) -> Node3D:
+static func _mesh_figure(model: PackedScene) -> Node3D:
 	var node := MeshInstance3D.new()
-	node.mesh = mesh
+	node.mesh = CritterModel.mesh_in(model)
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
-	material.albedo_color = tint
 	material.roughness = 0.9
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED  # wings are single triangles
 	node.material_override = material
 	return node
 

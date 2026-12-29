@@ -1,9 +1,9 @@
 class_name CritterModel
 extends RefCounted
-## Draws one [CritterKind] that has a model ([member CritterKind.model]) instead of a mesh built
-## in code: one skin whose legs, ears and head move ([code]shaders/critter.gdshader[/code]). Two
-## [MultiMesh]es per kind: the full model near the player and a lighter one farther away.
-## Birds use [code]shaders/winged.gdshader[/code] instead: wings that open and beat.
+## Draws one kind of small animal from its model ([member CritterKind.model]): one skin whose
+## legs, ears and head move ([code]shaders/critter.gdshader[/code]). Two [MultiMesh]es per kind:
+## the full model near the player and a lighter one farther away. Birds and insects use
+## [code]shaders/winged.gdshader[/code] instead: wings that open and beat.
 ## [br][br]
 ## The model file ([code]tools/make_critters.py[/code]) holds two meshes: [code]<id>[/code] and
 ## [code]<id>_far[/code].
@@ -48,8 +48,8 @@ static func material_of(kind: CritterKind) -> ShaderMaterial:
 	return material
 
 
-## What moves a bird: [param motion] are values for [code]shaders/winged.gdshader[/code], and
-## [param tints] the colours its flocks may have.
+## What moves a bird or an insect: [param motion] are values for
+## [code]shaders/winged.gdshader[/code], and [param tints] the colours they may have.
 static func wings(
 	motion: Dictionary[StringName, Variant], tints: Array[Color] = []
 ) -> ShaderMaterial:
@@ -65,10 +65,8 @@ static func wings(
 	return material
 
 
-## The mesh of [param kind]: from its model (the lighter one with [param light]) or built in code.
+## The mesh of [param kind] (the lighter one with [param light]).
 static func mesh_of(kind: CritterKind, light: bool = false) -> Mesh:
-	if kind.model == null:
-		return ProceduralMeshes.critter(kind.shape)
 	return mesh_in(kind.model, light)
 
 

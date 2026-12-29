@@ -1,11 +1,23 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/turtle.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"turtle"
-shape = &"turtle"
+model = ExtResource("2_model")
+model_neck = Vector2(0.055, -0.115)
+model_motion = Dictionary[StringName, Variant]({
+&"walks": true,
+&"strides": Vector2(2, 3),
+&"fore_swing": 0.55,
+&"hind_swing": 0.5,
+&"splayed": 0.075,
+&"nibble_dip": 0.35,
+&"look_turn": 0.45,
+&"tuck": 0.05
+})
 behaviour = &"amphibian"
 min_depth = 0.1
 bank_height = 0.4

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FlitterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/flitter_kind.gd" id="1_fk"]
+[ext_resource type="PackedScene" path="res://assets/critters/butterfly.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_fk")
@@ -19,7 +20,14 @@ scatter_speed = 3.5
 stay_seconds = 20.0
 scare_radius = 2.5
 scare_speed = 2.5
-shape = &"butterfly"
+model = ExtResource("2_model")
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 17.0,
+&"flap": Vector2(1.0, 0.15),
+&"raised": 0.35,
+&"shoulder": Vector3(0.002, 0.002, 0),
+&"look_turn": 0.0
+})
 size = 1.6
 flap_rate = 30.0
 flap_angle = 1.25

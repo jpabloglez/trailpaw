@@ -1,7 +1,7 @@
-// Birds with one continuous skin (assets/critters, tools/make_critters.py): wings that open, beat
-// and bend at the wrist, legs that step, paddle or trail behind, and a head that pecks and looks
-// about. All on the GPU, from per-instance data. Each kind sets the uniforms it needs
-// (CritterKind.model_motion, BirdSettings.model_motion, SoarerSettings.model_motion).
+// Birds and insects with one continuous skin (assets/critters, tools/make_critters.py): wings
+// that open, beat and bend at the wrist, legs that step, paddle or trail behind, and a head that
+// pecks and looks about. All on the GPU, from per-instance data. Each kind sets the uniforms it needs
+// (model_motion in CritterKind, BirdSettings, SoarerSettings and FlitterKind).
 //
 // Vertices: UV = the joint a leg turns about (Y, Z); UV2.x = the limb (2 legs, 6 open wings);
 // UV2.y = on a wing, how far out along it (0 … 1), on the body, how much it takes the flock's
@@ -19,6 +19,10 @@ uniform float raised = 0.1;
 // The shoulder (X, Y, Z in metres) and how far out along the wing the wrist is (0 … 1).
 uniform vec3 shoulder = vec3(0.02, 0.08, 0.0);
 uniform float wrist = 0.45;
+// How much later the hind wings beat than the fore ones (radians; dragonflies).
+uniform float hind_lag = 0.0;
+// Whether the wings take the flock's colour (a dragonfly's are clear).
+uniform bool tints_wings = true;
 // Always flying (birds that soar).
 uniform bool soars = false;
 // How far the body leans forward in flight, and the legs trail behind it (radians).
@@ -56,7 +60,10 @@ void vertex() {
 	float beat = TIME * flap_rate + phase * TAU;
 
 	if (limb == 6) {
-		COLOR.rgb *= mix(vec3(1.0), tints[int(INSTANCE_CUSTOM.w + 0.5)], float(tints[0].r > 0.0));
+		if (tints_wings && tints[0].r > 0.0) {
+			COLOR.rgb *= tints[int(INSTANCE_CUSTOM.w + 0.5)];
+		}
+		beat -= hind_lag * step(shoulder.z, VERTEX.z);
 		// The hand follows the arm a little later, so the wing bends.
 		vec2 at = vec2(abs(VERTEX.x), VERTEX.y);
 		vec2 up = vec2(NORMAL.x * side, NORMAL.y);

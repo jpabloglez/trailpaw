@@ -21,6 +21,19 @@ uniform float ears_back = 1.0;
 uniform bool walks = false;
 uniform vec2 strides = vec2(1.0, 1.0);
 uniform float bounce = 0.0;
+// Legs that stick out sideways swing level, about a hip this far from the spine (m; 0: legs
+// under the body, swinging about UV).
+uniform float splayed = 0.0;
+// The body waving from side to side: how far at the nose and at the tail (m), waves along it
+// (radians per metre) and its speed (radians per second; 0: with the steps).
+uniform vec2 sway = vec2(0.0, 0.0);
+uniform float sway_length = 20.0;
+uniform float sway_rate = 0.0;
+// How far the head draws back when scared (m), how far it turns to look about (radians) and how
+// far the throat swells (m).
+uniform float tuck = 0.0;
+uniform float look_turn = 0.0;
+uniform float throat = 0.0;
 // How far the head dips to nibble (radians) and the neck it turns about (Y, Z in metres).
 uniform float nibble_dip = 0.85;
 uniform vec2 neck = vec2(0.14, -0.075);
@@ -84,8 +97,18 @@ void vertex() {
 		NORMAL.yz = turned(NORMAL.yz, vec2(0.0), -sit);
 	}
 	angle *= follow;
-	VERTEX.yz = turned(VERTEX.yz, UV, angle);
-	NORMAL.yz = turned(NORMAL.yz, vec2(0.0), angle);
+	if (splayed > 0.0 && (limb == 1 || limb == 2)) {
+		// Forwards is −Z on both sides; the foot leaves the ground as it comes forward.
+		vec2 out_back = turned(vec2(abs(VERTEX.x), VERTEX.z), vec2(splayed, UV.y), -angle);
+		float lifts = max(0.0, cos(moves * TAU) * side * (limb == 1 ? 1.0 : -1.0));
+		VERTEX.xz = vec2(out_back.x * side, out_back.y);
+		VERTEX.y += 0.25 * splayed * lifts * follow * min(1.0, strength * 1.6);
+		vec2 facing = turned(vec2(NORMAL.x * side, NORMAL.z), vec2(0.0), -angle);
+		NORMAL.xz = vec2(facing.x * side, facing.y);
+	} else {
+		VERTEX.yz = turned(VERTEX.yz, UV, angle);
+		NORMAL.yz = turned(NORMAL.yz, vec2(0.0), angle);
+	}
 
 	// The head: dipping to nibble for a while, with small quick bites; level when sitting up,
 	// tucked in when curled up.
@@ -95,6 +118,14 @@ void vertex() {
 	float curl = curl_radius > 0.0 ? scared : 0.0;
 	float dip = -(nibble_dip + bite) * graze * (sit > 0.0 ? 0.3 : 1.0) - 0.75 * sit - 1.5 * curl;
 	dip *= 1.0 - COLOR.a;
+	float glance = sin(TIME * 0.7 + phase * 31.0) + 0.6 * sin(TIME * 1.13 + phase * 17.0);
+	glance = smoothstep(0.35, 0.5, glance) - smoothstep(0.35, 0.5, -glance);
+	float look = look_turn * glance * (1.0 - COLOR.a) * calm * (1.0 - strength);
+	VERTEX.xz = turned(VERTEX.xz, vec2(0.0, neck.y), look);
+	NORMAL.xz = turned(NORMAL.xz, vec2(0.0), look);
+	VERTEX.z += tuck * scared * (1.0 - COLOR.a);
+	float gulp = max(0.0, sin(TIME * 7.0 + phase * TAU)) * (1.0 - COLOR.a);
+	VERTEX += NORMAL * throat * gulp * smoothstep(0.2, 0.8, -NORMAL.y);
 	VERTEX.yz = turned(VERTEX.yz, neck, dip);
 	NORMAL.yz = turned(NORMAL.yz, vec2(0.0), dip);
 
@@ -107,6 +138,13 @@ void vertex() {
 	float upright = limb == 2 ? sit * (1.0 - follow) : sit;
 	VERTEX.yz = turned(VERTEX.yz, sit_hip, upright);
 	NORMAL.yz = turned(NORMAL.yz, vec2(0.0), upright);
+
+	if (sway != vec2(0.0)) {
+		float along = smoothstep(-0.15, 0.2, VERTEX.z);
+		float wave = sway_rate > 0.0 ? TIME * sway_rate + phase * TAU : moves * TAU;
+		float much = sway_rate > 0.0 ? 1.0 : min(1.0, strength * 1.6);
+		VERTEX.x += mix(sway.x, sway.y, along) * sin(wave - VERTEX.z * sway_length) * much;
+	}
 
 	if (curl > 0.0) {
 		vec3 centre = vec3(0.0, curl_centre);

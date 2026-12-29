@@ -9,8 +9,9 @@ import pytest
 
 from tools import make_critters as critters
 from tools.bird_shapes import BIRDS, songbird
-from tools.critter_shapes import ANIMALS, GLINT, Ball, Limb, Part, hedgehog, rabbit
+from tools.critter_shapes import ANIMALS, GLINT, Ball, Fin, Limb, Part, hedgehog, rabbit
 from tools.make_critters import Mesh
+from tools.small_shapes import SMALL
 
 
 @pytest.fixture(scope="module")
@@ -73,10 +74,11 @@ def test_limbs_follow_their_joints(built: tuple[Mesh, Mesh]) -> None:
 
 def test_every_animal_describes_its_joints() -> None:
     """Every limb used by an animal's parts has a joint, and both sides are built."""
-    for make in (ANIMALS | BIRDS).values():
+    for make in (ANIMALS | BIRDS | SMALL).values():
         animal = make()
         used = {part.limb for part in [*animal.parts, *animal.sticks]} - {Limb.BODY}
         used |= {Limb.WING} if animal.wing else set()
+        used |= {fin.limb for fin in animal.fins} - {Limb.BODY}
         assert used == set(animal.joints)
         mirrored = sum(1 for part in animal.parts if part.mirrored)
         assert len(critters.both_sides(animal.parts)) == len(animal.parts) + mirrored
@@ -126,3 +128,21 @@ def test_a_bird_has_two_sided_wings_and_takes_its_flocks_colour() -> None:
     body = [v for v in near.vertices if v[4][0] == float(Limb.BODY)]
     assert max(body, key=lambda v: v[0][1])[4][1] > 0.9  # the crown is tinted
     assert min(v[4][1] for v in body) == pytest.approx(0.0, abs=0.05)
+
+
+def test_a_fin_shows_from_both_sides_and_has_a_border() -> None:
+    """A mirrored wing has two faces a side, its border's colour outside and grows along X."""
+    outline = [(0.01, 0, -0.02), (0.05, 0, -0.02), (0.05, 0, 0.02), (0.01, 0, 0.02)]
+    red, black = (1.0, 0.0, 0.0), (0.0, 0.0, 0.0)
+    fin = Fin((0, 0, 0), outline, red, black, 0.8, mirrored=True, limb=Limb.WING)
+    mesh = Mesh([], [])
+    critters.add_fin(mesh, fin, (0.0, 0.0), 0.05)
+    assert len(mesh.triangles) == 2 * 2 * (3 + 6)  # sides, faces, fan and border
+    for a, b, c in mesh.triangles:
+        corners = [mesh.vertices[i] for i in (a, b, c)]
+        facing = critters.face_normal([v[0] for v in corners], (0, 1, 2))
+        assert critters._dot(facing, corners[0][1]) > 0.0
+    for position, _, _, _, (limb, along) in mesh.vertices:
+        assert limb == float(Limb.WING)
+        assert along == pytest.approx(abs(position[0]) / 0.05)
+    assert {v[2][:3] for v in mesh.vertices if abs(v[0][0]) == 0.05} == {black}

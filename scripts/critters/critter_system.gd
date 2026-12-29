@@ -35,23 +35,7 @@ extends CritterBirds
 func _ready() -> void:
 	_rng.seed = 0x5EED
 	for kind in kinds:
-		var node := MultiMeshInstance3D.new()
-		if kind.model != null:  # the node stays empty: its model draws it
-			_models[_meshes.size()] = CritterModel.of_kind(kind, settings.max_total, node)
-		node.name = "Critters_" + String(kind.id)
-		var multimesh := MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = CritterModel.mesh_of(kind)
-		multimesh.instance_count = settings.max_total
-		multimesh.visible_instance_count = 0
-		node.multimesh = multimesh
-		var material := StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.roughness = 0.9
-		node.material_override = material
-		add_child(node)
-		_meshes.append(node)
-	_counts.resize(kinds.size())
+		_models.append(CritterModel.of_kind(kind, settings.max_total, self))
 	_out.resize(kinds.size())
 	_out.fill(1)
 	var wet := func(kind: CritterKind) -> bool: return kind.behaviour not in DRY
@@ -252,9 +236,8 @@ func advance_hops(delta: float) -> void:
 			_t[i] = minf(1.0, _t[i] + delta / maxf(_hop_seconds[i], 0.01))
 
 
-## Writes every critter's transform into its kind's MultiMesh.
+## Hands every critter shown to its kind's model.
 func draw() -> void:
-	_counts.fill(0)
 	for i in _kind.size():
 		var k := _kind[i]
 		if not is_shown(i):
@@ -269,14 +252,8 @@ func draw() -> void:
 				(kinds[k].floats_up if _pose[i] == Pose.ON_BACK else -kinds[k].swims_low)
 				* _scale[i]
 			)
-		if _models.has(k):
-			_draw_model(_models[k], i, Transform3D(basis, at))
-			continue
-		_meshes[k].multimesh.set_instance_transform(_counts[k], Transform3D(basis, at))
-		_counts[k] += 1
-	for k in kinds.size():
-		_meshes[k].multimesh.visible_instance_count = _counts[k]
-	for model: CritterModel in _models.values():
+		_draw_model(_models[k], i, Transform3D(basis, at))
+	for model in _models:
 		model.show_added()
 	if _sticks != null:
 		_draw_sticks()

@@ -909,9 +909,8 @@ no AnimationTree.
     last entry, written out per array, because packed arrays are values in GDScript.
   - Decides at 30 Hz (beyond 60 m, every 3rd tick) and animates hops every frame: a parabola
     between ground heights from the `HeightSampler`, so there are no rays.
-  - **Kinds with a model** (`CritterKind.model`, Phase 25: the small mammals) are drawn by a
-    `CritterModel` instead, with `assets/critters/<id>.glb`; `TreeLife` does the same for the
-    squirrel:
+  - Each kind is drawn by a `CritterModel` from its `CritterKind.model`,
+    `assets/critters/<id>.glb` (Phase 25); `TreeLife` does the same for squirrels and owls:
     - `tools/critter_shapes.py` describes each animal as rounded cones, and
       `tools/make_critters.py` (plain Python) blends them into one continuous skin: distance
       fields, surface nets, quadric edge collapses. Each file has a full mesh (≈ 1,500–1,900
@@ -934,8 +933,8 @@ no AnimationTree.
       in flight, beats and bends at the wrist. Legs step, paddle or trail; the head pecks and
       looks about. Custom data: `CritterModel.flight()`. `BirdSettings` and `SoarerSettings`
       hold their own `model` and `model_motion`.
-  - Draws one `MultiMeshInstance3D` per other kind with a vertex-coloured, flat-shaded mesh built
-    in code (`ProceduralMeshes.critter()` / `ellipsoids()`).
+    - **Cold-blooded animals and insects** (`tools/small_shapes.py`) add thin two-sided `Fin`s:
+      a fish's fins and the wings of butterfly and dragonfly, with borders and dots.
   - Follows `WorldStreamer.chunks_changed` (full-detail chunks) and `EventBus.origin_shifted`.
   - Cap: 120.
 - **Rabbits:** meadow (1–3 per hosting chunk) and hills (1–2), 45 % of chunks. They graze
@@ -956,7 +955,7 @@ no AnimationTree.
     splash: `MotionEffects.make_emitter()`, a pool of 3, off on Low.
   - Every move must land on water deep enough, so they never leave it.
 - **Frogs (Phase 14)** are `CritterKind.behaviour = &"amphibian"` (`data/critters/frog.tres`,
-  mesh in code): wetland (3–5) and river valley (1–3), 75 % of the chunks that have banks.
+  a model whose long hind legs stretch out in a leap and whose throat swells): wetland (3–5) and river valley (1–3), 75 % of the chunks that have banks.
   - **A bank** is ground from 5 cm under the water up to `bank_height` (0.4 m) above it,
     gentle, with water ≥ `min_depth` (10 cm) within 2 m. That rule holds for spawning, every
     hop and resurfacing.
@@ -980,7 +979,7 @@ no AnimationTree.
     and filtered by distance.
   - The wetland's water layer is the river's, quieter (0.18 / 0.15).
 - **Herons (Phase 14)** are `CritterKind.behaviour = &"wader"` (`data/critters/heron.tres`,
-  mesh in code, ≈ 1 m tall): wetland (1–2) and valley (1), 30 % of chunks with shallow water.
+  ≈ 1 m tall): wetland (1–2) and valley (1), 30 % of chunks with shallow water.
   - They stand in water 5–40 cm deep (`wade_depth`), on the bed, and take slow 35 cm steps
     every 4–12 s around home.
   - **Scared** (within 12 m and the fox faster than 1.5 m/s, or within 5 m): they **fly**
@@ -993,13 +992,13 @@ no AnimationTree.
 - **Hours (Phase 15b):** `CritterKind.hours` (from → to, wrapping past midnight; zero means
   always). Each tick marks which kinds are out. Out of its hours a critter keeps its place and
   timers but is not simulated, not drawn and not `is_shown()`, so the journal can't meet it.
-- **Hedgehogs (Phase 15b)** are `behaviour = &"curler"` (`data/critters/hedgehog.tres`, mesh
-  in code: a spiny back with pale-tipped tufts, a pale face, a black nose).
+- **Hedgehogs (Phase 15b)** are `behaviour = &"curler"` (`data/critters/hedgehog.tres`:
+  a spiny back with pale-tipped tufts, a pale face, a black nose).
   - Meadow and forest (1–2), 35 % of chunks, out 20:30–5:30.
   - They graze in short, slow hops like a hopper. **Scared, they curl into a ball where they
     are** (drawn squashed) until the fox is gone and `calm_seconds` pass.
-- **Fish (Phase 15b)** are `behaviour = &"leaper"` (`data/critters/fish.tres`, a silver body
-  with a dark back and a tail).
+- **Fish (Phase 15b)** are `behaviour = &"leaper"` (`data/critters/fish.tres`, a
+  speckled trout with fins, its body waving from side to side: `sway` in `critter.gdshader`).
   - Lakes and rivers of the meadow, forest, valley and wetland, in water ≥ 0.6 m deep.
     Group centres get 24 tries, like frogs: deep water is patchy.
   - They are **hidden under the water** (`State.UNDER`). Every 6–20 s one **leaps**
@@ -1022,7 +1021,8 @@ no AnimationTree.
     - it stays in while the fox is within 14 m, then **peeks out** and grazes again
   - A fox standing still beyond 8 m can watch them. Journal `sight_radius` 16 m.
 - **Lizards (Phase 18)** are quiet whistlers (`data/critters/lizard.tres`: `alarm_call` and
-  `sits_up` off; mesh in code: a slim sandy body, a long tapering tail, four splayed legs).
+  `sits_up` off; a slim sandy model with a dark back and a banded tail). Its splayed legs swing
+  level (`splayed` in `critter.gdshader`) while its body and tail wave with the steps.
   - Where and when: desert 3–6 and savanna 1–3, 50 % of chunks, out 8:00–18:30 (the sun).
   - They bask still and scurry short distances. Approached (the fox moving within 6 m, or
     anywhere within 3 m), they **dart** in quick 1.2 m dashes, without a sound, and **vanish**
@@ -1082,7 +1082,8 @@ no AnimationTree.
     and find each other again after fleeing.
   - **Shy:** within 14 m with the fox faster than 1.2 m/s (so even walking), or within 6 m, they
     glide away over the water and never fly.
-- **Pond turtles (Phase 22)** are slow amphibians (`turtle.tres`, mesh in code): wetland (2–4)
+- **Pond turtles (Phase 22)** are slow amphibians (`turtle.tres`, a domed shell of
+  plates and a striped neck that draws back when scared): wetland (2–4)
   and lakes (1–3), out 8–19 h. They bask on the banks, crawl 25 cm at a time, slide in when the
   fox runs up and stay under for 8–16 s.
 - **Kingfishers (Phase 22)** have their own `fisher` behaviour (`kingfisher.tres`, a winged
@@ -1180,16 +1181,18 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   - Each flits in a wobbly loop ≈ 0.75 m above its flower and moves on to a nearby one every
     ~20 s.
   - The fox moving faster than 2.5 m/s within 2.5 m scatters them up and away for 1.5 s.
-  - Drawing: `ProceduralMeshes.butterfly()` (≈ 9 cm, drawn at 1.6×; wings marked in `UV.x`)
-    with the bird shader at a faster beat; colour per butterfly from a palette.
+  - Drawing: a `CritterModel` (`butterfly.glb`, ≈ 10 cm, drawn at 1.6×: dark-edged wings with
+    eyespots) with `winged.gdshader`, always flying; each has a colour of its kind's palette,
+    and beyond `light_model_distance` (7 m) the lighter model is drawn.
 - **Dragonflies** (by day, in the valley and the wetland): up to 10, one per 10 water plants
   within 22 m.
   - Spots: `TerrainChunk.spots(&"water_plant")`, i.e. every reed, cattail and water lily
     (`TerrainChunk.WATER_PLANTS`).
   - They **dart** (`FlitterKind.darts`): hover still for 0.5–1.8 s, then dash at 5 m/s to a
     new point within 1.6 m of the spot, 0.4–0.8 m up. They move on every ~8 s.
-  - Drawing: `ProceduralMeshes.dragonfly()` (≈ 7 cm, drawn at 2.4×: a long body tinted
-    blue/green/red, four pale narrow wings at a fast, shallow beat). They face where they go.
+  - Drawing: `dragonfly.glb` (≈ 7 cm, drawn at 2.4×: big eyes, a ringed body tinted
+    blue/green/red). Its four clear wings beat fast and shallow, the hind pair later than the
+    fore one (`hind_lag`). They face where they go.
 - **`Fireflies`** (a `GPUParticles3D` following the player; `data/critters/small_life.tres`,
   `SmallLifeSettings`): at night in the forest, the river valley and the wetland.
   - 60 additive soft dots drift on turbulence in a 28 × 2 × 28 m box, with a pulsing alpha.
@@ -1228,11 +1231,10 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
     starts).
 - **`PortraitStudio`** (a `SubViewport` with its own 3D world, transparent background, a key
   and a fill light) shows one entry's figure:
-  - **Figures:** fauna use their game model held in the idle pose. The rest are their
-    procedural mesh with a vertex-colour material, so wings show spread in their rest pose,
-    tinted like in the game; birds with a model stand with their wings folded (or soar); the
-    firefly is `ProceduralMeshes.firefly()` plus an unshaded
-    glowing bulb.
+  - **Figures:** fauna use their game model held in the idle pose; small animals, the full
+    model of `assets/critters`. Birds stand with their wings folded (or soar), insects have
+    theirs open, in the first colour of their kind; the firefly
+    (`SmallLifeSettings.firefly_model`) has an unshaded glowing bulb.
   - **Framing** is automatic from the figure's bounds (filling 80 % of the bounding sphere),
     seen from its left front. Walkers are seen from a little above, fliers from well above.
     Farm animals are framed by their bones. So is any rigged figure whose mesh box is over
