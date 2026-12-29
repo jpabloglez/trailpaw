@@ -11,6 +11,8 @@ extends RefCounted
 
 ## Strength of a calm hop next to a fleeing one (1), for the swing of the legs.
 const CALM_HOP: float = 0.45
+## How fast a mood (scared, sitting up) comes and goes (per second).
+const MOOD_RATE: float = 5.0
 
 ## The full models and the lighter ones (tests).
 var near: MultiMesh
@@ -25,6 +27,8 @@ func _init(kind: CritterKind, most: int, parent: Node3D) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/critter.gdshader")
 	material.set_shader_parameter(&"neck", kind.model_neck)
+	for setting: StringName in kind.model_motion:
+		material.set_shader_parameter(setting, kind.model_motion[setting])
 	near = _add_view(mesh_of(kind), most, parent, material)
 	far = _add_view(mesh_of(kind, true), most, parent, material)
 
@@ -42,17 +46,25 @@ static func mesh_of(kind: CritterKind, light: bool = false) -> Mesh:
 	return found
 
 
-## Adds one critter at [param place] to the frame being drawn; [param motion] is the shader's
-## per-instance data.
-func add(place: Transform3D, motion: Color, light: bool) -> void:
+## Adds one critter at [param place] to the frame being drawn; [param data] is the shader's
+## per-instance data ([method motion]).
+func add(place: Transform3D, data: Color, light: bool) -> void:
 	var view := far if light else near
 	var index := _far_count if light else _near_count
 	view.set_instance_transform(index, place)
-	view.set_instance_custom_data(index, motion)
+	view.set_instance_custom_data(index, data)
 	if light:
 		_far_count += 1
 	else:
 		_near_count += 1
+
+
+## The shader's per-instance data: how far through its move ([param progress], 0 … 1) and how
+## [param strong] the move is, the animal's own [param phase], whether it swims, and its
+## [param mood] (1 scared, −1 sitting up).
+static func motion(progress: float, strong: float, phase: float, swims: bool, mood: float) -> Color:
+	var own := fposmod(phase, 1.0) * 0.99
+	return Color(progress, strong if progress < 1.0 else 0.0, own + (1.0 if swims else 0.0), mood)
 
 
 ## Shows the critters added since the last call.

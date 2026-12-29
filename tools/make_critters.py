@@ -1,13 +1,15 @@
 """Build the small animals (``assets/critters/<id>.glb``) from a description of their bodies.
 
-Each animal is a list of rounded cones. They are blended into **one continuous skin** (a smooth
-union of distance fields), meshed (surface nets), lightened (quadric edge collapses) and
-coloured by the nearest part. A file holds two meshes: ``<id>`` for up close and ``<id>_far``.
+Each animal is a list of rounded cones (:mod:`tools.critter_shapes`). They are blended into
+**one continuous skin** (a smooth union of distance fields), meshed (surface nets), lightened
+(quadric edge collapses) and coloured by the nearest part. A file holds two meshes: ``<id>`` for
+up close and ``<id>_far``.
 
 What ``shaders/critter.gdshader`` needs to move them travels in the vertices:
 
 * ``TEXCOORD_0``: the joint a vertex turns about (Y, Z in metres),
-* ``TEXCOORD_1``: which limb it belongs to (:class:`Limb`) and how much it follows it (0 to 1),
+* ``TEXCOORD_1``: which limb it belongs to (``Limb``) and how much it follows it (0 to 1;
+  for a spine, how high the vertex stands on the skin in metres),
 * the alpha of ``COLOR_0``: 1 minus how much it follows the head.
 
 Animals face -Z and stand on their origin, in metres. Plain Python, no Blender needed::
@@ -23,227 +25,15 @@ import math
 import struct
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from enum import IntEnum
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+from tools.critter_shapes import ANIMALS, GLINT, Animal, Ball, Limb, Part, Spines, Vec
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "assets/critters"
 
-Vec = tuple[float, float, float]
 Triangle = tuple[int, int, int]
-
-
-class Limb(IntEnum):
-    """What a vertex moves with (the numbers are used by the shader)."""
-
-    BODY = 0
-    FORE = 1
-    HIND = 2
-    EAR = 3
-
-
-@dataclass(frozen=True)
-class Part:
-    """A rounded cone from ``a`` to ``b``; ``mirrored`` parts exist on both sides."""
-
-    a: Vec
-    b: Vec
-    radius_a: float
-    radius_b: float
-    colour: Vec
-    blend: float = 0.015
-    mirrored: bool = False
-    #: Thickness front to back (1 is round).
-    flat: float = 1.0
-    limb: Limb = Limb.BODY
-
-
-@dataclass(frozen=True)
-class Ball:
-    """A small separate ball (an eye, its glint, a nose), moving with the head."""
-
-    centre: Vec
-    radius: float
-    colour: Vec
-    mirrored: bool = False
-
-
-@dataclass(frozen=True)
-class Animal:
-    """The description of one animal."""
-
-    parts: list[Part]
-    balls: list[Ball]
-    #: Joint (Y, Z) of each limb, and how far from it the limb follows fully (m).
-    joints: dict[Limb, tuple[float, float]]
-    #: Joint (Y, Z) of the head (the neck) and how far ahead of it the head follows fully (m).
-    neck: tuple[float, float]
-    neck_reach: float
-    #: Colour of the inside of the ears.
-    inner_ear: Vec
-    #: Triangles of the skin up close and far away.
-    triangles: tuple[int, int] = (1300, 380)
-    #: Cell of the first mesh (m).
-    cell: float = 0.0095
-    reach: dict[Limb, float] = field(
-        default_factory=lambda: {Limb.FORE: 0.05, Limb.HIND: 0.05, Limb.EAR: 0.03}
-    )
-
-
-DARK = (0.035, 0.028, 0.025)
-GLINT = (0.95, 0.95, 0.95)
-
-
-def rabbit() -> Animal:
-    """Return the meadow rabbit: round, crouched, with upright ears (about 34 cm tall)."""
-    fur, back = (0.52, 0.40, 0.28), (0.40, 0.30, 0.20)
-    pale, inner = (0.80, 0.73, 0.62), (0.72, 0.47, 0.41)
-    return Animal(
-        parts=[
-            Part((0, 0.105, 0.070), (0, 0.112, -0.045), 0.078, 0.060, fur, 0.03),
-            Part((0, 0.152, 0.065), (0, 0.140, -0.015), 0.044, 0.038, back, 0.03),
-            Part((0, 0.120, -0.060), (0, 0.172, -0.105), 0.050, 0.042, fur, 0.03),
-            Part((0, 0.192, -0.112), (0, 0.176, -0.156), 0.047, 0.027, fur, 0.015),
-            Part((0.015, 0.170, -0.156), (0.015, 0.168, -0.162), 0.018, 0.016, pale, 0.008, True),
-            Part((0, 0.083, -0.080), (0, 0.118, -0.098), 0.038, 0.034, pale, 0.02),
-            Part((0, 0.062, 0.050), (0, 0.066, -0.040), 0.045, 0.040, pale, 0.02),
-            Part((0.048, 0.082, 0.080), (0.054, 0.060, 0.045), 0.056, 0.036, fur, 0.018, True),
-            Part(
-                (0.058, 0.016, 0.078),
-                (0.058, 0.015, -0.005),
-                0.016,
-                0.017,
-                pale,
-                0.010,
-                True,
-                limb=Limb.HIND,
-            ),
-            Part(
-                (0.030, 0.085, -0.065),
-                (0.030, 0.018, -0.085),
-                0.022,
-                0.014,
-                fur,
-                0.012,
-                True,
-                limb=Limb.FORE,
-            ),
-            Part(
-                (0.030, 0.014, -0.085),
-                (0.030, 0.014, -0.103),
-                0.015,
-                0.014,
-                pale,
-                0.008,
-                True,
-                limb=Limb.FORE,
-            ),
-            Part(
-                (0.018, 0.222, -0.098),
-                (0.034, 0.305, -0.072),
-                0.014,
-                0.021,
-                fur,
-                0.008,
-                True,
-                0.5,
-                Limb.EAR,
-            ),
-            Part((0, 0.128, 0.148), (0, 0.136, 0.158), 0.030, 0.026, (0.92, 0.89, 0.83), 0.008),
-        ],
-        balls=[
-            Ball((0.0375, 0.200, -0.136), 0.0092, DARK, True),
-            Ball((0.0440, 0.2045, -0.1405), 0.0024, GLINT, True),
-            Ball((0, 0.186, -0.183), 0.0062, (0.42, 0.20, 0.18)),
-        ],
-        joints={Limb.FORE: (0.080, -0.068), Limb.HIND: (0.058, 0.075), Limb.EAR: (0.222, -0.098)},
-        neck=(0.140, -0.075),
-        neck_reach=0.045,
-        inner_ear=inner,
-    )
-
-
-def desert_hare() -> Animal:
-    """Return the desert hare: lean and leggy, with very long ears (about 46 cm tall)."""
-    fur, back = (0.62, 0.48, 0.30), (0.47, 0.35, 0.21)
-    pale, inner = (0.85, 0.78, 0.65), (0.76, 0.52, 0.42)
-    return Animal(
-        parts=[
-            Part((0, 0.158, 0.085), (0, 0.160, -0.055), 0.066, 0.052, fur, 0.03),
-            Part((0, 0.198, 0.080), (0, 0.186, -0.020), 0.036, 0.032, back, 0.03),
-            Part((0, 0.165, -0.070), (0, 0.228, -0.125), 0.042, 0.034, fur, 0.03),
-            Part((0, 0.246, -0.132), (0, 0.228, -0.186), 0.042, 0.023, fur, 0.015),
-            Part((0.013, 0.222, -0.184), (0.013, 0.220, -0.192), 0.016, 0.014, pale, 0.008, True),
-            Part((0, 0.128, -0.075), (0, 0.170, -0.112), 0.034, 0.028, pale, 0.02),
-            Part((0, 0.118, 0.060), (0, 0.120, -0.050), 0.036, 0.034, pale, 0.02),
-            Part((0.044, 0.128, 0.098), (0.052, 0.080, 0.062), 0.054, 0.026, fur, 0.018, True),
-            Part(
-                (0.052, 0.078, 0.062),
-                (0.052, 0.018, 0.112),
-                0.024,
-                0.014,
-                fur,
-                0.012,
-                True,
-                limb=Limb.HIND,
-            ),
-            Part(
-                (0.052, 0.015, 0.108),
-                (0.052, 0.014, 0.020),
-                0.015,
-                0.016,
-                pale,
-                0.010,
-                True,
-                limb=Limb.HIND,
-            ),
-            Part(
-                (0.028, 0.135, -0.075),
-                (0.028, 0.018, -0.096),
-                0.021,
-                0.012,
-                fur,
-                0.012,
-                True,
-                limb=Limb.FORE,
-            ),
-            Part(
-                (0.028, 0.013, -0.096),
-                (0.028, 0.013, -0.116),
-                0.014,
-                0.013,
-                pale,
-                0.008,
-                True,
-                limb=Limb.FORE,
-            ),
-            Part(
-                (0.016, 0.272, -0.118),
-                (0.040, 0.405, -0.082),
-                0.013,
-                0.024,
-                fur,
-                0.008,
-                True,
-                0.45,
-                Limb.EAR,
-            ),
-            Part((0, 0.176, 0.150), (0, 0.186, 0.164), 0.024, 0.020, (0.92, 0.89, 0.83), 0.008),
-        ],
-        balls=[
-            Ball((0.0325, 0.254, -0.158), 0.0092, DARK, True),
-            Ball((0.0390, 0.2585, -0.1625), 0.0024, GLINT, True),
-            Ball((0, 0.235, -0.209), 0.0056, (0.40, 0.22, 0.18)),
-        ],
-        joints={Limb.FORE: (0.130, -0.075), Limb.HIND: (0.105, 0.085), Limb.EAR: (0.272, -0.118)},
-        neck=(0.190, -0.085),
-        neck_reach=0.050,
-        inner_ear=inner,
-    )
-
-
-ANIMALS: dict[str, Callable[[], Animal]] = {"rabbit": rabbit, "desert_hare": desert_hare}
 
 
 def both_sides(parts: list[Part]) -> list[Part]:
@@ -264,13 +54,14 @@ def both_sides(parts: list[Part]) -> list[Part]:
 def distance(part: Part, p: Vec) -> float:
     """Return how far ``p`` is outside ``part`` (negative inside)."""
     ax, ay, az = part.a
-    dx, dy, dz = part.b[0] - ax, part.b[1] - ay, (part.b[2] - az) / part.flat
-    qx, qy, qz = p[0] - ax, p[1] - ay, (p[2] - az) / part.flat
+    fx, fy, fz = part.flat
+    dx, dy, dz = (part.b[0] - ax) / fx, (part.b[1] - ay) / fy, (part.b[2] - az) / fz
+    qx, qy, qz = (p[0] - ax) / fx, (p[1] - ay) / fy, (p[2] - az) / fz
     t = (qx * dx + qy * dy + qz * dz) / (dx * dx + dy * dy + dz * dz)
     t = 0.0 if t < 0.0 else 1.0 if t > 1.0 else t
     qx, qy, qz = qx - t * dx, qy - t * dy, qz - t * dz
     radius = part.radius_a + (part.radius_b - part.radius_a) * t
-    return (math.sqrt(qx * qx + qy * qy + qz * qz) - radius) * part.flat
+    return (math.sqrt(qx * qx + qy * qy + qz * qz) - radius) * min(fx, fy, fz)
 
 
 def skin(parts: list[Part], p: Vec) -> float:
@@ -286,23 +77,32 @@ def skin(parts: list[Part], p: Vec) -> float:
     return total
 
 
+def slope(parts: list[Part], p: Vec) -> Vec:
+    """Return how the distance to the skin grows at ``p`` along each axis."""
+    e = 0.0004
+    return tuple(
+        (
+            skin(parts, tuple(c + e * (i == axis) for i, c in enumerate(p)))
+            - skin(parts, tuple(c - e * (i == axis) for i, c in enumerate(p)))
+        )
+        / (2 * e)
+        for axis in range(3)
+    )
+
+
 def outward(parts: list[Part], p: Vec) -> Vec:
     """Return the unit normal of the skin at ``p``."""
-    e = 0.0004
-    n = [
-        skin(parts, tuple(c + e * (i == axis) for i, c in enumerate(p)))
-        - skin(parts, tuple(c - e * (i == axis) for i, c in enumerate(p)))
-        for axis in range(3)
-    ]
-    length = math.sqrt(sum(c * c for c in n)) or 1.0
+    n = slope(parts, p)
+    length = math.sqrt(_dot(n, n)) or 1.0
     return (n[0] / length, n[1] / length, n[2] / length)
 
 
 def onto_skin(parts: list[Part], p: Vec) -> Vec:
     """Return ``p`` moved onto the skin, not under the ground."""
     for _ in range(3):
-        d, n = skin(parts, p), outward(parts, p)
-        p = tuple(c - 0.8 * d * m for c, m in zip(p, n, strict=True))
+        d, n = skin(parts, p), slope(parts, p)
+        step = 0.9 * d / max(0.1, _dot(n, n))
+        p = tuple(c - step * m for c, m in zip(p, n, strict=True))
     return (p[0], max(0.0, p[1]), p[2])
 
 
@@ -504,11 +304,11 @@ def dressed(animal: Animal, parts: list[Part], points: list[Vec], faces: list[Tr
         if owner.limb != Limb.BODY:
             limb, joint = owner.limb, animal.joints[owner.limb]
             follow = ramp(math.dist(joint, p[1:]) / animal.reach[limb])
-        if limb == Limb.EAR:
+        if limb == Limb.EAR and animal.inner_ear:
             inside = ramp((-normal[2] - 0.45) / 0.3) * ramp(follow * 1.5 - 0.5)
             colour = [c + (i - c) * inside for c, i in zip(colour, animal.inner_ear, strict=True)]
         ahead = (animal.neck[1] - p[2]) + 0.5 * (p[1] - animal.neck[0])
-        head = 0.0 if limb == Limb.FORE else ramp(ahead / animal.neck_reach)
+        head = 0.0 if limb in (Limb.FORE, Limb.HIND, Limb.TAIL) else ramp(ahead / animal.neck_reach)
         vertices.append((p, normal, (*colour, 1.0 - head), joint, (float(limb), follow)))
     return Mesh(vertices, faces)
 
@@ -539,18 +339,89 @@ def add_ball(mesh: Mesh, ball: Ball, segments: int, rings: int) -> None:
                     mesh.triangles.append((b, d, c))
 
 
+def placed(ball: Ball, parts: list[Part]) -> list[Ball]:
+    """Return ``ball`` where it goes on the skin, with its glint when it is an eye."""
+    if not ball.on_skin:
+        return [ball]
+    at = onto_skin(parts, ball.centre)
+    n = outward(parts, at)
+    centre = tuple(c + 0.3 * ball.radius * m for c, m in zip(at, n, strict=True))
+    out = [replace(ball, centre=centre)]
+    if ball.eye:
+        look = (n[0] * 0.8, n[1] * 0.8 + 0.45, n[2] * 0.8 - 0.35)
+        reach = 0.86 * ball.radius / math.sqrt(_dot(look, look))
+        glint = tuple(c + reach * m for c, m in zip(centre, look, strict=True))
+        out.append(Ball(glint, ball.radius * 0.26, GLINT, ball.mirrored))
+    return out
+
+
+def add_spines(mesh: Mesh, spines: Spines, parts: list[Part], share: int) -> None:
+    """Add every ``share``-th spine to ``mesh``: three-sided, leaning back, pale-tipped."""
+    golden = math.pi * (3.0 - math.sqrt(5.0))
+    for i in range(0, spines.count, share):
+        up = 1.0 - 2.0 * (i + 0.5) / spines.count
+        flat = math.sqrt(1.0 - up * up)
+        away = (flat * math.cos(golden * i), up, flat * math.sin(golden * i))
+        low, high = 0.0, 0.2
+        for _ in range(18):  # where this ray leaves the skin
+            middle = (low + high) / 2
+            inside = skin(parts, _along(spines.centre, away, middle)) < 0.0
+            low, high = (middle, high) if inside else (low, middle)
+        root = _along(spines.centre, away, low)
+        if root[1] < spines.lowest or root[2] < spines.front:
+            continue
+        n = outward(parts, root)
+        wide = spines.width * math.sqrt(share)
+        side = _unit(_cross(n, (0.0, 0.0, 1.0)) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0))
+        other = _cross(n, side)
+        tip = _along(root, _unit((n[0], n[1], n[2] + 0.55)), spines.length)
+        ring = []
+        for corner in range(3):
+            turn = math.tau * corner / 3
+            out = tuple(
+                a * math.cos(turn) + b * math.sin(turn) for a, b in zip(side, other, strict=True)
+            )
+            ring.append((_along(root, out, wide), out))
+        for corner in range(3):
+            (a, na), (b, nb) = ring[corner], ring[(corner + 1) % 3]
+            facing = _unit(_cross(_minus(b, a), _minus(tip, a)))
+            order = [a, b, tip]
+            if _dot(facing, _unit(tuple(x + y for x, y in zip(na, nb, strict=True)))) < 0.0:
+                order = [b, a, tip]
+                facing = tuple(-c for c in facing)
+            first = len(mesh.vertices)
+            for p in order:
+                height = spines.length if p is tip else 0.0
+                colour = spines.tip if p is tip else spines.base
+                limb = (float(Limb.SPINE), height)
+                mesh.vertices.append((p, facing, (*colour, 1.0), (0.0, 0.0), limb))
+            mesh.triangles.append((first, first + 1, first + 2))
+
+
+def _along(start: Vec, direction: Vec, reach: float) -> Vec:
+    return tuple(a + b * reach for a, b in zip(start, direction, strict=True))
+
+
+def _unit(v: Vec) -> Vec:
+    length = math.sqrt(_dot(v, v)) or 1.0
+    return (v[0] / length, v[1] / length, v[2] / length)
+
+
 def build(animal: Animal) -> tuple[Mesh, Mesh]:
     """Return the animal's near and far meshes."""
     parts = both_sides(animal.parts)
     points, faces = surface_net(parts, animal.cell)
     points = [onto_skin(parts, p) for p in points]
+    balls = [b for ball in animal.balls for b in placed(ball, parts)]
     out = []
-    for count, segments, rings in ((animal.triangles[0], 8, 5), (animal.triangles[1], 4, 2)):
+    for count, near in zip(animal.triangles, (True, False), strict=True):
         points, faces = lighter(points, faces, count, lambda p: onto_skin(parts, p))
         mesh = dressed(animal, parts, points, list(faces))
-        for ball in animal.balls:
-            if segments == 8 or ball.radius > 0.004:  # no glints far away
-                add_ball(mesh, ball, segments, rings)
+        for ball in balls:
+            if near or ball.colour != GLINT:
+                add_ball(mesh, ball, *((8, 5) if near else (4, 2)))
+        if animal.spines:
+            add_spines(mesh, animal.spines, parts, 1 if near else 4)
         out.append(mesh)
     return out[0], out[1]
 

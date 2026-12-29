@@ -80,11 +80,13 @@ var _yaw := PackedFloat32Array()
 var _scale := PackedFloat32Array()
 var _zig := PackedFloat32Array()
 var _pose := PackedByteArray()
+var _mood := PackedFloat32Array()  # of those with a model, eased ([method _mood_of])
 var _meshes: Array[MultiMeshInstance3D] = []
 var _models: Dictionary[int, CritterModel] = {}  # by kind, those with a model
 var _splashes: Array[GPUParticles3D] = []
 var _next_splash: int = 0
 var _time: float = 0.0
+var _frame: float = 0.0  # length of the frame being drawn (s)
 var _plop: AudioStreamPlayer3D
 var _whistle: AudioStreamPlayer3D
 var _slap: AudioStreamPlayer3D
@@ -93,25 +95,46 @@ var _sticks: MultiMeshInstance3D
 var _out := PackedByteArray()  # per kind: 1 while it is in its hours
 
 
+## Whether critter [param i] is in the water (an otter swimming, or under it).
+func is_swimming(i: int) -> bool:
+	return _to[i].y <= GameState.water_level + 0.01 and not is_inf(GameState.water_level)
+
+
 func _scared(kind: CritterKind, distance: float) -> bool:
 	if distance < kind.startle_radius:
 		return true
 	return distance < kind.flee_radius and _player_speed > kind.flee_trigger_speed
 
 
-# Draws critter [param i] with its kind's [param model]: how far through its hop it is, how strong
-# the hop is and whether it is scared move its limbs.
+# Draws critter [param i] with its kind's [param model]: how far through its move it is, how
+# strong the move is, whether it swims and its mood move its limbs.
 func _draw_model(model: CritterModel, i: int, place: Transform3D) -> void:
-	var fleeing := _state[i] == State.FLEE
-	var strength := 0.0
-	if _t[i] < 1.0:
-		strength = 1.0 if fleeing else CritterModel.CALM_HOP
+	var kind := kinds[_kind[i]]
+	var swims := kind.behaviour in SWIM_AND_WALK and is_swimming(i)
+	_mood[i] = move_toward(_mood[i], _mood_of(i, kind, swims), _frame * CritterModel.MOOD_RATE)
+	var strength := 1.0 if _state[i] in [State.FLEE, State.DIVE] else CritterModel.CALM_HOP
 	var far := (
 		player != null
 		and place.origin.distance_to(player.global_position) > settings.light_model_distance
 	)
-	var ears := 1.0 if fleeing else 0.0
-	model.add(place, Color(_t[i], strength, fposmod(_scale[i] * 40.0, 1.0), ears), far)
+	model.add(place, CritterModel.motion(_t[i], strength, _scale[i] * 40.0, swims, _mood[i]), far)
+
+
+# What critter [param i] feels like: 1 scared, −1 sitting up (a marmot keeping watch, a beaver
+# gnawing on the bank), 0 neither.
+func _mood_of(i: int, kind: CritterKind, swims: bool) -> float:
+	if _state[i] == State.FLEE:
+		return 1.0
+	if kind.behaviour == &"beaver":
+		return -1.0 if _state[i] == State.IDLE and not swims else 0.0
+	return -1.0 if _keeps_watch(i, kind) else 0.0
+
+
+# Whether a whistler sits up on its haunches now, as it does now and then.
+func _keeps_watch(i: int, kind: CritterKind) -> bool:
+	if kind.behaviour != &"whistler" or not kind.sits_up or _state[i] != State.IDLE:
+		return false
+	return fmod(_time + _scale[i] * 40.0, 7.0) < 3.0
 
 
 func _position(i: int) -> Vector3:
@@ -140,6 +163,7 @@ func _spawn(k: int, coord: Vector2i, xz: Vector2) -> void:
 	_scale.append(_rng.randf_range(kinds[k].scale_range.x, kinds[k].scale_range.y))
 	_zig.append(1.0)
 	_pose.append(Pose.NONE)
+	_mood.append(0.0)
 
 
 # Removes critter [param i] by moving the last one into its place. Packed arrays are values in
@@ -160,6 +184,7 @@ func _remove(i: int) -> void:
 	_scale[i] = _scale[last]
 	_zig[i] = _zig[last]
 	_pose[i] = _pose[last]
+	_mood[i] = _mood[last]
 	_kind.resize(last)
 	_chunk.resize(last)
 	_home.resize(last)
@@ -174,6 +199,7 @@ func _remove(i: int) -> void:
 	_scale.resize(last)
 	_zig.resize(last)
 	_pose.resize(last)
+	_mood.resize(last)
 
 
 # Starts a hop from [param from] to [param to] (heights from the ground); false when the

@@ -508,7 +508,7 @@ look and the movement after the first task, before the rest.
 
 - [x] Zebra from the horse (striped coat, grazes), rabbit and desert hare with a single skin,
       hopping legs, and ears that lie back.
-- [ ] Small mammals: marmot, hedgehog, squirrel, otter, beaver.
+- [x] Small mammals: marmot, hedgehog, squirrel, otter, beaver.
 - [ ] Birds: songbird, eagle and vulture of their own, owl, kingfisher, heron, duck, swan, hen.
 - [ ] Water and insects: frog, turtle, lizard, fish, butterfly, dragonfly, firefly.
 

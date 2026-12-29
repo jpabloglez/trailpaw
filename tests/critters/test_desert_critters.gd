@@ -117,11 +117,6 @@ func test_lizards_stay_low_where_marmots_sit_up() -> void:
 	var sat_up := false
 	for moment in 16:  # across the marmots' 7 s watch cycle
 		lizards._time = moment * 0.5
-		var scale := lizards.basis_of(0).get_scale()
-		assert_float(scale.y / scale.x).is_equal_approx(1.0, 1e-3)
-		var as_marmot := lizards.basis_of(0)
-		lizards.kinds[0] = marmot  # the same animal, as a marmot, would sit up
-		as_marmot = lizards.basis_of(0)
-		lizards.kinds[0] = LIZARD
-		sat_up = sat_up or as_marmot.get_scale().y / as_marmot.get_scale().x > 1.3
+		assert_float(lizards._mood_of(0, LIZARD, false)).is_equal(0.0)
+		sat_up = sat_up or lizards._mood_of(0, marmot, false) < -0.9  # a marmot would sit up
 	assert_bool(sat_up).is_true()

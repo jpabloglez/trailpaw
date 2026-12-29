@@ -127,7 +127,11 @@ func test_a_scared_squirrel_runs_up_its_tree_and_comes_down_later() -> void:
 	var up := system.position_of(i)
 	var top := system.tree_of(i)
 	var off_axis := Vector2(up.x - top.x, up.z - top.z).length()
-	assert_float(off_axis).is_equal_approx(TreeLife.TRUNK_RADIUS, 0.02)  # clinging to the trunk
+	var tall := (top.y - _sampler.height_at(top.x, top.z)) / TreeLife.TOP_SPOT
+	assert_float(off_axis).is_equal_approx(TreeLife.TRUNK_RADIUS * tall, 0.02)  # on its trunk
+	system.advance(1.0)
+	system.draw()
+	assert_float(system._lean[i]).is_equal(1.0)  # upright against it
 	assert_float(up.y - _sampler.height_at(top.x, top.z)).is_greater(2.0)  # well up it
 	player.position = start + Vector3(40.0, 0.0, 0.0)  # the fox leaves
 	for t in int((SQUIRREL.calm_seconds + 3.0) * SETTINGS.sim_hz):

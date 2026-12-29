@@ -201,7 +201,7 @@ func test_the_journal_has_the_beaver_and_the_meshes_have_their_size() -> void:
 	assert_object(entry).is_not_null()
 	assert_object(entry.animal).is_equal(BEAVER)
 	assert_array(entry.biome_ids(TERRAIN.biomes)).contains([&"lakes"])
-	var beaver := ProceduralMeshes.critter(&"beaver").get_aabb().size
+	var beaver := CritterModel.mesh_of(BEAVER).get_aabb().size
 	assert_float(beaver.z).is_between(0.6, 0.85)  # nose to paddle
 	var lodge := ProceduralMeshes.lodge().get_aabb()
 	assert_float(lodge.size.x).is_between(2.6, 3.6)

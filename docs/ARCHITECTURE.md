@@ -909,17 +909,24 @@ no AnimationTree.
     last entry, written out per array, because packed arrays are values in GDScript.
   - Decides at 30 Hz (beyond 60 m, every 3rd tick) and animates hops every frame: a parabola
     between ground heights from the `HeightSampler`, so there are no rays.
-  - **Kinds with a model** (`CritterKind.model`, Phase 25: rabbit and desert hare) are drawn by a
-    `CritterModel` instead, with `assets/critters/<id>.glb`:
-    - `tools/make_critters.py` (plain Python) describes an animal as rounded cones and blends
-      them into one continuous skin: distance fields, surface nets, quadric edge collapses. Each
-      file has a full mesh (≈ 1,600 triangles) and a lighter one (≈ 400), used beyond
-      `CritterSettings.light_model_distance` (16 m).
-    - `shaders/critter.gdshader` moves legs, ears, head and body on the GPU. The vertices carry
-      the joint, the limb and how much they follow it; the instance's custom data carries the
-      hop's progress and strength and whether it is scared.
+  - **Kinds with a model** (`CritterKind.model`, Phase 25: the small mammals) are drawn by a
+    `CritterModel` instead, with `assets/critters/<id>.glb`; `TreeLife` does the same for the
+    squirrel:
+    - `tools/critter_shapes.py` describes each animal as rounded cones, and
+      `tools/make_critters.py` (plain Python) blends them into one continuous skin: distance
+      fields, surface nets, quadric edge collapses. Each file has a full mesh (≈ 1,500–1,900
+      triangles) and a lighter one (≈ 400), used beyond `CritterSettings.light_model_distance`
+      (16 m).
+    - `shaders/critter.gdshader` moves them on the GPU: bounding, walking or paddling legs, ears,
+      tail, a nibbling head, sitting up (marmot, squirrel, a gnawing beaver) and curling into a
+      ball (hedgehog). Each kind sets the uniforms it needs in `CritterKind.model_motion`.
+    - The vertices carry the joint, the limb and how much they follow it. The instance's custom
+      data carries the move's progress and strength, whether it swims and its mood
+      (`CritterModel.motion()`; moods are eased on the CPU).
     - Cost on the GTX 1050 (Windows, Medium, 1080p, 500 m of meadow, two runs each): none that
       shows, p50 6.4 ms and p95 8.1–8.2 ms before and after.
+      Adding the other five kinds changed nothing measurable there (p95 8.5 ms before and
+      after); lakes, forest and mountains were not measured.
   - Draws one `MultiMeshInstance3D` per other kind with a vertex-coloured, flat-shaded mesh built
     in code (`ProceduralMeshes.critter()` / `ellipsoids()`).
   - Follows `WorldStreamer.chunks_changed` (full-detail chunks) and `EventBus.origin_shifted`.
