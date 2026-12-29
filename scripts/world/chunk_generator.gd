@@ -45,12 +45,13 @@ static func generate_with(
 	var heights := sample_apron(sampler, coord, res, step, data)
 	_build_surface(data, heights)
 	data.water_level = settings.sea_level
-	if sampler.resolver() != null:  # the water's look comes from the biome at the centre
+	if sampler.resolver() != null:  # water and plants look like the biome at the centre
 		var centre := (Vector2(coord) + Vector2(0.5, 0.5)) * step * float(res - 1)
 		var blend := BiomeBlend.new()
 		sampler.resolver().blend_into(centre.x, centre.y, blend)
 		data.water_clarity = blend.water_clarity
 		data.water_tint = blend.water_tint
+		data.look = blend.primary.id
 	for v in data.vertices.size():
 		data.min_height = minf(data.min_height, data.vertices[v].y)
 	_build_skirt(data, settings.skirt_depth)

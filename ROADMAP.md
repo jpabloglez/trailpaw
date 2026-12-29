@@ -485,18 +485,21 @@ it.
 
 ## Phase 24 — Living flora
 
-Plants answer the fox: food in every biome, grass that parts, tall grass to hide in (B3 in
+Plants answer the fox: food in every biome, grass that parts, fuller plants (B3 in
 [docs/notes/next-features.md](docs/notes/next-features.md); design and tests in
 [docs/notes/phase-24-living-flora.md](docs/notes/phase-24-living-flora.md)). One PR per task, in
 this order.
 
 - [x] Food in every biome: desert, savanna, hills, lakes and mountains had none.
 - [x] Grass bends around the fox and nearby animals.
-- [ ] Tall grass to hide in: animals notice a hidden fox later.
+- [ ] ~~Tall grass to hide in~~: built and dropped, its look did not convince.
+- [x] Fuller plants in the meadow: trees with leaves and bark, bushes, rocks, grass and flowers
+      from Quaternius' MegaKit, with lighter trees far away.
+- [x] Meadow in groups: open ground, grass clumps and flowers in drifts, rings, ribbons, spirals
+      and fields; small plants grow in one by one with distance, in every biome.
 - [ ] (Optional) Small answers: bushes shake, seeds fly.
 
-**Exit:** a hungry fox finds food in any biome, and a player crosses tall grass on purpose to get
-close to a herd.
+**Exit:** a hungry fox finds food in any biome, and the meadow's plants look alive up close.
 
 ---
 

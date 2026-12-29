@@ -301,7 +301,17 @@ Y is never shifted. This avoids needing a custom double-precision engine build (
   `TerrainChunk` keeps one reused `MultiMeshInstance3D` per type, filled by copying the
   worker's buffer (`multimesh.buffer = …`). Near-only plants cast no shadows. Tree and rock
   draw distances stop at the fog end (≤ 200 m): nothing is drawn that fog hides. Note:
-  `visibility_range` applies to the whole chunk MultiMesh, not per instance.
+  the engine's `visibility_range` measures to the middle of the chunk and applies to its whole
+  MultiMesh, not per instance. So near-only plants shrink one by one instead: the foliage shaders
+  take each plant to nothing over the last 30 % of its own range (`draw_distance`, at most
+  `VegetationLibrary.NEAR_RANGE` = 56 m, inside the 64 m that LOD 0 always covers), and their
+  node's range reaches a chunk corner further.
+- Groups (Phase 24): `VegetationEntry.bare_ground` leaves a share of the ground empty, by the
+  same clumping noise for every plant, so they share their places. `BiomeDefinition.patches`
+  (`VegetationPatch`; the meadow) adds plants that grow in shapes: grass clumps, flower drifts,
+  rings, ribbons, spirals and wide fields. A world grid holds one patch or none per cell, seeded
+  by world seed and cell, so patches cross chunk borders without a seam. They are appended after
+  the scattered plants of their type and follow the slope, height and clearing rules.
 - Collision: trees and large rocks get an upright `CylinderShape3D` per instance (model-unit
   size × instance scale) in the chunk's `StaticBody3D` (`world` layer), LOD 0 chunks only.
   Shape nodes and shapes are pooled per chunk node and reused across applies.
@@ -310,8 +320,19 @@ Y is never shifted. This avoids needing a custom double-precision engine build (
   (Kenney's teal/salmon palette clashed with the terrain; user chose the natural palette),
   plus wind sway ∝ (height above base)² so bases stay planted, a per-instance phase in absolute
   coordinates and a coherent world wind direction. Wind is the `wind` global uniform (set from
-  `data/world/wind.tres` by `WorldStreamer`, ready for weather). Each type fades over the last
+  `data/world/wind.tres` by `WorldStreamer`, ready for weather). Trees and bushes fade over the last
   10 % of its range (`VISIBILITY_RANGE_FADE_SELF`: dithered in Forward+, a cut in Compatibility).
+- A biome's own models (Phase 24): `BiomeDefinition.look` (`VegetationLook`,
+  `data/vegetation_looks/`) draws that biome's plants with other meshes; the meadow uses
+  `assets/environment/meadow/meadow_kit.glb`. **Only the drawing changes:** the meshes are named
+  after the vegetation types and are in the size of the common models, so placement, collision,
+  shade, fruit and saves do not know about it. `ChunkData.look` is the biome at the chunk's
+  centre, so the change happens per chunk; types without a mesh in the look keep the common one.
+  Chunks beyond LOD 0 use the `<id>_far` meshes (trees: ≈ 3,400 → 650 triangles). Materials use
+  `shaders/foliage_textured.gdshader` (texture or only its outline, tinted from foot to top by the
+  look; see-through leaf cards). Both foliage shaders move plants with
+  `shaders/foliage_motion.gdshaderinc`. `tools/make_meadow_kit.py` builds the file from the CC0
+  MegaKit. Landmarks still use the common models.
 - Bending (Phase 24): grass, flowers, reeds and other soft plants (`VegetationType.bend` > 0;
   never one with collision) lean away from the fox and up to three animals near it, the companion
   first. `GrassBender` sends their positions as the global uniforms `bender_0`…`bender_3` (xyz in

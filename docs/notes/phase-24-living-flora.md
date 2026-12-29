@@ -67,6 +67,42 @@ One food per biome that has none, built from the existing `VegetationType` + `Ve
 - **Tests:** cover only inside patches; flee distance halves when hidden and not when running;
   trust effects still combine; no per-frame allocation.
 
+- **Dropped on 2026-12-28:** built, but the look did not convince. Also, herds only flee from
+  something closing in at more than 5 m/s, so hiding changed little.
+
+### 3b. Fuller plants in the meadow (M)
+
+- Chosen after a visual trial inside the game. The meadow draws its plants with models from
+  Quaternius' Stylized Nature MegaKit (CC0) in the game's greens; the other biomes do not change.
+- Plants stay where they were and keep their size, collision, shade and fruit (`VegetationLook`).
+- The trial showed that trees are nearly all the cost, so distant chunks use lighter ones.
+- Measured on Windows (GTX 1050, Forward+, 1080p, Medium; `--perf-probe`, 500 m of meadow, two
+  runs each): frame time p50 5.4 → 6.4 ms and p95 6.9 → 8.2 ms, against a budget of 16.6 ms.
+  Triangles stay about the same; the rest is the see-through leaf cards. A forest has many more
+  trees: measure before giving it a look like this.
+- **Tests:** only the drawing changes, a pooled chunk changes look with its biome, distant trees
+  are lighter, sizes match the models they replace.
+
+### 3c. Meadow in groups, and no more popping (M)
+
+- From the playtest of 3b: grass and flowers appeared all at once when entering a new area, and
+  were spread evenly, each one alone.
+- **Popping:** the draw distance was measured to the middle of each 64 m chunk, so a whole chunk
+  of grass came or went at once, sometimes right next to the fox. Now each small plant grows in
+  by itself. This is for every biome.
+- **Groups**, meadow only: over half of the ground has no grass, the rest has clumps. Few flowers
+  stand alone; most are in drifts led by one colour, sometimes in a double ring, a ribbon of three
+  colours or a spiral, and now and then in a wide field in bands of colour.
+- Trees, bushes, rocks and dens stay where they were. Grass and flowers of the meadow move, so
+  grass eaten in an old save may show at another place until it grows back.
+- More plants are drawn, so grass and flower models lost detail that cannot be seen (grass 494 →
+  196 triangles, yellow flower 642 → 179, the others 285 → 126).
+- Measured on Windows (as in 3b, two runs each): frame time p50 6.3 → 6.7 ms and p95 8.1 →
+  8.5 ms; longest frame 14.5 ms, against a budget of 16.6 ms.
+- **Tests:** shapes repeat exactly and stay in reach, chunk borders see the same patches, flowers
+  stand together with open ground between, other plants do not move, near-only plants are gone
+  before the next chunk has to be loaded.
+
 ### 4. Optional: small answers (S)
 
 - Bushes shake and drop a few leaves when brushed; seeds fly from the flowers at a run.

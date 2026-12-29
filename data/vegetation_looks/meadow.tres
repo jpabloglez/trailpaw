@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="VegetationLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/vegetation_look.gd" id="1_look"]
+[ext_resource type="PackedScene" path="res://assets/environment/meadow/meadow_kit.glb" id="2_kit"]
+
+[resource]
+script = ExtResource("1_look")
+scene = ExtResource("2_kit")
+low_colors = Dictionary[String, Color]({
+"Bark_NormalTree": Color(0.62, 0.66, 0.68, 1),
+"Grass": Color(0.22, 0.38, 0.15, 1),
+"Leaves": Color(0.55, 0.62, 0.5, 1),
+"Leaves_NormalTree": Color(0.2, 0.36, 0.17, 1),
+"Leaves_TwistedTree": Color(0.2, 0.34, 0.18, 1),
+"Rocks": Color(1.05, 1.02, 0.96, 1)
+})
+top_colors = Dictionary[String, Color]({
+"Bark_NormalTree": Color(0.75, 0.78, 0.8, 1),
+"Grass": Color(0.6, 0.72, 0.32, 1),
+"Leaves": Color(0.8, 0.86, 0.68, 1),
+"Leaves_NormalTree": Color(0.52, 0.68, 0.29, 1),
+"Leaves_TwistedTree": Color(0.44, 0.6, 0.29, 1),
+"Rocks": Color(1.3, 1.27, 1.2, 1)
+})
+outline_only = Array[String](["Leaves_NormalTree", "Leaves_TwistedTree", "Grass"])
+cutout = Array[String](["Leaves", "Leaves_NormalTree", "Leaves_TwistedTree", "Flowers"])

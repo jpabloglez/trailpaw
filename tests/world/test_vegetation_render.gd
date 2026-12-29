@@ -102,7 +102,7 @@ func test_chunk_draws_one_multimesh_per_type_with_the_data_counts() -> void:
 		assert_int(chunk.vegetation_count(id)).is_equal(data.vegetation_count(id))
 		var node := chunk.vegetation_node(id)
 		assert_object(node.multimesh.mesh).is_same(_library.mesh_for(id))
-		assert_float(node.visibility_range_end).is_equal(_library.visibility_range(id))
+		assert_float(node.visibility_range_end).is_greater_equal(_library.visibility_range(id))
 
 
 func test_reapplying_reuses_nodes_and_hides_missing_types() -> void:

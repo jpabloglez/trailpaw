@@ -10,6 +10,9 @@ extends RefCounted
 ## the chunk mesh under the point, so instances sit on the visible surface at every LOD.
 ## Placement is deterministic per (world seed, chunk, type) and independent of the LOD.
 ## [br][br]
+## Plants that grow together in shapes ([member BiomeDefinition.patches]) are added after the
+## scattered ones of their type, in LOD 0 chunks only.
+## [br][br]
 ## Output: [member ChunkData.vegetation] maps type id → [PackedFloat32Array] in
 ## [member MultiMesh.buffer] layout (12 floats per instance, local to the chunk corner).
 ## [br][br]
@@ -24,6 +27,13 @@ extends RefCounted
 const FLOATS_PER_INSTANCE: int = 12
 ## Seed salt for the clumping noise.
 const CLUSTER_SALT: int = 0xC1A5
+## Clumping noise (0..1) below which 0 %, 10 %, … 100 % of the ground lies (measured over
+## 48,000 points of six worlds); turns [member VegetationEntry.bare_ground] into a threshold.
+const CLUMP_DECILES: Array[float] = [
+	0.0, 0.335, 0.387, 0.428, 0.466, 0.5, 0.534, 0.571, 0.612, 0.665, 1.0
+]
+## Clumping noise over which bare ground turns into full growth.
+const BARE_EDGE: float = 0.05
 ## Seed salt for derived drops.
 const DROP_SALT: int = 0xD70B
 ## Drops on the ground stay this far above the water surface (m).
@@ -53,6 +63,10 @@ var _max_slope_cos: Array[PackedFloat32Array] = []
 var _min_height: Array[PackedFloat32Array] = []
 var _max_height: Array[PackedFloat32Array] = []
 var _cluster: Array[PackedFloat32Array] = []
+var _bare_below: Array[PackedFloat32Array] = []  # clumping noise with nothing below it
+## Per biome (index): its patches, and for each the indices of its types.
+var _patches: Array[Array] = []
+var _patch_types: Array[Array] = []
 var _biome_index: Dictionary = {}
 ## Per type: drop id (&"" = none) and its parameters
 ## [count_min, count_max, placement, radius_min, radius_max, height_min, height_max, size, slots].
@@ -83,7 +97,8 @@ func _init(table: BiomeTable) -> void:
 		var lo := PackedFloat32Array()
 		var hi := PackedFloat32Array()
 		var cluster := PackedFloat32Array()
-		for arr: PackedFloat32Array in [density, slope, lo, hi, cluster]:
+		var bare := PackedFloat32Array()
+		for arr: PackedFloat32Array in [density, slope, lo, hi, cluster, bare]:
 			arr.resize(n)
 		for entry in biome.vegetation:
 			var t: int = type_index[entry.type.id]
@@ -92,12 +107,22 @@ func _init(table: BiomeTable) -> void:
 			lo[t] = entry.min_height
 			hi[t] = entry.max_height
 			cluster[t] = entry.cluster
+			bare[t] = _clump_quantile(entry.bare_ground) if entry.bare_ground > 0.0 else -1.0
 			_max_density[t] = maxf(_max_density[t], entry.density)
 		_density.append(density)
 		_max_slope_cos.append(slope)
 		_min_height.append(lo)
 		_max_height.append(hi)
 		_cluster.append(cluster)
+		_bare_below.append(bare)
+		var patch_types: Array[PackedInt32Array] = []
+		for patch in biome.patches:
+			var indices := PackedInt32Array()
+			for type in patch.types:
+				indices.append(type_index[type.id])
+			patch_types.append(indices)
+		_patches.append(biome.patches)
+		_patch_types.append(patch_types)
 
 
 # Every type once, by round of additions and then as the biomes list them: its place here seeds
@@ -169,6 +194,11 @@ func scatter(
 				hamlets
 			)
 		)
+	var grouped: Dictionary[int, PackedFloat32Array] = {}
+	if data.lod == 0:
+		grouped = _patch_plants(
+			data, resolver, blend, uniform, cleared, world_seed, water_level, density_scale
+		)
 	for t in _type_ids.size():
 		if _near_only[t] and data.lod != 0:
 			continue
@@ -203,10 +233,87 @@ func scatter(
 					_append_transform(out, Vector3(lx, water_level, lz), Vector3.UP, 0.0, yaw, s)
 				else:
 					_append_transform(out, Vector3(lx, surface[0], lz), normal, _align[t], yaw, s)
+		if grouped.has(t):  # last, so scattered plants keep their numbers
+			out.append_array(grouped[t])
 		if not out.is_empty():
 			data.vegetation[_type_ids[t]] = out
 			if data.lod == 0 and _drop_ids[t] != &"":
 				_derive_drops(data, t, out, world_seed, water_level)
+
+
+# The plants of every patch that fall in this chunk: type index → buffer. Each is kept with the
+# weight of the patch's biome there, where the rules of its entry pass and nothing is cleared.
+func _patch_plants(
+	data: ChunkData,
+	resolver: BiomeResolver,
+	blend: BiomeBlend,
+	uniform: bool,
+	cleared: PackedVector4Array,
+	world_seed: int,
+	water_level: float,
+	density_scale: float
+) -> Dictionary[int, PackedFloat32Array]:
+	var found: Dictionary[int, PackedFloat32Array] = {}
+	var size := data.step * float(data.resolution - 1)
+	var area := Rect2(Vector2(data.coord) * size, Vector2(size, size))
+	var stride := VegetationPatch.STRIDE
+	# Shapes must stay readable, so lower quality thins them out less than loose plants.
+	var share := minf(sqrt(density_scale), 1.0)
+	for b in _patches.size():
+		if _patches[b].is_empty() or (uniform and _biome_index[blend.primary] != b):
+			continue
+		for k in _patches[b].size():
+			var patch: VegetationPatch = _patches[b][k]
+			var types: PackedInt32Array = _patch_types[b][k]
+			for centre in patch.centres_in(area, world_seed):
+				var plants := patch.points(Vector2(centre[0], centre[1]), centre[2])
+				for o in range(0, plants.size(), stride):
+					var lx := plants[o] - area.position.x
+					var lz := plants[o + 1] - area.position.y
+					if lx < 0.0 or lz < 0.0 or lx >= size or lz >= size:
+						continue
+					var t := types[int(plants[o + 2])]
+					if (
+						not cleared.is_empty()
+						and _in_clearing(cleared, plants[o], plants[o + 1], _tall[t])
+					):
+						continue
+					if not uniform:
+						resolver.blend_into(plants[o], plants[o + 1], blend)
+					if plants[o + 3] >= share * _weight_of(b, blend):
+						continue
+					var surface := surface_at(data, lx, lz)
+					var normal: Vector3 = surface[1]
+					if not _may_grow(t, b, surface[0] - water_level, normal.y):
+						continue
+					if not found.has(t):
+						found[t] = PackedFloat32Array()
+					_append_transform(
+						found[t],
+						Vector3(lx, surface[0], lz),
+						normal,
+						_align[t],
+						plants[o + 4],
+						lerpf(_scale_min[t], _scale_max[t], plants[o + 5])
+					)
+	return found
+
+
+# How much of biome [param b] there is in [param blend] (0..1).
+func _weight_of(b: int, blend: BiomeBlend) -> float:
+	var weight := 0.0
+	if _biome_index[blend.primary] == b:
+		weight += 1.0 - blend.secondary_weight
+	if blend.secondary != null and _biome_index[blend.secondary] == b:
+		weight += blend.secondary_weight
+	return weight
+
+
+# Clumping noise value with [param share] of the ground below it.
+static func _clump_quantile(share: float) -> float:
+	var at := clampf(share, 0.0, 1.0) * (CLUMP_DECILES.size() - 1)
+	var i := mini(floori(at), CLUMP_DECILES.size() - 2)
+	return lerpf(CLUMP_DECILES[i], CLUMP_DECILES[i + 1], at - i)
 
 
 # Whether absolute (x, z) is inside a hamlet clearing that removes this plant: a piece's
@@ -309,13 +416,24 @@ func _acceptance(t: int, blend: BiomeBlend, height: float, normal_y: float, clum
 
 
 func _biome_density(t: int, b: int, height: float, normal_y: float, clump: float) -> float:
+	if not _may_grow(t, b, height, normal_y):
+		return 0.0
 	var density := _density[b][t]
-	if density <= 0.0 or height < _min_height[b][t] or height > _max_height[b][t]:
-		return 0.0
-	if normal_y < _max_slope_cos[b][t]:
-		return 0.0
+	var bare := _bare_below[b][t]
+	if bare > 0.0:
+		density *= smoothstep(bare - BARE_EDGE * 0.5, bare + BARE_EDGE * 0.5, clump)
 	var c := _cluster[b][t]
 	return density * clampf(1.0 - c + c * 2.0 * clump, 0.0, 2.0)
+
+
+## Whether type [param t] grows in biome [param b] at this height and slope.
+func _may_grow(t: int, b: int, height: float, normal_y: float) -> bool:
+	return (
+		_density[b][t] > 0.0
+		and height >= _min_height[b][t]
+		and height <= _max_height[b][t]
+		and normal_y >= _max_slope_cos[b][t]
+	)
 
 
 ## Height (absolute) and face normal of the chunk mesh at local ([param lx], [param lz]),

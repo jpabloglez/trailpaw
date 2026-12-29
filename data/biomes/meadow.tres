@@ -19,6 +19,9 @@
 [ext_resource type="Resource" path="res://data/fauna/shiba_inu.tres" id="61_shiba_inu"]
 [ext_resource type="Resource" path="res://data/fauna/horse.tres" id="61_horse"]
 [ext_resource type="Resource" path="res://data/fauna/donkey.tres" id="61_donkey"]
+[ext_resource type="Resource" path="res://data/vegetation_looks/meadow.tres" id="70_look"]
+[ext_resource type="Script" path="res://scripts/world/vegetation_patch.gd" id="71_patch"]
+[ext_resource type="Script" path="res://scripts/world/vegetation_type.gd" id="72_vtype"]
 
 [sub_resource type="Resource" id="Resource_1sqo5"]
 script = ExtResource("2_1wuxw")
@@ -28,6 +31,7 @@ max_slope_degrees = 35.0
 min_height = 0.3
 max_height = 60.0
 cluster = 0.3
+bare_ground = 0.6
 
 [sub_resource type="Resource" id="Resource_mtkay"]
 script = ExtResource("2_1wuxw")
@@ -37,6 +41,7 @@ max_slope_degrees = 35.0
 min_height = 0.3
 max_height = 60.0
 cluster = 0.5
+bare_ground = 0.7
 
 [sub_resource type="Resource" id="Resource_uxamn"]
 script = ExtResource("2_1wuxw")
@@ -46,6 +51,7 @@ max_slope_degrees = 30.0
 min_height = 0.5
 max_height = 60.0
 cluster = 0.7
+bare_ground = 0.85
 
 [sub_resource type="Resource" id="Resource_4dffp"]
 script = ExtResource("2_1wuxw")
@@ -55,6 +61,7 @@ max_slope_degrees = 30.0
 min_height = 0.5
 max_height = 60.0
 cluster = 0.7
+bare_ground = 0.85
 
 [sub_resource type="Resource" id="Resource_rc247"]
 script = ExtResource("2_1wuxw")
@@ -64,6 +71,7 @@ max_slope_degrees = 30.0
 min_height = 0.5
 max_height = 60.0
 cluster = 0.7
+bare_ground = 0.85
 
 [sub_resource type="Resource" id="Resource_7n2aq"]
 script = ExtResource("2_1wuxw")
@@ -148,6 +156,53 @@ script = ExtResource("60_fentry")
 species = ExtResource("61_donkey")
 weight = 2.0
 
+[sub_resource type="Resource" id="Resource_patch_grass_clump"]
+script = ExtResource("71_patch")
+id = &"grass_clump"
+shapes = Array[int]([0])
+types = Array[ExtResource("72_vtype")]([ExtResource("3_4dplr"), ExtResource("4_rmthy")])
+cell_size = 16.0
+chance = 0.5
+radius_min = 1.8
+radius_max = 4.0
+density = 2.0
+
+[sub_resource type="Resource" id="Resource_patch_flower_drift"]
+script = ExtResource("71_patch")
+id = &"flower_drift"
+shapes = Array[int]([0])
+types = Array[ExtResource("72_vtype")]([ExtResource("7_ia15k"), ExtResource("5_ryhju"), ExtResource("6_mssyb")])
+shuffle_types = true
+cell_size = 36.0
+chance = 0.6
+radius_min = 2.5
+radius_max = 5.0
+density = 3.2
+
+[sub_resource type="Resource" id="Resource_patch_flower_shape"]
+script = ExtResource("71_patch")
+id = &"flower_shape"
+shapes = Array[int]([1, 2, 3])
+types = Array[ExtResource("72_vtype")]([ExtResource("7_ia15k"), ExtResource("5_ryhju"), ExtResource("6_mssyb")])
+shuffle_types = true
+cell_size = 90.0
+chance = 0.75
+radius_min = 4.5
+radius_max = 7.0
+density = 5.5
+
+[sub_resource type="Resource" id="Resource_patch_flower_field"]
+script = ExtResource("71_patch")
+id = &"flower_field"
+shapes = Array[int]([4])
+types = Array[ExtResource("72_vtype")]([ExtResource("7_ia15k"), ExtResource("5_ryhju"), ExtResource("6_mssyb")])
+shuffle_types = true
+cell_size = 220.0
+chance = 0.8
+radius_min = 11.0
+radius_max = 14.0
+density = 1.4
+
 [resource]
 script = ExtResource("1_fpjyh")
 id = &"meadow"
@@ -159,6 +214,8 @@ continental_scale = 0.6
 detail_scale = 0.8
 ridged_scale = 0.2
 vegetation = Array[ExtResource("2_1wuxw")]([SubResource("Resource_1sqo5"), SubResource("Resource_mtkay"), SubResource("Resource_uxamn"), SubResource("Resource_4dffp"), SubResource("Resource_rc247"), SubResource("Resource_7n2aq"), SubResource("Resource_saoou"), SubResource("Resource_p4krg"), SubResource("Resource_8lxc3"), SubResource("Resource_qkras"), SubResource("Resource_berry_bush"), SubResource("Resource_den_log")])
+patches = Array[ExtResource("71_patch")]([SubResource("Resource_patch_grass_clump"), SubResource("Resource_patch_flower_drift"), SubResource("Resource_patch_flower_shape"), SubResource("Resource_patch_flower_field")])
+look = ExtResource("70_look")
 ground_color_a = Color(0.52, 0.68, 0.34, 1)
 ground_color_b = Color(0.72, 0.73, 0.42, 1)
 fauna_chance = 0.18
