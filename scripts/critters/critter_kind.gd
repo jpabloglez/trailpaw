@@ -7,6 +7,11 @@ extends Resource
 @export var id: StringName = &""
 ## Mesh built in code ([method ProceduralMeshes.critter]).
 @export var shape: StringName = &""
+## A model with one skin and moving limbs instead ([CritterModel], [code]assets/critters[/code]).
+@export var model: PackedScene
+## The model's neck, that its head turns about to nibble (Y, Z in metres; like [code]neck[/code]
+## in [code]tools/make_critters.py[/code]).
+@export var model_neck: Vector2 = Vector2.ZERO
 ## How it moves: [code]&"hopper"[/code] (on dry ground, in hops), [code]&"swimmer"[/code] (on
 ## the water surface, gliding; never leaves the water), [code]&"amphibian"[/code] (on the
 ## banks; dives into the water when scared and comes back up on a nearby bank) or

@@ -315,22 +315,6 @@ static func critter(shape: StringName) -> ArrayMesh:
 				6,
 				4
 			)
-		&"desert_hare":  # a lean, sandy hare with very long ears
-			var fur := Color(0.78, 0.66, 0.46)
-			var dark := Color(0.5, 0.4, 0.28)
-			var eye := Color(0.06, 0.05, 0.04)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.13, 0.03), Vector3(0.08, 0.08, 0.14), fur],
-					[Vector3(0, 0.11, 0.11), Vector3(0.085, 0.085, 0.08), fur],
-					[Vector3(0, 0.21, -0.11), Vector3(0.055, 0.058, 0.07), fur],
-					[Vector3(-0.03, 0.34, -0.08), Vector3(0.018, 0.1, 0.03), dark],
-					[Vector3(0.03, 0.34, -0.08), Vector3(0.018, 0.1, 0.03), dark],
-					[Vector3(0, 0.16, 0.19), Vector3(0.03, 0.03, 0.03), Color(0.95, 0.93, 0.88)],
-					[Vector3(-0.038, 0.23, -0.16), Vector3(0.01, 0.01, 0.01), eye],
-					[Vector3(0.038, 0.23, -0.16), Vector3(0.01, 0.01, 0.01), eye],
-				]
-			)
 		&"otter":  # long and sleek, a thick tapering tail, a small round head, pale throat
 			var fur := Color(0.36, 0.25, 0.16)
 			var throat := Color(0.68, 0.58, 0.46)
@@ -439,29 +423,6 @@ static func critter(shape: StringName) -> ArrayMesh:
 				],
 				6,
 				4
-			)
-		&"rabbit":
-			var fur := Color(0.56, 0.47, 0.38)
-			var dark := Color(0.42, 0.34, 0.27)
-			return ellipsoids(
-				[
-					[Vector3(0, 0.12, 0.03), Vector3(0.09, 0.085, 0.13), fur],
-					[Vector3(0, 0.1, 0.1), Vector3(0.1, 0.09, 0.08), fur],
-					[Vector3(0, 0.2, -0.1), Vector3(0.062, 0.062, 0.075), fur],
-					[Vector3(-0.03, 0.3, -0.08), Vector3(0.017, 0.075, 0.03), dark],
-					[Vector3(0.03, 0.3, -0.08), Vector3(0.017, 0.075, 0.03), dark],
-					[Vector3(0, 0.15, 0.18), Vector3(0.035, 0.035, 0.035), Color(0.95, 0.94, 0.9)],
-					[
-						Vector3(-0.042, 0.22, -0.15),
-						Vector3(0.011, 0.011, 0.011),
-						Color(0.08, 0.06, 0.05)
-					],
-					[
-						Vector3(0.042, 0.22, -0.15),
-						Vector3(0.011, 0.011, 0.011),
-						Color(0.08, 0.06, 0.05)
-					],
-				]
 			)
 		&"frog":
 			var skin := Color(0.36, 0.55, 0.24)

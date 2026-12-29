@@ -81,6 +81,7 @@ var _scale := PackedFloat32Array()
 var _zig := PackedFloat32Array()
 var _pose := PackedByteArray()
 var _meshes: Array[MultiMeshInstance3D] = []
+var _models: Dictionary[int, CritterModel] = {}  # by kind, those with a model
 var _splashes: Array[GPUParticles3D] = []
 var _next_splash: int = 0
 var _time: float = 0.0
@@ -96,6 +97,21 @@ func _scared(kind: CritterKind, distance: float) -> bool:
 	if distance < kind.startle_radius:
 		return true
 	return distance < kind.flee_radius and _player_speed > kind.flee_trigger_speed
+
+
+# Draws critter [param i] with its kind's [param model]: how far through its hop it is, how strong
+# the hop is and whether it is scared move its limbs.
+func _draw_model(model: CritterModel, i: int, place: Transform3D) -> void:
+	var fleeing := _state[i] == State.FLEE
+	var strength := 0.0
+	if _t[i] < 1.0:
+		strength = 1.0 if fleeing else CritterModel.CALM_HOP
+	var far := (
+		player != null
+		and place.origin.distance_to(player.global_position) > settings.light_model_distance
+	)
+	var ears := 1.0 if fleeing else 0.0
+	model.add(place, Color(_t[i], strength, fposmod(_scale[i] * 40.0, 1.0), ears), far)
 
 
 func _position(i: int) -> Vector3:
