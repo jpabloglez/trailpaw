@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          lfs: true  # tools/tests read the models
 
       - uses: actions/setup-python@v7
         with:
