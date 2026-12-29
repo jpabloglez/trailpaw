@@ -137,7 +137,7 @@ static func figure_for(shown: JournalEntry) -> Node3D:
 			holder.add_child(model)
 			return holder
 		JournalEntry.Source.CRITTER:
-			return _mesh_figure(ProceduralMeshes.critter((shown.animal as CritterKind).shape))
+			return _mesh_figure(CritterModel.mesh_of(shown.animal as CritterKind))
 		JournalEntry.Source.FARM:
 			var farm := shown.animal as FarmAnimalKind
 			var animal: Node3D = farm.scene.instantiate()

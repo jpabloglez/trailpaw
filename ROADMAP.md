@@ -500,6 +500,23 @@ close to a herd.
 
 ---
 
+## Phase 25 — Animal looks
+
+The animals built from overlapping balls get one continuous skin and moving limbs, up to the
+standard of the pack models. The big animals keep their Quaternius models. The user judges the
+look and the movement after the first task, before the rest.
+
+- [x] Zebra from the horse (striped coat, grazes), rabbit and desert hare with a single skin,
+      hopping legs, and ears that lie back.
+- [ ] Small mammals: marmot, hedgehog, squirrel, otter, beaver.
+- [ ] Birds: songbird, eagle and vulture of their own, owl, kingfisher, heron, duck, swan, hen.
+- [ ] Water and insects: frog, turtle, lizard, fish, butterfly, dragonfly, firefly.
+
+**Exit:** every small animal is recognised by its silhouette and moves its limbs, within the
+frame budget.
+
+---
+
 ## Gamepad support (backlog item)
 
 Play and use every menu with a gamepad (Xbox-style names; Godot's SDL mapping covers other pads).

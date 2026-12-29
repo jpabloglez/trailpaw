@@ -736,12 +736,12 @@ bound by `physical_keycode` so the layout works on non-QWERTY keyboards (e.g. AZ
     - `data/fauna/wolf.tres`: **shy**, packs of 1–3, wanders 24 m, quiet.
     - Forest and hills at weight 1, the rarest of each. The hills' `fauna_chance` went from
       0.18 to 0.19, so their animal density stays ≥ 0.4 per chunk.
-  - **Zebra (Phase 18):** from the Quaternius *Farm Animal Pack* (Poly Pizza `iclPBR6SBZ`,
-    CC0), as a wild species.
-    - Its clips only exist with the `Armature|` prefix, so `data/species/zebra.tres` names
-      them in full. It has no grazing or drinking clip: Idle is a documented fallback.
-    - Scale 0.33 (a little smaller than the horse). Measured `clip_ground_speeds`: Walk 0.541,
-      Run 4.302.
+  - **Zebra (Phases 18 and 25):** `tools/make_zebra.py` (plain Python) builds
+    `assets/animals/zebra/zebra.glb` from the CC0 horse, rig and clips kept, so it grazes with
+    its head down like one (`data/species/zebra.tres`, `model_scale` 0.42).
+    - **Stripes:** each vertex's UV counts stripes (`u`) and says how much of them is black
+      (`v`); a 64 px texture holds one stripe. They run across the body and turn level down the
+      legs. Its mipmaps fade them to grey far away instead of flickering.
     - `data/fauna/zebra.tres`: **calm**, herds of 4–7, wanders 20 m. Savanna only, at weight 3,
       with horses and deer (1 each).
     - The species animation test now compares the clips mapped to run and walk, not fixed
@@ -909,7 +909,16 @@ no AnimationTree.
     last entry, written out per array, because packed arrays are values in GDScript.
   - Decides at 30 Hz (beyond 60 m, every 3rd tick) and animates hops every frame: a parabola
     between ground heights from the `HeightSampler`, so there are no rays.
-  - Draws one `MultiMeshInstance3D` per kind with a vertex-coloured, flat-shaded mesh built
+  - **Kinds with a model** (`CritterKind.model`, Phase 25: rabbit and desert hare) are drawn by a
+    `CritterModel` instead, with `assets/critters/<id>.glb`:
+    - `tools/make_critters.py` (plain Python) describes an animal as rounded cones and blends
+      them into one continuous skin: distance fields, surface nets, quadric edge collapses. Each
+      file has a full mesh (≈ 1,600 triangles) and a lighter one (≈ 400), used beyond
+      `CritterSettings.light_model_distance` (16 m).
+    - `shaders/critter.gdshader` moves legs, ears, head and body on the GPU. The vertices carry
+      the joint, the limb and how much they follow it; the instance's custom data carries the
+      hop's progress and strength and whether it is scared.
+  - Draws one `MultiMeshInstance3D` per other kind with a vertex-coloured, flat-shaded mesh built
     in code (`ProceduralMeshes.critter()` / `ellipsoids()`).
   - Follows `WorldStreamer.chunks_changed` (full-detail chunks) and `EventBus.origin_shifted`.
   - Cap: 120.

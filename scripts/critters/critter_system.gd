@@ -36,10 +36,12 @@ func _ready() -> void:
 	_rng.seed = 0x5EED
 	for kind in kinds:
 		var node := MultiMeshInstance3D.new()
+		if kind.model != null:  # the node stays empty: its model draws it
+			_models[_meshes.size()] = CritterModel.new(kind, settings.max_total, node)
 		node.name = "Critters_" + String(kind.id)
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = ProceduralMeshes.critter(kind.shape)
+		multimesh.mesh = CritterModel.mesh_of(kind)
 		# The bird shader reads a wing beat (custom data) and a tint (colour): set before the count.
 		multimesh.use_custom_data = kind.behaviour in WINGED
 		multimesh.use_colors = kind.behaviour in WINGED
@@ -269,6 +271,9 @@ func draw() -> void:
 		elif kinds[k].behaviour in SWIM_AND_WALK and is_swimming(i):
 			# Low in the water; on its back the flipped body hangs below its origin, so it rises.
 			at.y += (0.17 if _pose[i] == Pose.ON_BACK else -0.08) * _scale[i]
+		if _models.has(k):
+			_draw_model(_models[k], i, Transform3D(basis, at))
+			continue
 		_meshes[k].multimesh.set_instance_transform(_counts[k], Transform3D(basis, at))
 		if kinds[k].behaviour in WINGED:
 			var flying := 1.0 if is_flying(i) else 0.0
@@ -279,6 +284,8 @@ func draw() -> void:
 		_counts[k] += 1
 	for k in kinds.size():
 		_meshes[k].multimesh.visible_instance_count = _counts[k]
+	for model: CritterModel in _models.values():
+		model.show_added()
 	if _sticks != null:
 		_draw_sticks()
 

@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/desert_hare.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"desert_hare"
-shape = &"desert_hare"
+model = ExtResource("2_model")
+model_neck = Vector2(0.19, -0.085)
 hours = Vector2(17, 9.5)
 biome_counts = Dictionary[StringName, Vector2i]({
 &"desert": Vector2i(1, 2),
