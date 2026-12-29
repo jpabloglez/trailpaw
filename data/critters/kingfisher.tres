@@ -1,11 +1,22 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/kingfisher.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"kingfisher"
-shape = &"kingfisher"
+model = ExtResource("2_model")
+winged = true
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 36.0,
+&"flap": Vector2(0.9, 0.4),
+&"shoulder": Vector3(0.02, 0.108, 0),
+&"fly_pitch": 0.9,
+&"leg_trail": 0.5,
+&"look_turn": 0.6,
+&"neck": Vector2(0.122, 0.004)
+})
 behaviour = &"fisher"
 wade_depth = Vector2(0.1, 0.8)
 min_depth = 0.45

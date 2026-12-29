@@ -12,7 +12,10 @@ extends Resource
 ## The model's neck, that its head turns about to nibble (Y, Z in metres; like [code]neck[/code]
 ## in [code]tools/make_critters.py[/code]).
 @export var model_neck: Vector2 = Vector2.ZERO
-## How the model moves: values for the uniforms of [code]shaders/critter.gdshader[/code].
+## Whether the model is a bird, moved by [code]shaders/winged.gdshader[/code].
+@export var winged: bool = false
+## How the model moves: values for the uniforms of [code]shaders/critter.gdshader[/code] (or
+## [code]winged.gdshader[/code]).
 @export var model_motion: Dictionary[StringName, Variant] = {}
 ## How it moves: [code]&"hopper"[/code] (on dry ground, in hops), [code]&"swimmer"[/code] (on
 ## the water surface, gliding; never leaves the water), [code]&"amphibian"[/code] (on the

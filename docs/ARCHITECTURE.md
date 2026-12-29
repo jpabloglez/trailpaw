@@ -927,6 +927,12 @@ no AnimationTree.
       shows, p50 6.4 ms and p95 8.1–8.2 ms before and after.
       Adding the other five kinds changed nothing measurable there (p95 8.5 ms before and
       after); lakes, forest and mountains were not measured.
+    - **Birds** (`tools/bird_shapes.py`, `CritterKind.winged`) use `shaders/winged.gdshader`
+      instead: the skin has the wings folded; a separate pair of open wings (a two-sided sheet
+      with coverts, flight feathers and, on eagle and vulture, fingers) grows out of the shoulder
+      in flight, beats and bends at the wrist. Legs step, paddle or trail; the head pecks and
+      looks about. Custom data: `CritterModel.flight()`. `BirdSettings` and `SoarerSettings`
+      hold their own `model` and `model_motion`.
   - Draws one `MultiMeshInstance3D` per other kind with a vertex-coloured, flat-shaded mesh built
     in code (`ProceduralMeshes.critter()` / `ellipsoids()`).
   - Follows `WorldStreamer.chunks_changed` (full-detail chunks) and `EventBus.origin_shifted`.
@@ -980,9 +986,8 @@ no AnimationTree.
     (`flee_hop` is the flight): ~20 m (0.5–1.4×), 4 m high, 3.5 s, to shallow water. They
     look in 12 directions starting straight away from the fox, splash on take-off, and wade a
     step away if no landing is found.
-  - Wings: the heron's MultiMesh uses `shaders/bird.gdshader` with custom data, so the wings
-    are folded along the body while wading and beat slowly (7 rad/s) in flight
-    (`CritterSystem.is_flying()`).
+  - Wings: folded while wading, beating slowly in flight (`CritterSystem.is_flying()`), the legs
+    trailing behind.
 
 - **Hours (Phase 15b):** `CritterKind.hours` (from → to, wrapping past midnight; zero means
   always). Each tick marks which kinds are out. Out of its hours a critter keeps its place and
@@ -1079,8 +1084,8 @@ no AnimationTree.
 - **Pond turtles (Phase 22)** are slow amphibians (`turtle.tres`, mesh in code): wetland (2–4)
   and lakes (1–3), out 8–19 h. They bask on the banks, crawl 25 cm at a time, slide in when the
   fox runs up and stay under for 8–16 s.
-- **Kingfishers (Phase 22)** have their own `fisher` behaviour (`kingfisher.tres`, mesh in code
-  with the bird shader's wings): one in 30 % of the wetland, river valley and lakes chunks that
+- **Kingfishers (Phase 22)** have their own `fisher` behaviour (`kingfisher.tres`, a winged
+  model): one in 30 % of the wetland, river valley and lakes chunks that
   have room for its perches, out 6–20 h.
   - `KingfisherPerches` keeps two bare branches for each bird (one MultiMesh, no colliders), in
     water 0.1–0.8 m deep with ≥ 0.45 m within 3.5 m, 14–28 m apart. A bird without room for the
@@ -1109,7 +1114,7 @@ no AnimationTree.
     - they turn their head every 2–5 s and **hoot** (`SynthSounds.hoot()`, positional) every
       20–45 s when the player is within 60 m
     - scared (startle 5 m, or the fox running within 10 m), they **fly** (3 m arc, 2.5 s) to
-      the loaded tree top closest to 20 m away, wings beating in the bird shader
+      the loaded tree top closest to 20 m away, wings beating (`winged.gdshader`)
   - Journal entries: squirrel (sight 8 m) and owl (12 m). 19 animals in all.
   - **Budget:**
     - Each tree's foot height is sampled once, at spawn: the first version sampled it every
@@ -1131,9 +1136,10 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
 - **The fox running (> 2.5 m/s) or jumping within 7 m** scatters the whole flock 30–50 m
   away from it.
 - **At night** they roost: no calm moves and no song.
-- **Drawing:** `ProceduralMeshes.bird()` (≈ 20 cm; the wing vertices carry their distance from
-  the body in `UV.x`) and `shaders/bird.gdshader`. Per-instance custom data flaps the wings
-  in flight and tucks them flat when perched; the instance colour is the plumage. No shadows.
+- **Drawing:** a winged `CritterModel` (`assets/critters/songbird.glb`, ≈ 18 cm), the lighter
+  mesh beyond 14 m. The wings open and beat in flight; on the ground they peck, in trees they
+  only look about. The custom data names the flock's colour, which tints all but the belly, bill
+  and legs. No shadows.
 - **Birdsong follows the birds.** `AmbienceLayer.follows_birds` (the meadow and forest bird
   layers) multiplies the level by `BirdFlocks.presence(listener)`: perched birds within 40 m
   of the player / 6, 0 at night. There is no birdsong without birds; the intermittent spells
@@ -1146,8 +1152,8 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   - **Flight:** they soar 45–70 m above the ground, in circles of 35–70 m at 9 m/s, banking
     18°. The flight height eases towards the higher of the ground under them and under their
     centre. The circle drifts at 1.2 m/s and turns back before leaving the mountains.
-  - **Look:** the songbird mesh ×7, tinted dark brown, wings always spread and flexing slightly
-    in `bird.gdshader`.
+  - **Look:** its own model (2.1 m across, golden nape, fingered wings, a fanned tail), wings
+    always spread and flexing slightly (`soars` in `winged.gdshader`).
   - **Sound:** every 12–35 s one within 250 m cries (`SynthSounds.cry()`: a high, falling,
     wavering "kyee-ah", ≈ 0.8 s).
   - **Leaving:** beyond 450 m from the fox, and at night.
@@ -1157,7 +1163,7 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
     transform per eagle. Measured under 0.3 ms per tick and 0.05 ms per frame.
 - **Vultures (Phase 18):** a second `Soarers` node, "Vultures" (`data/critters/vulture.tres`).
   - Over the desert and savanna, up to 3, lower than the eagles (25–40 m), in wider (50–90 m)
-    and slower (7 m/s) circles. Dark plumage.
+    and slower (7 m/s) circles. Their own model: 2.4 m across, sandy and black, a bald head in a pale ruff.
   - Silent: `cry_seconds` (0, 0) means they never call.
   - `EncounterTracker.soarers` is now a list (eagles, vultures); a journal entry each.
 
@@ -1223,7 +1229,8 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
   and a fill light) shows one entry's figure:
   - **Figures:** fauna use their game model held in the idle pose. The rest are their
     procedural mesh with a vertex-colour material, so wings show spread in their rest pose,
-    tinted like in the game; the firefly is `ProceduralMeshes.firefly()` plus an unshaded
+    tinted like in the game; birds with a model stand with their wings folded (or soar); the
+    firefly is `ProceduralMeshes.firefly()` plus an unshaded
     glowing bulb.
   - **Framing** is automatic from the figure's bounds (filling 80 % of the bounding sphere),
     seen from its left front. Walkers are seen from a little above, fliers from well above.
@@ -1450,7 +1457,7 @@ the critter layer (packed arrays, one MultiMesh, chunk-driven, origin-shifted), 
     - They keep `ROOM` (1.6 m) from each other's spot and landing point.
     - Models face +Z and are turned 180°. They're scaled so the cow's head is at ≈ 1.5 m, the
       sheep's ≈ 0.9 m, the pig's ≈ 0.65 m.
-  - **Chickens** (mesh in code; `data/hamlets/farm/chicken.tres`, a `CritterKind` for their
+  - **Chickens** (all drawn by one winged `CritterModel`; `data/hamlets/farm/chicken.tres`, a `CritterKind` for their
     look, hops and hours): 3–6 pecking within 4 m of a spot in front of a house.
     - They **scatter** in quick hops when the fox runs within 5 m or comes within 1.5 m, and
       wander back after.

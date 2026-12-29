@@ -6,9 +6,9 @@ extends Node3D
 ## over their biomes only; now and then one cries. They leave when the fox goes far away, and
 ## at nightfall.
 ##
-## Like the [BirdFlocks], they live in packed arrays and draw as one [MultiMeshInstance3D]
-## (the songbird mesh, scaled and tinted), the wings spread and flexing slightly in
-## [code]shaders/bird.gdshader[/code]. The same [method count] / [method position_of] interface
+## Like the [BirdFlocks], they live in packed arrays and draw with a
+## [CritterModel], the wings spread and flexing slightly in
+## [code]shaders/winged.gdshader[/code]. The same [method count] / [method position_of] interface
 ## lets the journal meet them.
 ## [br][br]
 ## Budget: decisions at [constant TICK_HZ] (≤ 2 height and 2 biome samples per soarer); per
@@ -35,7 +35,7 @@ var _sampler_seed: int = -1
 var _rng := RandomNumberGenerator.new()
 var _since_tick: float = 0.0
 var _cry_timer: float = 0.0
-var _multimesh: MultiMesh
+var _model: CritterModel
 var _cry: AudioStreamPlayer3D
 # One entry per soarer (absolute circle centre; local positions are derived each frame).
 var _centre := PackedVector3Array()
@@ -50,24 +50,9 @@ var _turn := PackedFloat32Array()  # +1 anticlockwise, −1 clockwise
 
 func _ready() -> void:
 	_rng.seed = 0xEA61E
-	var node := MultiMeshInstance3D.new()
-	node.name = "Soarers"
-	_multimesh = MultiMesh.new()
-	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_multimesh.use_colors = true
-	_multimesh.use_custom_data = true
-	_multimesh.mesh = ProceduralMeshes.bird()
-	_multimesh.instance_count = settings.max_soarers
-	_multimesh.visible_instance_count = 0
-	node.multimesh = _multimesh
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/bird.gdshader")
-	# Wings always spread (flap 1), flexing only slightly and slowly: gliding, not beating.
-	material.set_shader_parameter(&"flap_rate", 1.6)
-	material.set_shader_parameter(&"flap_angle", 0.12)
-	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	var wings := CritterModel.wings(settings.model_motion)
+	_model = CritterModel.new(settings.model, wings, settings.max_soarers, self)
+	_model.without_shadows()
 	_cry = AudioStreamPlayer3D.new()
 	_cry.stream = SynthSounds.cry()
 	_cry.bus = &"SFX"
@@ -138,10 +123,9 @@ func draw() -> void:
 		var basis := Basis.looking_at(heading, Vector3.UP)
 		basis = basis * Basis(Vector3.FORWARD, deg_to_rad(settings.bank_degrees) * _turn[s])
 		basis = basis.scaled(Vector3.ONE * settings.scale)
-		_multimesh.set_instance_transform(s, Transform3D(basis, position))
-		_multimesh.set_instance_custom_data(s, Color(1.0, s * 1.7, 0.0, 0.0))
-		_multimesh.set_instance_color(s, settings.tint)
-	_multimesh.visible_instance_count = _centre.size()
+		# Few of them and all wings: the full model at any distance.
+		_model.add(Transform3D(basis, position), CritterModel.flight(1.0, s * 0.27), false)
+	_model.show_added()
 
 
 ## Whether it is day (soarers are out).

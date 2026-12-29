@@ -6,7 +6,7 @@ extends Node3D
 ##   fox comes running they dash up the trunk and cling to it under the crown, stay there a while
 ##   and come back down once it has gone;
 ## [br]- [b]perchers[/b] (owls) sit on a tree top, turn their head now and then and hoot; scared,
-##   they fly with beating wings ([code]shaders/bird.gdshader[/code]) to another tree top nearby.
+##   they fly with beating wings ([code]shaders/winged.gdshader[/code]) to another tree top nearby.
 ## [br]Each full-detail chunk picks, seeded per (world seed, chunk, kind), which of its trees host
 ## them; [member CritterKind.hours] says when they are out (otherwise they are not simulated,
 ## drawn or seen).
@@ -87,28 +87,17 @@ func _ready() -> void:
 		var node := MultiMeshInstance3D.new()
 		node.name = "Tree_" + String(kind.id)
 		if kind.model != null:  # the node stays empty: its model draws it
-			_models[_meshes.size()] = CritterModel.new(kind, 64, node)
+			_models[_meshes.size()] = CritterModel.of_kind(kind, 64, node)
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.use_custom_data = kind.behaviour == &"percher"  # (before the count)
-		multimesh.use_colors = kind.behaviour == &"percher"
 		multimesh.mesh = CritterModel.mesh_of(kind)
 		multimesh.instance_count = 64
 		multimesh.visible_instance_count = 0
 		node.multimesh = multimesh
-		if kind.behaviour == &"percher":
-			var wings := ShaderMaterial.new()
-			wings.shader = preload("res://shaders/bird.gdshader")
-			wings.set_shader_parameter(&"flap_rate", 9.0)
-			wings.set_shader_parameter(&"flap_angle", 0.8)
-			wings.set_shader_parameter(&"tuck", 0.08)
-			wings.set_shader_parameter(&"shoulder", Vector2(0.06, 0.22))
-			node.material_override = wings
-		else:
-			var material := StandardMaterial3D.new()
-			material.vertex_color_use_as_albedo = true
-			material.roughness = 0.9
-			node.material_override = material
+		var material := StandardMaterial3D.new()
+		material.vertex_color_use_as_albedo = true
+		material.roughness = 0.9
+		node.material_override = material
 		add_child(node)
 		_meshes.append(node)
 	_counts.resize(kinds.size())
@@ -217,10 +206,6 @@ func draw() -> void:
 		var multimesh := _meshes[k].multimesh
 		var basis := Basis(Vector3.UP, _yaw[i]).scaled(Vector3.ONE * _scale[i])
 		multimesh.set_instance_transform(_counts[k], Transform3D(basis, position_of(i)))
-		if kinds[k].behaviour == &"percher":
-			var flying := 1.0 if _state[i] == State.FLY and _t[i] < 1.0 else 0.0
-			multimesh.set_instance_custom_data(_counts[k], Color(flying, _scale[i] * 30.0, 0, 0))
-			multimesh.set_instance_color(_counts[k], Color.WHITE)
 		_counts[k] += 1
 	for k in kinds.size():
 		_meshes[k].multimesh.visible_instance_count = _counts[k]
@@ -231,6 +216,9 @@ func draw() -> void:
 # Draws climber [param i] with its kind's [param model]: bounding about, sitting up now and then,
 # or clinging upright to the trunk, its belly against it.
 func _draw_model(model: CritterModel, i: int) -> void:
+	if kinds[_kind[i]].winged:
+		_draw_bird(model, i)
+		return
 	var up := _state[i] == State.UP
 	var still := _t[i] >= 1.0
 	var mood := 0.0
@@ -241,13 +229,26 @@ func _draw_model(model: CritterModel, i: int) -> void:
 	_lean[i] = move_toward(_lean[i], 1.0 if up else 0.0, step)
 	var basis := Basis(Vector3.UP, _yaw[i]) * Basis(Vector3.RIGHT, _lean[i] * PI / 2.0)
 	var at := position_of(i)
-	var focus := _player()
-	var far := (
-		focus != null and at.distance_to(focus.global_position) > settings.light_model_distance
-	)
 	var strength := 1.0 if up else CritterModel.CALM_HOP
 	var data := CritterModel.motion(_t[i], strength, _scale[i] * 40.0, false, _mood[i])
-	model.add(Transform3D(basis.scaled(Vector3.ONE * _scale[i]), at), data, far)
+	model.add(Transform3D(basis.scaled(Vector3.ONE * _scale[i]), at), data, _is_far(at))
+
+
+# Draws percher [param i] with its kind's [param model]: still on its perch, or flying.
+func _draw_bird(model: CritterModel, i: int) -> void:
+	var open := CritterModel.wings_at(_t[i], _seconds[i]) if _state[i] == State.FLY else 0.0
+	var at := position_of(i)
+	var basis := Basis(Vector3.UP, _yaw[i]).scaled(Vector3.ONE * _scale[i])
+	model.add(
+		Transform3D(basis, at),
+		CritterModel.flight(open, _scale[i] * 30.0, false, -1.0),
+		_is_far(at)
+	)
+
+
+func _is_far(at: Vector3) -> bool:
+	var focus := _player()
+	return focus != null and at.distance_to(focus.global_position) > settings.light_model_distance
 
 
 ## Critters alive.

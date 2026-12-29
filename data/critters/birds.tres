@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BirdSettings" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/bird_settings.gd" id="1_bs"]
+[ext_resource type="PackedScene" path="res://assets/critters/songbird.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_bs")
@@ -25,3 +26,14 @@ scare_radius = 7.0
 scare_speed = 2.5
 song_radius = 40.0
 song_full_count = 6
+model = ExtResource("2_model")
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 34.0,
+&"flap": Vector2(0.95, 0.45),
+&"shoulder": Vector3(0.014, 0.082, 0),
+&"fly_pitch": 0.25,
+&"leg_trail": 1.3,
+&"nibble_dip": 1.0,
+&"look_turn": 0.7,
+&"neck": Vector2(0.084, -0.024)
+})

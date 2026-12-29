@@ -38,3 +38,11 @@ extends Resource
 @export_range(1.0, 200.0, 1.0, "suffix:m") var song_radius: float = 40.0
 ## …and this many of them make the full birdsong level.
 @export_range(1, 64) var song_full_count: int = 6
+
+@export_group("Look")
+## The bird ([code]assets/critters[/code]).
+@export var model: PackedScene
+## How it moves: values for the uniforms of [code]shaders/winged.gdshader[/code].
+@export var model_motion: Dictionary[StringName, Variant] = {}
+## Beyond this distance from the player the lighter model is used (m).
+@export_range(0.0, 100.0, 1.0, "suffix:m") var light_model_distance: float = 14.0

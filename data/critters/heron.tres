@@ -1,11 +1,24 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/heron.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"heron"
-shape = &"heron"
+model = ExtResource("2_model")
+winged = true
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 8.0,
+&"flap": Vector2(0.6, 0.55),
+&"shoulder": Vector3(0.055, 0.7, 0),
+&"fly_pitch": 0.12,
+&"leg_trail": 1.4,
+&"leg_swing": 0.3,
+&"look_turn": 0.35,
+&"nibble_dip": 0.5,
+&"neck": Vector2(0.69, -0.12)
+})
 behaviour = &"wader"
 wade_depth = Vector2(0.05, 0.4)
 biome_counts = Dictionary[StringName, Vector2i]({

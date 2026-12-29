@@ -5,8 +5,8 @@ extends Node3D
 ## At night they roost. The birdsong follows them: [method presence] tells the ambience how many
 ## perched birds are near the listener.
 ##
-## Like the [CritterSystem], birds live in packed arrays and draw as one [MultiMeshInstance3D];
-## the wings flap in [code]shaders/bird.gdshader[/code] from per-instance data. A full-detail
+## Like the [CritterSystem], birds live in packed arrays and draw with a [CritterModel];
+## the wings flap in [code]shaders/winged.gdshader[/code] from per-instance data. A full-detail
 ## chunk rolls its flock (deterministic per seed and chunk) when it loads; the flock leaves with
 ## the chunk. Each flight is an arc from perch to perch, each bird with its own speed and spot.
 ## [br][br]
@@ -43,12 +43,13 @@ var _player_previous := Vector3.INF
 var _player_speed: float = 0.0
 var _player_climb: float = 0.0
 var _tops := PackedVector3Array()
-var _multimesh: MultiMesh
+var _model: CritterModel
 # Flocks.
 var _f_chunk: Array[Vector2i] = []
 var _f_state := PackedInt32Array()
 var _f_timer := PackedFloat32Array()
-var _f_colour := PackedColorArray()
+var _f_on_tree := PackedByteArray()  # 1 perched (or about to) in a tree
+var _f_colour := PackedInt32Array()  # index in the palette
 # Birds (their flock's index; flights from → to with an arc).
 var _b_flock := PackedInt32Array()
 var _b_from := PackedVector3Array()
@@ -62,21 +63,9 @@ var _b_yaw := PackedFloat32Array()
 
 func _ready() -> void:
 	_rng.seed = 0xB12D
-	var node := MultiMeshInstance3D.new()
-	node.name = "Birds"
-	_multimesh = MultiMesh.new()
-	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_multimesh.use_colors = true
-	_multimesh.use_custom_data = true
-	_multimesh.mesh = ProceduralMeshes.bird()
-	_multimesh.instance_count = settings.max_birds
-	_multimesh.visible_instance_count = 0
-	node.multimesh = _multimesh
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/bird.gdshader")
-	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	var wings := CritterModel.wings(settings.model_motion, settings.palette)
+	_model = CritterModel.new(settings.model, wings, settings.max_birds, self)
+	_model.without_shadows()
 	EventBus.origin_shifted.connect(_on_origin_shifted)
 	if streamer != null:
 		streamer.chunks_changed.connect(sync_from_streamer)
@@ -175,16 +164,24 @@ func advance(delta: float) -> void:
 			_b_t[b] = minf(1.0, _b_t[b] + delta / maxf(_b_seconds[b], 0.05))
 
 
-## Writes every bird's transform, flap and colour into the MultiMesh.
+## Draws every bird: where it is, its wings, whether it pecks (on the ground) and its colour.
 func draw() -> void:
-	var shown := mini(_b_flock.size(), _multimesh.instance_count)
-	for b in shown:
-		var basis := Basis(Vector3.UP, _b_yaw[b])
-		_multimesh.set_instance_transform(b, Transform3D(basis, position_of(b)))
-		var flying := _b_t[b] < 1.0
-		_multimesh.set_instance_custom_data(b, Color(1.0 if flying else 0.0, _b_phase[b], 0, 0))
-		_multimesh.set_instance_color(b, _f_colour[_b_flock[b]])
-	_multimesh.visible_instance_count = shown
+	var focus := _player()
+	for b in mini(_b_flock.size(), settings.max_birds):
+		var at := position_of(b)
+		var far := (
+			focus != null and at.distance_to(focus.global_position) > settings.light_model_distance
+		)
+		_model.add(Transform3D(Basis(Vector3.UP, _b_yaw[b]), at), _look_of(b), far)
+	_model.show_added()
+
+
+# What bird [param b] is doing, for its model: wings, pecking (only on the ground) and colour.
+func _look_of(b: int) -> Color:
+	var f := _b_flock[b]
+	var open := CritterModel.wings_at(_b_t[b], _b_seconds[b])
+	var step := -1.0 if _f_on_tree[f] == 1 else 0.0
+	return CritterModel.flight(open, _b_phase[b], false, step, _f_colour[f])
 
 
 ## 0 at night … 1 by day (the inverse of the sky's stars); always day without a cycle.
@@ -280,6 +277,7 @@ func _take_off(f: int, threat: Vector3) -> void:
 	var perch := _perch_near(wanted)
 	var on_tree := perch.y > _ground(perch) + 1.0
 	_f_state[f] = State.FLYING
+	_f_on_tree[f] = int(on_tree)
 	for b in _b_flock.size():
 		if _b_flock[b] != f:
 			continue
@@ -340,12 +338,12 @@ func _add_flock(coord: Vector2i, flock: Array) -> void:
 	_f_chunk.append(coord)
 	_f_state.append(State.PERCHED)
 	_f_timer.append(_rng.randf_range(settings.perch_seconds.x, settings.perch_seconds.y))
-	var colour := settings.palette[flock[1]] if not settings.palette.is_empty() else Color.WHITE
-	_f_colour.append(colour)
+	_f_colour.append(flock[1])
 	var centre: Vector2 = flock[2]
 	var local := GameState.local_position(Vector3(centre.x, 0.0, centre.y))
 	var perch := _perch_near(local)
 	var on_tree := perch.y > _ground(perch) + 1.0
+	_f_on_tree.append(int(on_tree))
 	for i in int(flock[0]):
 		var spot := _spot(perch, on_tree)
 		_b_flock.append(f)
@@ -370,6 +368,7 @@ func _remove_flock(f: int) -> void:
 		_f_chunk[f] = _f_chunk[last]
 		_f_state[f] = _f_state[last]
 		_f_timer[f] = _f_timer[last]
+		_f_on_tree[f] = _f_on_tree[last]
 		_f_colour[f] = _f_colour[last]
 		for i in _b_flock.size():
 			if _b_flock[i] == last:
@@ -377,6 +376,7 @@ func _remove_flock(f: int) -> void:
 	_f_chunk.resize(last)
 	_f_state.resize(last)
 	_f_timer.resize(last)
+	_f_on_tree.resize(last)
 	_f_colour.resize(last)
 
 

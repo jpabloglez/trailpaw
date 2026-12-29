@@ -21,9 +21,11 @@ extends Resource
 @export_range(0.0, 10.0, 0.1, "suffix:m/s") var drift: float = 1.2
 ## How far they bank into the turn (degrees).
 @export_range(0.0, 60.0, 1.0, "suffix:°") var bank_degrees: float = 18.0
-## Size (× the songbird mesh) and plumage colour.
-@export_range(1.0, 20.0, 0.1) var scale: float = 7.0
-@export var tint: Color = Color(0.3, 0.21, 0.12)
+## The bird ([code]assets/critters[/code]) and its size (× the model).
+@export var model: PackedScene
+@export_range(0.5, 5.0, 0.05) var scale: float = 1.0
+## How it moves: values for the uniforms of [code]shaders/winged.gdshader[/code].
+@export var model_motion: Dictionary[StringName, Variant] = {}
 ## Seconds between cries (min, max), heard within [member cry_radius] of the fox; zero: they
 ## never call (vultures).
 @export var cry_seconds: Vector2 = Vector2(12.0, 35.0)
