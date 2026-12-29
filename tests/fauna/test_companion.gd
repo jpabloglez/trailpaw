@@ -179,6 +179,19 @@ func test_a_slow_species_keeps_up_with_a_running_fox() -> void:
 	assert_float(shiba.movement.horizontal_speed()).is_less(0.2)  # there, and calm
 
 
+func test_ahead_of_its_place_it_goes_on_instead_of_turning_back() -> void:
+	var state: FaunaCompanionState = auto_free(FaunaCompanionState.new())
+	var forward := Vector3.FORWARD
+	var place := Vector3(2.5, 0.0, 0.0)
+	# The fox is stopping and it is 1.2 m ahead, a little to the side: on, almost straight.
+	var on := state.way_to(Vector3(2.6, 0.0, -1.2), place, forward, 0.3)
+	assert_float(on.normalized().dot(forward)).is_greater(0.99)
+	assert_float(on.x).is_equal_approx(-0.1, 1e-4)  # still drifting to its side
+	# Behind its place it heads for the point ahead of it, as before.
+	var after := state.way_to(Vector3(0.0, 0.0, 3.0), place, forward, 4.0)
+	assert_vector(after).is_equal_approx(Vector3(2.5, 0.0, -7.0), Vector3.ONE * 1e-4)
+
+
 func test_no_fear_no_bedtime_while_travelling() -> void:
 	var deer := await _travelling()
 	GameState.game_minutes = 23.0 * 60.0
