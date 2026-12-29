@@ -918,6 +918,8 @@ no AnimationTree.
     - `shaders/critter.gdshader` moves legs, ears, head and body on the GPU. The vertices carry
       the joint, the limb and how much they follow it; the instance's custom data carries the
       hop's progress and strength and whether it is scared.
+    - Cost on the GTX 1050 (Windows, Medium, 1080p, 500 m of meadow, two runs each): none that
+      shows, p50 6.4 ms and p95 8.1–8.2 ms before and after.
   - Draws one `MultiMeshInstance3D` per other kind with a vertex-coloured, flat-shaded mesh built
     in code (`ProceduralMeshes.critter()` / `ellipsoids()`).
   - Follows `WorldStreamer.chunks_changed` (full-detail chunks) and `EventBus.origin_shifted`.
