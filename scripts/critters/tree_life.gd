@@ -6,7 +6,7 @@ extends Node3D
 ##   fox comes running they dash up the trunk and cling to it under the crown, stay there a while
 ##   and come back down once it has gone;
 ## [br]- [b]perchers[/b] (owls) sit on a tree top, turn their head now and then and hoot; scared,
-##   they fly with beating wings ([code]shaders/bird.gdshader[/code]) to another tree top nearby.
+##   they fly with beating wings ([code]shaders/winged.gdshader[/code]) to another tree top nearby.
 ## [br]Each full-detail chunk picks, seeded per (world seed, chunk, kind), which of its trees host
 ## them; [member CritterKind.hours] says when they are out (otherwise they are not simulated,
 ## drawn or seen).
@@ -19,12 +19,15 @@ extends Node3D
 enum State { GROUND, UP, PERCH, FLY }
 
 ## Squirrels cling to the trunk this far up from its foot to the crown's top point (below the
-## foliage, where they can be seen), this far out from its axis (m).
-const CLIMB_HEIGHT: float = 0.45
-const TRUNK_RADIUS: float = 0.18
+## foliage, where they can be seen), out from its axis by this fraction of the tree's height
+## (the forest's trunks, measured: 0.038–0.058).
+const CLIMB_HEIGHT: float = 0.36
+const TRUNK_RADIUS: float = 0.045
 ## A tree's "top" spot ([method TerrainChunk.spots]) is this fraction of its height; owls sit
 ## on the real top, a little above it.
 const TOP_SPOT: float = 0.92
+## On the ground, still, a climber sits up for the first of every so many seconds (x of y).
+const SITS_UP: Vector2 = Vector2(3.0, 5.0)
 
 ## Kinds that live in the trees ([code]&"climber"[/code] or [code]&"percher"[/code]).
 @export var kinds: Array[CritterKind] = []
@@ -52,7 +55,6 @@ var _player_previous := Vector3.INF
 var _player_speed: float = 0.0
 var _time: float = 0.0
 var _out := PackedByteArray()
-var _counts := PackedInt32Array()
 var _kind := PackedInt32Array()
 var _chunk: Array[Vector2i] = []
 var _tree := PackedVector3Array()  # its tree's top
@@ -68,7 +70,10 @@ var _timer := PackedFloat32Array()
 var _call := PackedFloat32Array()  # owls: seconds to the next hoot
 var _yaw := PackedFloat32Array()
 var _scale := PackedFloat32Array()
-var _meshes: Array[MultiMeshInstance3D] = []
+var _mood := PackedFloat32Array()  # 1 scared … −1 sitting up, eased
+var _lean := PackedFloat32Array()  # 0 on the ground … 1 upright against the trunk, eased
+var _models: Array[CritterModel] = []  # one per kind
+var _frame: float = 0.0  # length of the frame being drawn (s)
 var _hoot: AudioStreamPlayer3D
 
 
@@ -77,32 +82,7 @@ func _ready() -> void:
 	if not tree_source.is_valid():
 		tree_source = _streamer_trees
 	for kind in kinds:
-		var node := MultiMeshInstance3D.new()
-		node.name = "Tree_" + String(kind.id)
-		var multimesh := MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.use_custom_data = kind.behaviour == &"percher"  # (before the count)
-		multimesh.use_colors = kind.behaviour == &"percher"
-		multimesh.mesh = ProceduralMeshes.critter(kind.shape)
-		multimesh.instance_count = 64
-		multimesh.visible_instance_count = 0
-		node.multimesh = multimesh
-		if kind.behaviour == &"percher":
-			var wings := ShaderMaterial.new()
-			wings.shader = preload("res://shaders/bird.gdshader")
-			wings.set_shader_parameter(&"flap_rate", 9.0)
-			wings.set_shader_parameter(&"flap_angle", 0.8)
-			wings.set_shader_parameter(&"tuck", 0.08)
-			wings.set_shader_parameter(&"shoulder", Vector2(0.06, 0.22))
-			node.material_override = wings
-		else:
-			var material := StandardMaterial3D.new()
-			material.vertex_color_use_as_albedo = true
-			material.roughness = 0.9
-			node.material_override = material
-		add_child(node)
-		_meshes.append(node)
-	_counts.resize(kinds.size())
+		_models.append(CritterModel.of_kind(kind, 64, self))
 	_out.resize(kinds.size())
 	_out.fill(1)
 	_hoot = AudioStreamPlayer3D.new()
@@ -189,28 +169,58 @@ func tick(elapsed: float) -> void:
 
 ## Moves every critter along its hop, climb or flight (every frame).
 func advance(delta: float) -> void:
+	_frame = delta
 	for i in _kind.size():
 		if _t[i] < 1.0:
 			_t[i] = minf(1.0, _t[i] + delta / maxf(_seconds[i], 0.01))
 
 
-## Writes every critter's transform into its kind's MultiMesh.
+## Hands every critter shown to its kind's model.
 func draw() -> void:
-	_counts.fill(0)
 	for i in _kind.size():
 		if not is_shown(i):
 			continue
-		var k := _kind[i]
-		var multimesh := _meshes[k].multimesh
-		var basis := Basis(Vector3.UP, _yaw[i]).scaled(Vector3.ONE * _scale[i])
-		multimesh.set_instance_transform(_counts[k], Transform3D(basis, position_of(i)))
-		if kinds[k].behaviour == &"percher":
-			var flying := 1.0 if _state[i] == State.FLY and _t[i] < 1.0 else 0.0
-			multimesh.set_instance_custom_data(_counts[k], Color(flying, _scale[i] * 30.0, 0, 0))
-			multimesh.set_instance_color(_counts[k], Color.WHITE)
-		_counts[k] += 1
-	for k in kinds.size():
-		_meshes[k].multimesh.visible_instance_count = _counts[k]
+		_draw_model(_models[_kind[i]], i)
+	for model in _models:
+		model.show_added()
+
+
+# Draws climber [param i] with its kind's [param model]: bounding about, sitting up now and then,
+# or clinging upright to the trunk, its belly against it.
+func _draw_model(model: CritterModel, i: int) -> void:
+	if kinds[_kind[i]].winged:
+		_draw_bird(model, i)
+		return
+	var up := _state[i] == State.UP
+	var still := _t[i] >= 1.0
+	var mood := 0.0
+	if not up and still and fmod(_time + _scale[i] * 40.0, SITS_UP.y) < SITS_UP.x:
+		mood = -1.0
+	var step := _frame * CritterModel.MOOD_RATE
+	_mood[i] = move_toward(_mood[i], mood, step)
+	_lean[i] = move_toward(_lean[i], 1.0 if up else 0.0, step)
+	var basis := Basis(Vector3.UP, _yaw[i]) * Basis(Vector3.RIGHT, _lean[i] * PI / 2.0)
+	var at := position_of(i)
+	var strength := 1.0 if up else CritterModel.CALM_HOP
+	var data := CritterModel.motion(_t[i], strength, _scale[i] * 40.0, false, _mood[i])
+	model.add(Transform3D(basis.scaled(Vector3.ONE * _scale[i]), at), data, _is_far(at))
+
+
+# Draws percher [param i] with its kind's [param model]: still on its perch, or flying.
+func _draw_bird(model: CritterModel, i: int) -> void:
+	var open := CritterModel.wings_at(_t[i], _seconds[i]) if _state[i] == State.FLY else 0.0
+	var at := position_of(i)
+	var basis := Basis(Vector3.UP, _yaw[i]).scaled(Vector3.ONE * _scale[i])
+	model.add(
+		Transform3D(basis, at),
+		CritterModel.flight(open, _scale[i] * 30.0, false, -1.0),
+		_is_far(at)
+	)
+
+
+func _is_far(at: Vector3) -> bool:
+	var focus := _player()
+	return focus != null and at.distance_to(focus.global_position) > settings.light_model_distance
 
 
 ## Critters alive.
@@ -262,7 +272,8 @@ func _climb_tick(i: int, kind: CritterKind, scared: bool, distance: float) -> vo
 				var here := position_of(i)
 				var out := Vector3(here.x - base.x, 0.0, here.z - base.z)
 				out = out.normalized() if out.length_squared() > 1e-4 else Vector3.RIGHT
-				var up := base + out * TRUNK_RADIUS  # clinging to the trunk, under the crown
+				var trunk := (_tree[i].y - base.y) / TOP_SPOT * TRUNK_RADIUS
+				var up := base + out * trunk  # clinging to the trunk, under the crown
 				up.y = lerpf(base.y, _tree[i].y, CLIMB_HEIGHT)
 				_move(i, position_of(i), up, 0.0, 0.25 + 0.12 * (up.y - base.y))
 				_state[i] = State.UP
@@ -392,6 +403,8 @@ func _spawn(k: int, coord: Vector2i, top: Vector3, rng: RandomNumberGenerator) -
 	_call.append(rng.randf_range(0.0, kind.idle_seconds.y))
 	_yaw.append(rng.randf() * TAU)
 	_scale.append(rng.randf_range(kind.scale_range.x, kind.scale_range.y))
+	_mood.append(0.0)
+	_lean.append(0.0)
 
 
 # Removes critter [param i] by moving the last one into its place (each packed array by name:
@@ -412,6 +425,8 @@ func _remove(i: int) -> void:
 	_call[i] = _call[last]
 	_yaw[i] = _yaw[last]
 	_scale[i] = _scale[last]
+	_mood[i] = _mood[last]
+	_lean[i] = _lean[last]
 	_kind.resize(last)
 	_chunk.resize(last)
 	_tree.resize(last)
@@ -426,6 +441,8 @@ func _remove(i: int) -> void:
 	_call.resize(last)
 	_yaw.resize(last)
 	_scale.resize(last)
+	_mood.resize(last)
+	_lean.resize(last)
 
 
 func _streamer_trees(coord: Vector2i) -> PackedVector3Array:

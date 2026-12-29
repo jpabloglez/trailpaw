@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SoarerSettings" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/soarer_settings.gd" id="1_ss"]
+[ext_resource type="PackedScene" path="res://assets/critters/vulture.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ss")
@@ -14,7 +15,15 @@ soar_height = Vector2(25, 40)
 speed = 7.0
 drift = 0.8
 bank_degrees = 14.0
-scale = 6.5
-tint = Color(0.16, 0.13, 0.11, 1)
+scale = 1.0
 cry_seconds = Vector2(0, 0)
 cry_radius = 250.0
+model = ExtResource("2_model")
+model_motion = Dictionary[StringName, Variant]({
+&"soars": true,
+&"flap_rate": 1.3,
+&"flap": Vector2(0.04, 0.06),
+&"raised": 0.16,
+&"shoulder": Vector3(0.07, 0.03, 0),
+&"neck": Vector2(0.0, -0.25)
+})

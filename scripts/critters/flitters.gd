@@ -4,7 +4,7 @@ extends Node3D
 ## chunks (butterflies: flowers; dragonflies: reeds and water lilies), flying around it (or
 ## darting about it) and now and then on to a nearby one. Running through them scatters them
 ## up and away; out of their hours, in other biomes or on the Low preset there are none. Drawn
-## as one [MultiMeshInstance3D]; the wings flap in [code]shaders/bird.gdshader[/code].
+## by a [CritterModel]; the wings beat in [code]shaders/winged.gdshader[/code].
 ## [br][br]
 ## Budget: spots are gathered twice a second from the full-detail chunks near the player;
 ## per frame ≤ [member FlitterKind.max_count] small updates.
@@ -22,7 +22,7 @@ extends Node3D
 var spot_source: Callable
 
 var _rng := RandomNumberGenerator.new()
-var _multimesh: MultiMesh
+var _model: CritterModel
 var _spots := PackedVector3Array()
 var _since_gather: float = 0.0
 var _player_previous := Vector3.INF
@@ -33,7 +33,7 @@ var _pos := PackedVector3Array()
 var _scatter := PackedFloat32Array()  # seconds left scattering (0: visiting a spot)
 var _away := PackedVector3Array()
 var _phase := PackedFloat32Array()
-var _colour := PackedColorArray()
+var _colour := PackedInt32Array()  # index in the palette
 var _target := PackedVector3Array()  # darting: the point it dashes to (offset from its spot)
 var _wait := PackedFloat32Array()  # darting: seconds of hovering left
 var _facing := PackedVector3Array()
@@ -43,26 +43,9 @@ func _ready() -> void:
 	_rng.seed = 0xB077 ^ hash(kind.id)
 	if not spot_source.is_valid():
 		spot_source = _streamer_spots
-	var node := MultiMeshInstance3D.new()
-	node.name = String(kind.id).capitalize()
-	_multimesh = MultiMesh.new()
-	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_multimesh.use_colors = true
-	_multimesh.use_custom_data = true
-	_multimesh.mesh = (
-		ProceduralMeshes.dragonfly() if kind.shape == &"dragonfly" else ProceduralMeshes.butterfly()
-	)
-	_multimesh.instance_count = kind.max_count
-	_multimesh.visible_instance_count = 0
-	node.multimesh = _multimesh
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/bird.gdshader")
-	material.set_shader_parameter(&"flap_rate", kind.flap_rate)
-	material.set_shader_parameter(&"flap_angle", kind.flap_angle)
-	material.set_shader_parameter(&"shoulder", Vector2(0.004, 0.0))
-	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	var material := CritterModel.wings(kind.model_motion, kind.palette)
+	_model = CritterModel.new(kind.model, material, kind.max_count, self)
+	_model.without_shadows()
 	EventBus.origin_shifted.connect(_on_origin_shifted)
 
 
@@ -109,17 +92,19 @@ func active() -> bool:
 	return (night < 0.5) == kind.by_day
 
 
-## Writes their transforms, wing beats and colours.
+## Hands them all to the model.
 func draw() -> void:
+	var focus := _player()
 	for i in _pos.size():
 		var forward := Vector3(_facing[i].x, 0.0, _facing[i].z)
 		if forward.length_squared() < 1e-6:
 			forward = Vector3.FORWARD
 		var basis := Basis.looking_at(forward, Vector3.UP).scaled(Vector3.ONE * kind.size)
-		_multimesh.set_instance_transform(i, Transform3D(basis, _pos[i]))
-		_multimesh.set_instance_custom_data(i, Color(1.0, _phase[i], 0, 0))
-		_multimesh.set_instance_color(i, _colour[i])
-	_multimesh.visible_instance_count = _pos.size()
+		var far := (
+			focus != null and _pos[i].distance_to(focus.global_position) > kind.light_model_distance
+		)
+		_model.add(Transform3D(basis, _pos[i]), _look_of(i), far)
+	_model.show_added()
 
 
 ## Fliers out now.
@@ -200,10 +185,7 @@ func _balance(at: Vector3) -> void:
 		_target.append(Vector3(0, kind.hover_height, 0))
 		_wait.append(_rng.randf_range(kind.hover_seconds.x, kind.hover_seconds.y))
 		_facing.append(Vector3.FORWARD)
-		var palette := kind.palette
-		_colour.append(
-			palette[_rng.randi() % palette.size()] if not palette.is_empty() else Color.WHITE
-		)
+		_colour.append(_rng.randi() % maxi(kind.palette.size(), 1))
 
 
 func _remove(i: int) -> void:
@@ -237,6 +219,11 @@ func _pick_spot(at: Vector3, near: Vector3) -> Vector3:
 		if spot.distance_to(near) < 8.0 and spot.distance_to(at) < kind.radius:
 			return spot
 	return _spots[_rng.randi() % _spots.size()]
+
+
+# What flier [param i] looks like now, for its model: always flying, its own beat and colour.
+func _look_of(i: int) -> Color:
+	return CritterModel.flight(1.0, _phase[i] / TAU, false, -1.0, _colour[i])
 
 
 func _streamer_spots() -> PackedVector3Array:

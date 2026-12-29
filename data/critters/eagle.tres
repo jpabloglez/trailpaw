@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SoarerSettings" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/soarer_settings.gd" id="1_ss"]
+[ext_resource type="PackedScene" path="res://assets/critters/eagle.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ss")
@@ -14,7 +15,15 @@ soar_height = Vector2(45, 70)
 speed = 9.0
 drift = 1.2
 bank_degrees = 18.0
-scale = 7.0
-tint = Color(0.3, 0.21, 0.12, 1)
+scale = 1.0
 cry_seconds = Vector2(12, 35)
 cry_radius = 250.0
+model = ExtResource("2_model")
+model_motion = Dictionary[StringName, Variant]({
+&"soars": true,
+&"flap_rate": 1.6,
+&"flap": Vector2(0.05, 0.07),
+&"raised": 0.06,
+&"shoulder": Vector3(0.06, 0.03, 0),
+&"neck": Vector2(0.02, -0.22)
+})

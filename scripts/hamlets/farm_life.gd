@@ -18,6 +18,9 @@ enum State { IDLE, MOVE, SCATTER }
 
 ## Least distance between two penned animals' spots (m).
 const ROOM: float = 1.6
+## Most chickens drawn at once, and how far away the lighter model takes over (m).
+const MOST_CHICKENS: int = 48
+const LIGHT_MODEL_DISTANCE: float = 16.0
 
 ## The hamlets they live in.
 @export var director: HamletDirector
@@ -48,17 +51,16 @@ var _rng := RandomNumberGenerator.new()
 var _sampler: HeightSampler
 var _sampler_seed: int = -1
 var _player_previous := Vector3.INF
-var _chicken_mesh: Mesh
-var _chicken_material: StandardMaterial3D
+var _chickens: CritterModel  # draws them all; their nodes only say where they are
 
 
 func _ready() -> void:
 	_rng.seed = 0xFA2
 	if chicken != null:
-		_chicken_mesh = ProceduralMeshes.critter(chicken.shape)
-		_chicken_material = StandardMaterial3D.new()
-		_chicken_material.vertex_color_use_as_albedo = true
-		_chicken_material.roughness = 0.9
+		var view := Node3D.new()
+		view.name = "Chickens"
+		add_child(view)
+		_chickens = CritterModel.of_kind(chicken, MOST_CHICKENS, view)
 	if director != null:
 		director.hamlet_built.connect(populate)
 		director.hamlet_freed.connect(forget)
@@ -134,6 +136,8 @@ func step(delta: float) -> void:
 				_arrive(i)
 		elif _timer[i] <= 0.0:
 			_wander(i)
+	if _chickens != null:
+		_draw_chickens(focus)
 
 
 ## Animals alive (penned and chickens).
@@ -220,13 +224,28 @@ func _model(kind: FarmAnimalKind, root: Node3D) -> Node3D:
 
 
 func _chicken_node(root: Node3D) -> Node3D:
-	var mesh := MeshInstance3D.new()
-	mesh.name = "chicken"
-	mesh.mesh = _chicken_mesh
-	mesh.material_override = _chicken_material
-	mesh.scale = Vector3.ONE * _rng.randf_range(chicken.scale_range.x, chicken.scale_range.y)
-	root.add_child(mesh)
-	return mesh
+	var node := Node3D.new()
+	node.name = "chicken"
+	node.scale = Vector3.ONE * _rng.randf_range(chicken.scale_range.x, chicken.scale_range.y)
+	root.add_child(node)
+	return node
+
+
+# Draws the chickens that are out: pecking and stepping about, wings open when they scatter.
+func _draw_chickens(focus: Node3D) -> void:
+	var drawn := 0
+	for i in _node.size():
+		if _kind[i] >= 0 or drawn >= MOST_CHICKENS or not is_shown(i):
+			continue
+		var scattering := _state[i] == State.SCATTER and _t[i] < 1.0
+		var open := CritterModel.wings_at(_t[i], _seconds[i]) if scattering else 0.0
+		var place := _node[i].global_transform
+		var far := (
+			focus != null and place.origin.distance_to(focus.global_position) > LIGHT_MODEL_DISTANCE
+		)
+		_chickens.add(place, CritterModel.flight(open, i * 0.37, false, _t[i]), far)
+		drawn += 1
+	_chickens.show_added()
 
 
 # Picks a new spot near home and sets off (a walk, a hop or a chicken's hop).

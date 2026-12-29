@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FlitterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/flitter_kind.gd" id="1_fk"]
+[ext_resource type="PackedScene" path="res://assets/critters/dragonfly.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_fk")
@@ -20,7 +21,16 @@ scatter_speed = 6.0
 stay_seconds = 8.0
 scare_radius = 2.0
 scare_speed = 2.5
-shape = &"dragonfly"
+model = ExtResource("2_model")
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 70.0,
+&"flap": Vector2(0.4, 0.05),
+&"raised": 0.1,
+&"shoulder": Vector3(0.003, 0.004, -0.008),
+&"hind_lag": 2.2,
+&"tints_wings": false,
+&"look_turn": 0.0
+})
 size = 2.4
 flap_rate = 70.0
 flap_angle = 0.45

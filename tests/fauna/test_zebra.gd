@@ -1,5 +1,5 @@
-## Tests for the zebra (Phase 18): the Quaternius Farm Animal Pack model as a wild, calm herd
-## animal of the savanna only, and the journal knows it.
+## Tests for the zebra (Phase 18): a wild, calm herd animal of the savanna only, striped and
+## grazing with its head down, and the journal knows it.
 extends GdUnitTestSuite
 
 const ZEBRA: FaunaSpecies = preload("res://data/fauna/zebra.tres")
@@ -28,3 +28,17 @@ func test_the_model_has_its_walk_and_run() -> void:
 	var clips := (players[0] as AnimationPlayer).get_animation_list()
 	for logical: StringName in [&"idle", &"walk", &"run"]:
 		assert_bool(clips.has(ZEBRA.animal.animations[logical])).is_true()
+
+
+func test_it_grazes_with_its_head_down_in_a_striped_coat() -> void:
+	assert_str(ZEBRA.animal.animations[&"eat"]).is_equal("Eating")
+	assert_bool(ZEBRA.animal.animation_fallbacks.has(&"eat")).is_false()
+	var model: Node3D = auto_free(ZEBRA.animal.model_scene.instantiate())
+	var striped := 0
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var material := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if material.albedo_texture != null:
+				striped += 1
+				assert_bool(material.texture_repeat).is_true()  # one stripe, repeated
+	assert_int(striped).is_greater(0)

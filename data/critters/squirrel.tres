@@ -1,11 +1,25 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/squirrel.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"squirrel"
-shape = &"squirrel"
+model = ExtResource("2_model")
+model_neck = Vector2(0.092, -0.044)
+model_motion = Dictionary[StringName, Variant]({
+&"strides": Vector2(2, 3),
+&"bounce": 0.05,
+&"fore_swing": 1.1,
+&"hind_swing": 1.2,
+&"nibble_dip": 0.5,
+&"ears_back": 0.5,
+&"tail_stretch": 0.9,
+&"tail_wave": Vector2(0, 0.08),
+&"sit_angle": 0.75,
+&"sit_hip": Vector2(0.012, 0.045)
+})
 behaviour = &"climber"
 hours = Vector2(7, 19.5)
 biome_counts = Dictionary[StringName, Vector2i]({

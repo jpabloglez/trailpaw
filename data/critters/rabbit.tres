@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/rabbit.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"rabbit"
-shape = &"rabbit"
+model = ExtResource("2_model")
+model_neck = Vector2(0.14, -0.075)
 biome_counts = Dictionary[StringName, Vector2i]({
 &"hills": Vector2i(1, 2),
 &"meadow": Vector2i(1, 3)

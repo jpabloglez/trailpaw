@@ -5,8 +5,16 @@ extends Resource
 
 ## Unique id.
 @export var id: StringName = &""
-## Mesh built in code ([method ProceduralMeshes.critter]).
-@export var shape: StringName = &""
+## Its model, one skin with moving limbs ([CritterModel], [code]assets/critters[/code]).
+@export var model: PackedScene
+## The model's neck, that its head turns about to nibble (Y, Z in metres; like [code]neck[/code]
+## in [code]tools/make_critters.py[/code]).
+@export var model_neck: Vector2 = Vector2.ZERO
+## Whether the model is a bird, moved by [code]shaders/winged.gdshader[/code].
+@export var winged: bool = false
+## How the model moves: values for the uniforms of [code]shaders/critter.gdshader[/code] (or
+## [code]winged.gdshader[/code]).
+@export var model_motion: Dictionary[StringName, Variant] = {}
 ## How it moves: [code]&"hopper"[/code] (on dry ground, in hops), [code]&"swimmer"[/code] (on
 ## the water surface, gliding; never leaves the water), [code]&"amphibian"[/code] (on the
 ## banks; dives into the water when scared and comes back up on a nearby bank) or
@@ -54,6 +62,11 @@ extends Resource
 @export var alarm_call: bool = true
 ## Whistlers: whether they sit up on their haunches now and then to keep watch.
 @export var sits_up: bool = true
+
+## Otters and beavers swim with their feet this far under the water (m), so only the head and
+## back show; floating on its back, an otter lies [member floats_up] above it.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var swims_low: float = 0.08
+@export_range(0.0, 1.0, 0.01, "suffix:m") var floats_up: float = 0.17
 
 @export_group("Otters")
 ## The fox within this distance (and not rushing at it) is watched with curiosity (m).

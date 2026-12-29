@@ -15,7 +15,7 @@ extends CritterBirds
 ## nearby with a plop, stay under (hidden) for a few seconds and come back up on a bank a few
 ## metres away, out of the fox's reach. Waders (herons) step slowly through shallow water;
 ## scared, they fly off ([member CritterKind.flee_hop] is the flight, wings beating in
-## [code]shaders/bird.gdshader[/code]) to shallow water farther away. Curlers (hedgehogs) curl
+## [code]shaders/winged.gdshader[/code]) to shallow water farther away. Curlers (hedgehogs) curl
 ## into a ball instead of fleeing; leapers (fish) stay hidden under the water and now and then
 ## leap out with a splash. Whistlers (marmots, Phase 17) whistle and dash into their burrow,
 ## hide there for a while and peek out once the fox has gone. Otters (Phase 19) glide on the
@@ -35,27 +35,7 @@ extends CritterBirds
 func _ready() -> void:
 	_rng.seed = 0x5EED
 	for kind in kinds:
-		var node := MultiMeshInstance3D.new()
-		node.name = "Critters_" + String(kind.id)
-		var multimesh := MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = ProceduralMeshes.critter(kind.shape)
-		# The bird shader reads a wing beat (custom data) and a tint (colour): set before the count.
-		multimesh.use_custom_data = kind.behaviour in WINGED
-		multimesh.use_colors = kind.behaviour in WINGED
-		multimesh.instance_count = settings.max_total
-		multimesh.visible_instance_count = 0
-		node.multimesh = multimesh
-		if kind.behaviour in WINGED:  # wings folded while standing, beating in flight
-			node.material_override = wing_material(kind.behaviour)
-		else:
-			var material := StandardMaterial3D.new()
-			material.vertex_color_use_as_albedo = true
-			material.roughness = 0.9
-			node.material_override = material
-		add_child(node)
-		_meshes.append(node)
-	_counts.resize(kinds.size())
+		_models.append(CritterModel.of_kind(kind, settings.max_total, self))
 	_out.resize(kinds.size())
 	_out.fill(1)
 	var wet := func(kind: CritterKind) -> bool: return kind.behaviour not in DRY
@@ -250,14 +230,14 @@ func tick(elapsed: float) -> void:
 
 ## Moves every hop forward by [param delta] seconds (every frame, for smooth motion).
 func advance_hops(delta: float) -> void:
+	_frame = delta
 	for i in _kind.size():
 		if _t[i] < 1.0:
 			_t[i] = minf(1.0, _t[i] + delta / maxf(_hop_seconds[i], 0.01))
 
 
-## Writes every critter's transform into its kind's MultiMesh.
+## Hands every critter shown to its kind's model.
 func draw() -> void:
-	_counts.fill(0)
 	for i in _kind.size():
 		var k := _kind[i]
 		if not is_shown(i):
@@ -268,17 +248,13 @@ func draw() -> void:
 			at.y += sin(_time * 1.8 + _scale[i] * 40.0) * 0.012  # bobbing on the water
 		elif kinds[k].behaviour in SWIM_AND_WALK and is_swimming(i):
 			# Low in the water; on its back the flipped body hangs below its origin, so it rises.
-			at.y += (0.17 if _pose[i] == Pose.ON_BACK else -0.08) * _scale[i]
-		_meshes[k].multimesh.set_instance_transform(_counts[k], Transform3D(basis, at))
-		if kinds[k].behaviour in WINGED:
-			var flying := 1.0 if is_flying(i) else 0.0
-			_meshes[k].multimesh.set_instance_custom_data(
-				_counts[k], Color(flying, _scale[i] * 40.0, 0.0, 0.0)
+			at.y += (
+				(kinds[k].floats_up if _pose[i] == Pose.ON_BACK else -kinds[k].swims_low)
+				* _scale[i]
 			)
-			_meshes[k].multimesh.set_instance_color(_counts[k], Color.WHITE)
-		_counts[k] += 1
-	for k in kinds.size():
-		_meshes[k].multimesh.visible_instance_count = _counts[k]
+		_draw_model(_models[k], i, Transform3D(basis, at))
+	for model in _models:
+		model.show_added()
 	if _sticks != null:
 		_draw_sticks()
 
@@ -288,20 +264,11 @@ func basis_of(i: int) -> Basis:
 	var kind := kinds[_kind[i]]
 	var basis := Basis(Vector3.UP, _yaw[i])
 	match kind.behaviour:
-		&"curler":
-			if _state[i] == State.FLEE:  # curled into a spiky ball
-				basis = basis.scaled(Vector3(0.9, 0.8, 0.62))
 		&"leaper":  # nose up leaving the water, nose down diving back
 			basis = basis * Basis(Vector3.RIGHT, lerpf(0.9, -0.9, _t[i]))
 		&"fisher":
 			if _state[i] == State.DIVE:  # plunging: head first
-				basis = basis * Basis(Vector3.RIGHT, lerpf(-0.6, -1.6, _t[i]))
-			elif is_flying(i):  # leaning into its flight
-				basis = basis * Basis(Vector3.RIGHT, -0.8)
-		&"whistler":  # sits up on its haunches now and then, keeping watch
-			var watching := fmod(_time + _scale[i] * 40.0, 7.0) < 3.0
-			if kind.sits_up and _state[i] == State.IDLE and watching:
-				basis = basis.scaled(Vector3(0.85, 1.45, 0.8))
+				basis = basis * Basis(Vector3.RIGHT, lerpf(-0.2, -1.5, _t[i]))
 		&"otter":
 			match _pose[i]:
 				Pose.ON_BACK:  # belly up, paws to the sky
@@ -345,11 +312,6 @@ func is_shown(i: int) -> bool:
 ## Pose of critter [param i] (a [enum Pose] value; otters).
 func pose_of(i: int) -> int:
 	return _pose[i]
-
-
-## Whether critter [param i] is in the water (an otter swimming, or under it).
-func is_swimming(i: int) -> bool:
-	return _to[i].y <= GameState.water_level + 0.01 and not is_inf(GameState.water_level)
 
 
 ## Lines for the F3 overlay.
@@ -914,7 +876,7 @@ func _draw_sticks() -> void:
 			continue
 		var at := _position(i)
 		if is_swimming(i):
-			at.y -= 0.08 * _scale[i]
+			at.y -= kinds[_kind[i]].swims_low * _scale[i]
 		var mouth := Transform3D(basis_of(i), at) * Vector3(0.0, 0.15, -0.3)
 		multimesh.set_instance_transform(n, Transform3D(basis_of(i), mouth))
 		n += 1

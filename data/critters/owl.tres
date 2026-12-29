@@ -1,11 +1,22 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/owl.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"owl"
-shape = &"owl"
+model = ExtResource("2_model")
+winged = true
+model_motion = Dictionary[StringName, Variant]({
+&"flap_rate": 11.0,
+&"flap": Vector2(0.75, 0.5),
+&"shoulder": Vector3(0.045, 0.205, 0),
+&"fly_pitch": 1.0,
+&"leg_trail": 0.4,
+&"look_turn": 1.1,
+&"neck": Vector2(0.23, 0.0)
+})
 behaviour = &"percher"
 hours = Vector2(20, 5.5)
 biome_counts = Dictionary[StringName, Vector2i]({
