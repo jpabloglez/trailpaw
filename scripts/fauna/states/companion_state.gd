@@ -13,6 +13,9 @@ const PLAYER_SWIM: StringName = &"Swim"
 const ASIDE_PACE: float = 0.4
 ## It aims this far ahead of its place, in seconds of the fox's pace (s).
 const LEAD_SECONDS: float = 0.6
+## While the fox moves it aims at least this far forwards, so that if it has got ahead it slows
+## down instead of turning back (m).
+const LEAST_LEAD: float = 1.0
 ## Its place counts as reached within this distance (m).
 const ARRIVED: float = 0.5
 ## It changes sides once this far over to the other one (m).
@@ -95,6 +98,14 @@ func wanted_speed(behind: float, player_speed: float) -> float:
 	return clampf(speed, movement.species.walk_speed, settings.top_speed)
 
 
+## Where to head from [param here] for [param place], [param lead] metres ahead of it along
+## the fox's [param forward] (a direction, not normalized); never backwards.
+func way_to(here: Vector3, place: Vector3, forward: Vector3, lead: float) -> Vector3:
+	var way := place + forward * lead - here
+	way.y = 0.0
+	return way + forward * maxf(0.0, LEAST_LEAD - way.dot(forward))
+
+
 func _follow(seen: FaunaPerception, keep: float) -> void:
 	var here := agent().global_position
 	var place := place_beside(here, seen.player_position, seen.player_forward, keep)
@@ -113,7 +124,11 @@ func _follow(seen: FaunaPerception, keep: float) -> void:
 	if travelling and to_place.dot(seen.player_forward) < 0.0:
 		behind = -behind
 	var pace := _set_speed(wanted_speed(behind, seen.player_speed))
-	steer_towards(place + seen.player_forward * seen.player_speed * LEAD_SECONDS, pace)
+	if not travelling:
+		steer_towards(place, pace)
+		return
+	var way := way_to(here, place, seen.player_forward, seen.player_speed * LEAD_SECONDS)
+	steer_along(way.normalized(), pace)
 
 
 # Standing, turns towards what it looks at.
