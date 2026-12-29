@@ -48,8 +48,8 @@ func test_vertices_say_what_moves_them() -> void:
 		for i in at.size():
 			var limb := roundi(limbs[i].x)
 			seen[limb] = true
-			if at[i].y < 0.008:  # what touches the ground is a foot
-				assert_int(limb).is_between(1, 2)
+			if at[i].y < 0.008 and not (kind == BEAVER and limb == 4):  # its tail drags
+				assert_int(limb).is_between(1, 2)  # what touches the ground is a foot
 		var nose := 0
 		for i in at.size():
 			nose = i if at[i].z < at[nose].z else nose

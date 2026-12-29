@@ -925,6 +925,8 @@ no AnimationTree.
       (`CritterModel.motion()`; moods are eased on the CPU).
     - Cost on the GTX 1050 (Windows, Medium, 1080p, 500 m of meadow, two runs each): none that
       shows, p50 6.4 ms and p95 8.1–8.2 ms before and after.
+      Adding the other five kinds changed nothing measurable there (p95 8.5 ms before and
+      after); lakes, forest and mountains were not measured.
   - Draws one `MultiMeshInstance3D` per other kind with a vertex-coloured, flat-shaded mesh built
     in code (`ProceduralMeshes.critter()` / `ellipsoids()`).
   - Follows `WorldStreamer.chunks_changed` (full-detail chunks) and `EventBus.origin_shifted`.

@@ -14,7 +14,7 @@ model_motion = Dictionary[StringName, Variant]({
 &"fore_swing": 0.7,
 &"hind_swing": 0.7,
 &"nibble_dip": 0.22,
-&"curl_centre": Vector2(0.062, 0.008),
+&"curl_centre": Vector2(0.056, 0.008),
 &"curl_radius": 0.064,
 &"curl_colour": Color(0.4, 0.34, 0.29, 1)
 })
