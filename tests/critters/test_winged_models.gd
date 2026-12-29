@@ -15,6 +15,24 @@ const SWAN: CritterKind = preload("res://data/critters/swan.tres")
 const CHICKEN: CritterKind = preload("res://data/hamlets/farm/chicken.tres")
 const KINDS: Array[CritterKind] = [OWL, KINGFISHER, HERON, DUCK, SWAN, CHICKEN]
 const WING: int = 6
+const SEED: int = 12345
+## A lake with ducks with that seed (see test_ducks.gd).
+const LAKE_CHUNK := Vector2i(3, -11)
+
+var _saved_seed: int
+var _saved_water: float
+
+
+func before_test() -> void:
+	_saved_seed = GameState.world_seed
+	_saved_water = GameState.water_level
+	GameState.world_seed = SEED
+	GameState.water_level = TERRAIN.sea_level
+
+
+func after_test() -> void:
+	GameState.world_seed = _saved_seed
+	GameState.water_level = _saved_water
 
 
 func _all() -> Array[Resource]:
@@ -128,10 +146,11 @@ func test_a_scared_duck_flaps_along_the_water() -> void:
 	add_child(system)
 	system.set_process(false)
 	system.set_physics_process(false)
-	for x in 60:
-		system.sync([Vector2i(x % 10, x / 10)] as Array[Vector2i])
-		if system.count() > 0:
-			break
+	var lake: Array[Vector2i] = []
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			lake.append(LAKE_CHUNK + Vector2i(x, z))
+	system.sync(lake)
 	assert_int(system.count()).is_greater(0)
 	assert_float(system._wings_of(0, DUCK)).is_equal(0.0)
 	system._state[0] = CritterSystem.State.FLEE
