@@ -925,7 +925,8 @@ no AnimationTree.
     - Cost on the GTX 1050 (Windows, Medium, 1080p, 500 m of meadow, two runs each): none that
       shows, p50 6.4 ms and p95 8.1–8.2 ms before and after.
       Adding the other five kinds changed nothing measurable there (p95 8.5 ms before and
-      after), nor did the birds (p95 8.4–8.8 ms before, 8.5–8.7 after); lakes, forest and
+      after), nor did the birds (p95 8.4–8.8 ms before, 8.5–8.7 after) or the
+      water animals and insects (8.3–8.7 before, 8.3–8.8 after); lakes, forest, wetland and
       mountains were not measured.
     - **Birds** (`tools/bird_shapes.py`, `CritterKind.winged`) use `shaders/winged.gdshader`
       instead: the skin has the wings folded; a separate pair of open wings (a two-sided sheet
