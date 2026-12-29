@@ -78,6 +78,22 @@ class Feathers:
 
 
 @dataclass(frozen=True)
+class Fin:
+    """A thin two-sided fin or insect's wing: a fan from ``root`` round ``outline``."""
+
+    root: Vec
+    outline: list[Vec]
+    colour: Vec
+    #: Colour of its border, and how far from the root that starts (1: no border).
+    edge: Vec = (0.0, 0.0, 0.0)
+    rim: float = 1.0
+    mirrored: bool = False
+    limb: Limb = Limb.BODY
+    #: Round marks on both faces: centre, radius and colour.
+    dots: tuple[tuple[Vec, float, Vec], ...] = ()
+
+
+@dataclass(frozen=True)
 class Ball:
     """A small separate ball (an eye, its glint, a nose), moving with the head."""
 
@@ -128,6 +144,9 @@ class Animal:
     sticks: list[Stick] = field(default_factory=list)
     wing: Feathers | None = None
     tail: Feathers | None = None
+    fins: list[Fin] = field(default_factory=list)
+    #: How far the colours of two parts run into each other (m).
+    softness: float = 0.0035
     #: Nothing of the skin goes below this (m); water birds have a keel under the water.
     lowest: float = 0.0
 

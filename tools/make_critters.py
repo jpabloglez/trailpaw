@@ -39,12 +39,14 @@ from tools.critter_shapes import (
     Animal,
     Ball,
     Feathers,
+    Fin,
     Limb,
     Part,
     Spines,
     Stick,
     Vec,
 )
+from tools.small_shapes import SMALL
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "assets/critters"
@@ -309,7 +311,7 @@ def dressed(animal: Animal, parts: list[Part], points: list[Vec], faces: list[Tr
         normal = outward(parts, p)
         near = [distance(part, p) for part in parts]
         closest = min(near)
-        weights = [math.exp((closest - d) / 0.0035) for d in near]
+        weights = [math.exp((closest - d) / animal.softness) for d in near]
         total = sum(weights)
         colour = [
             sum(w * part.colour[i] for w, part in zip(weights, parts, strict=True)) / total
@@ -531,6 +533,45 @@ def add_wings(mesh: Mesh, wing: Feathers, joint: tuple[float, float], near: bool
         add_sheet(mesh, corners, faces, (Limb.WING, joint, span, 0.0))
 
 
+def add_fin(mesh: Mesh, fin: Fin, joint: tuple[float, float], reach: float) -> None:
+    """Add ``fin``, showing from both sides; ``reach`` is how far out the wings go (m)."""
+
+    def put(corners: list[Vec], colour: Vec, faces: list[Triangle], lift: float = 0.0) -> None:
+        normal = _unit(face_normal(corners, faces[0]))
+        for face_side in (1.0, -1.0):
+            first = len(mesh.vertices)
+            out = tuple(c * face_side for c in normal)
+            for p in corners:
+                far = min(1.0, abs(p[0]) / reach) if fin.limb == Limb.WING else 0.0
+                limb = (float(fin.limb), far)
+                mesh.vertices.append((_along(p, out, lift), out, (*colour, 1.0), joint, limb))
+            for a, b, c in faces:
+                face = (a, b, c) if face_side > 0.0 else (a, c, b)
+                mesh.triangles.append(tuple(first + i for i in face))
+
+    count = len(fin.outline)
+    for side in (-1.0, 1.0) if fin.mirrored else (1.0,):
+        root = (fin.root[0] * side, fin.root[1], fin.root[2])
+        outer = [(p[0] * side, p[1], p[2]) for p in fin.outline]
+        inner = [_mix(root, p, fin.rim) for p in outer]
+        put([root, *inner], fin.colour, [(0, i + 1, i + 2) for i in range(count - 1)])
+        if fin.rim < 1.0:
+            ring = []
+            for i in range(count - 1):
+                ring += [(i, count + i, i + 1), (i + 1, count + i, count + i + 1)]
+            put([*inner, *outer], fin.edge, ring)
+        for centre, radius, colour in fin.dots:
+            disc = [
+                (
+                    centre[0] * side + radius * math.cos(math.tau * i / 6),
+                    centre[1],
+                    centre[2] + radius * math.sin(math.tau * i / 6),
+                )
+                for i in range(6)
+            ]
+            put(disc, colour, [(0, i, i + 1) for i in range(1, 5)], 0.0004)
+
+
 def _between(a: float, b: float, t: float) -> float:
     return a + (b - a) * t
 
@@ -583,6 +624,9 @@ def build(animal: Animal) -> tuple[Mesh, Mesh]:
             add_spines(mesh, animal.spines, parts, 1 if near else 4)
         for stick in animal.sticks:
             add_stick(mesh, stick, animal.joints, 6 if near else 3)
+        reach = [abs(p[0]) for f in animal.fins if f.limb == Limb.WING for p in f.outline]
+        for fin in animal.fins:
+            add_fin(mesh, fin, animal.joints.get(fin.limb, (0.0, 0.0)), max(reach, default=0.0))
         if animal.wing:
             add_wings(mesh, animal.wing, animal.joints[Limb.WING], near)
         if animal.tail:
@@ -656,7 +700,7 @@ def glb(named: dict[str, Mesh]) -> bytes:
 def main(argv: list[str]) -> int:
     """Build the animals named in ``argv`` (all of them by default)."""
     TARGET.mkdir(parents=True, exist_ok=True)
-    animals = ANIMALS | BIRDS
+    animals = ANIMALS | BIRDS | SMALL
     for name in argv or list(animals):
         near, far = build(animals[name]())
         path = TARGET / f"{name}.glb"

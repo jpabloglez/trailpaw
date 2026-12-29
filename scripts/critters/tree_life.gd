@@ -55,7 +55,6 @@ var _player_previous := Vector3.INF
 var _player_speed: float = 0.0
 var _time: float = 0.0
 var _out := PackedByteArray()
-var _counts := PackedInt32Array()
 var _kind := PackedInt32Array()
 var _chunk: Array[Vector2i] = []
 var _tree := PackedVector3Array()  # its tree's top
@@ -71,10 +70,9 @@ var _timer := PackedFloat32Array()
 var _call := PackedFloat32Array()  # owls: seconds to the next hoot
 var _yaw := PackedFloat32Array()
 var _scale := PackedFloat32Array()
-var _mood := PackedFloat32Array()  # of those with a model: 1 scared … −1 sitting up, eased
+var _mood := PackedFloat32Array()  # 1 scared … −1 sitting up, eased
 var _lean := PackedFloat32Array()  # 0 on the ground … 1 upright against the trunk, eased
-var _meshes: Array[MultiMeshInstance3D] = []
-var _models: Dictionary[int, CritterModel] = {}  # by kind, those with a model
+var _models: Array[CritterModel] = []  # one per kind
 var _frame: float = 0.0  # length of the frame being drawn (s)
 var _hoot: AudioStreamPlayer3D
 
@@ -84,23 +82,7 @@ func _ready() -> void:
 	if not tree_source.is_valid():
 		tree_source = _streamer_trees
 	for kind in kinds:
-		var node := MultiMeshInstance3D.new()
-		node.name = "Tree_" + String(kind.id)
-		if kind.model != null:  # the node stays empty: its model draws it
-			_models[_meshes.size()] = CritterModel.of_kind(kind, 64, node)
-		var multimesh := MultiMesh.new()
-		multimesh.transform_format = MultiMesh.TRANSFORM_3D
-		multimesh.mesh = CritterModel.mesh_of(kind)
-		multimesh.instance_count = 64
-		multimesh.visible_instance_count = 0
-		node.multimesh = multimesh
-		var material := StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.roughness = 0.9
-		node.material_override = material
-		add_child(node)
-		_meshes.append(node)
-	_counts.resize(kinds.size())
+		_models.append(CritterModel.of_kind(kind, 64, self))
 	_out.resize(kinds.size())
 	_out.fill(1)
 	_hoot = AudioStreamPlayer3D.new()
@@ -193,23 +175,13 @@ func advance(delta: float) -> void:
 			_t[i] = minf(1.0, _t[i] + delta / maxf(_seconds[i], 0.01))
 
 
-## Writes every critter's transform into its kind's MultiMesh.
+## Hands every critter shown to its kind's model.
 func draw() -> void:
-	_counts.fill(0)
 	for i in _kind.size():
 		if not is_shown(i):
 			continue
-		var k := _kind[i]
-		if _models.has(k):
-			_draw_model(_models[k], i)
-			continue
-		var multimesh := _meshes[k].multimesh
-		var basis := Basis(Vector3.UP, _yaw[i]).scaled(Vector3.ONE * _scale[i])
-		multimesh.set_instance_transform(_counts[k], Transform3D(basis, position_of(i)))
-		_counts[k] += 1
-	for k in kinds.size():
-		_meshes[k].multimesh.visible_instance_count = _counts[k]
-	for model: CritterModel in _models.values():
+		_draw_model(_models[_kind[i]], i)
+	for model in _models:
 		model.show_added()
 
 

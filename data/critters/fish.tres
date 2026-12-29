@@ -1,11 +1,20 @@
 [gd_resource type="Resource" script_class="CritterKind" format=3]
 
 [ext_resource type="Script" path="res://scripts/critters/critter_kind.gd" id="1_ck"]
+[ext_resource type="PackedScene" path="res://assets/critters/fish.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_ck")
 id = &"fish"
-shape = &"fish"
+model = ExtResource("2_model")
+model_neck = Vector2(0, -0.08)
+model_motion = Dictionary[StringName, Variant]({
+&"body_pitch": 0.0,
+&"nibble_dip": 0.0,
+&"sway": Vector2(0.006, 0.035),
+&"sway_length": 14.0,
+&"sway_rate": 22.0
+})
 behaviour = &"leaper"
 min_depth = 0.6
 biome_counts = Dictionary[StringName, Vector2i]({

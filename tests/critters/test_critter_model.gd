@@ -12,7 +12,6 @@ const SQUIRREL: CritterKind = preload("res://data/critters/squirrel.tres")
 const OTTER: CritterKind = preload("res://data/critters/otter.tres")
 const BEAVER: CritterKind = preload("res://data/critters/beaver.tres")
 const MODELLED: Array[CritterKind] = [RABBIT, HARE, MARMOT, HEDGEHOG, SQUIRREL, OTTER, BEAVER]
-const FROG: CritterKind = preload("res://data/critters/frog.tres")
 const SEED: int = 12345
 
 var _saved_seed: int
@@ -47,11 +46,6 @@ func test_models_have_a_full_and_a_lighter_mesh() -> void:
 			assert_float(box.size.y).is_between(0.1, 0.5)
 			assert_float(box.size.z).is_greater(box.size.x)
 		assert_float(light.get_aabb().size.y).is_equal_approx(full.get_aabb().size.y, 0.02)
-
-
-func test_kinds_without_a_model_keep_their_mesh_built_in_code() -> void:
-	assert_object(FROG.model).is_null()
-	assert_object(CritterModel.mesh_of(FROG)).is_not_null()
 
 
 func test_vertices_say_what_moves_them() -> void:

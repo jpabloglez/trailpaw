@@ -42,12 +42,13 @@ extends Resource
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var scare_speed: float = 2.5
 
 @export_group("Looks")
-## Mesh: [code]&"butterfly"[/code] or [code]&"dragonfly"[/code] ([ProceduralMeshes]).
-@export var shape: StringName = &"butterfly"
+## Its model ([code]assets/critters[/code]) and how it moves: values for the uniforms of
+## [code]shaders/winged.gdshader[/code].
+@export var model: PackedScene
+@export var model_motion: Dictionary[StringName, Variant] = {}
+## Beyond this distance from the player the lighter model is drawn (m).
+@export_range(0.0, 50.0, 0.5, "suffix:m") var light_model_distance: float = 7.0
 ## Drawn this many times bigger than life, so they read from the player's camera.
 @export_range(0.5, 5.0, 0.05) var size: float = 1.6
-## Wing beat ([code]shaders/bird.gdshader[/code]): rate (rad/s), angle (rad).
-@export var flap_rate: float = 30.0
-@export var flap_angle: float = 1.25
-## Colours (one per flier, at random).
+## Colours (one per flier, at random; at most 8).
 @export var palette: Array[Color] = []
